@@ -105,6 +105,7 @@ Sin empezar: 0 de 15 commits. El primero es `feat(frontend): agregar componente 
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-09-30 | Angel17jc | `develop` pasó a ser la rama por defecto del repositorio; `main` queda solo para despliegue |
 | 2026-09-30 | Angel17jc | Documentó el origen del algoritmo para la sustentación ([algoritmo.md](algoritmo.md)) |
 | 2026-09-21 | Angel17jc | Revisó e integró el avance del motor de Yeiker-Lopez; creó este registro |
 | 2026-09-15 | Yeiker-Lopez | Motor del Sprint 1: fracciones, tabla, normalización, clasificación y forma extendida (10 commits en `develop`) |
