@@ -114,8 +114,7 @@ Tampoco se usó una librería de optimización (como `scipy.optimize.linprog` o 
 
 ```bash
 git clone https://github.com/Angel17jc/MetodoSimplexCalculadora.git
-cd MetodoSimplexCalculadora
-git switch develop
+cd MetodoSimplexCalculadora   # queda en develop, la rama de trabajo
 
 # Ver el motor
 code backend/app/simplex        # o abrir la carpeta en el explorador

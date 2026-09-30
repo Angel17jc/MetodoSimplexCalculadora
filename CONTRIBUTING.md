@@ -8,14 +8,22 @@ Cada cambio, por mínimo que sea, va en **su propio commit**. Un commit hace una
 
 | Rama | Uso |
 |---|---|
-| `main` | Versión estable. Solo recibe merges de `develop` al terminar un sprint. |
-| `develop` | Integración de lo terminado. |
+| `develop` | **Rama por defecto del repositorio.** Integración de lo terminado; al clonar, caes aquí. |
 | `feature/sprint-N-tema` | Trabajo diario. Se crea desde `develop` y vuelve a `develop` con Pull Request. |
+| `main` | Solo despliegue. Recibe merges de `develop` al terminar un sprint; no se trabaja sobre ella. |
+
+```bash
+git clone https://github.com/Angel17jc/MetodoSimplexCalculadora.git
+cd MetodoSimplexCalculadora          # ya quedas en develop
+git switch -c feature/sprint-1-simplex-normal
+```
+
+Para seguir trabajando después:
 
 ```bash
 git switch develop
 git pull
-git switch -c feature/sprint-1-simplex-normal
+git switch -c feature/sprint-1-otro-tema
 ```
 
 ## Mensajes de commit

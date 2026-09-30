@@ -26,12 +26,22 @@ El detalle de qué está hecho, quién lo hizo y cuál es el siguiente paso est�
 | Pruebas y calidad | pytest, Ruff, mypy · Vitest, Testing Library, oxlint |
 | Infraestructura | Docker Compose, Nginx, GitHub Actions |
 
+## Ramas
+
+| Rama | Para qué |
+|---|---|
+| `develop` | **Rama por defecto.** Es donde se trabaja y la más actualizada; al clonar, caes aquí. |
+| `feature/…` | Trabajo diario de cada integrante, creado desde `develop`. |
+| `main` | Solo despliegue. Recibe `develop` al terminar cada sprint. |
+
 ## Inicio rápido con Docker
 
 Requisitos: Docker con Docker Compose.
 
 ```bash
-cp .env.example .env        # opcional: cambia puertos o credenciales
+git clone https://github.com/Angel17jc/MetodoSimplexCalculadora.git
+cd MetodoSimplexCalculadora   # quedas en develop
+cp .env.example .env          # opcional: cambia puertos o credenciales
 docker compose up --build
 ```
 
