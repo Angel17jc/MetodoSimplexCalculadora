@@ -2,7 +2,7 @@
 
 Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué falta y quién sigue. El orden de los commits de cada sprint está en [PLAN.md](../PLAN.md#plan-de-commits).
 
-**Última actualización:** 2026-09-21
+**Última actualización:** 2026-09-30
 
 ## Resumen
 
@@ -105,6 +105,7 @@ Sin empezar: 0 de 15 commits. El primero es `feat(frontend): agregar componente 
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-09-30 | Angel17jc | Documentó el origen del algoritmo para la sustentación ([algoritmo.md](algoritmo.md)) |
 | 2026-09-21 | Angel17jc | Revisó e integró el avance del motor de Yeiker-Lopez; creó este registro |
 | 2026-09-15 | Yeiker-Lopez | Motor del Sprint 1: fracciones, tabla, normalización, clasificación y forma extendida (10 commits en `develop`) |
 | 2026-09-13 | Angel17jc | Sprint 0 completado y subido a `main`; CI en verde |
