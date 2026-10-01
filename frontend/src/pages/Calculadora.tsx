@@ -1,16 +1,43 @@
+import { useMutation } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
+
 import { EditorModelo } from '@/features/modelo/EditorModelo'
-import { tamanoDe } from '@/features/modelo/modelo'
+import { mensajeError } from '@/features/modelo/mensajeError'
+import { aProblema, type ModeloFormulario, tamanoDe } from '@/features/modelo/modelo'
 import { PasoObjetivo } from '@/features/modelo/PasoObjetivo'
 import { PasoTamano } from '@/features/modelo/PasoTamano'
+import { api } from '@/lib/api/cliente'
 import { useModelo } from '@/stores/modelo'
 
 export function Calculadora() {
-  const { objetivo, modelo, version, generar, cambiarObjetivo, actualizarModelo, limpiarTodo } =
-    useModelo()
+  const {
+    objetivo,
+    modelo,
+    version,
+    generar,
+    cambiarObjetivo,
+    actualizarModelo,
+    limpiarTodo,
+    guardarRespuesta,
+  } = useModelo()
+  const navegar = useNavigate()
+  const resolucion = useMutation({
+    mutationFn: api.resolver,
+    onSuccess: (respuesta) => {
+      guardarRespuesta(respuesta)
+      navegar('/solucion')
+    },
+  })
 
   function limpiar() {
     if (modelo && !window.confirm('¿Reiniciar todo el modelo?')) return
+    resolucion.reset()
     limpiarTodo()
+  }
+
+  function resolver(datos: ModeloFormulario) {
+    actualizarModelo(datos)
+    resolucion.mutate(aProblema(objetivo, datos))
   }
 
   return (
@@ -29,9 +56,15 @@ export function Calculadora() {
             key={version}
             modeloInicial={modelo}
             onCambio={actualizarModelo}
-            onResolver={actualizarModelo}
+            onResolver={resolver}
+            resolviendo={resolucion.isPending}
           />
         </>
+      )}
+      {resolucion.isError && (
+        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
+          {mensajeError(resolucion.error)}
+        </p>
       )}
     </section>
   )
