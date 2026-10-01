@@ -1,6 +1,8 @@
 from fractions import Fraction
 
-from app.simplex.reglas import prueba_optimalidad
+import pytest
+
+from app.simplex.reglas import elegir_variable_entra, prueba_optimalidad
 from app.simplex.tabla import Tabla
 
 
@@ -46,3 +48,39 @@ def test_minimizar_continua_si_hay_positivos() -> None:
 
 def test_minimizar_termina_con_todo_cero_o_negativo() -> None:
     assert prueba_optimalidad(tabla_con_fila_z(-3, -5, 0, 0), "min").termina
+
+
+def test_al_maximizar_entra_el_menor_negativo() -> None:
+    tabla = tabla_con_fila_z(-15, -28, 0, 1)
+
+    entrada = elegir_variable_entra(tabla, prueba_optimalidad(tabla, "max"))
+
+    assert entrada.columna == 1
+    assert entrada.valor == -28
+    assert not entrada.hay_empate
+
+
+def test_al_minimizar_entra_el_mayor_positivo() -> None:
+    tabla = tabla_con_fila_z(3, 5, "11/2", -1)
+
+    entrada = elegir_variable_entra(tabla, prueba_optimalidad(tabla, "min"))
+
+    assert entrada.columna == 2
+    assert entrada.valor == Fraction(11, 2)
+
+
+def test_en_empate_entra_la_primera_columna() -> None:
+    tabla = tabla_con_fila_z(0, -5, 2, -5)
+
+    entrada = elegir_variable_entra(tabla, prueba_optimalidad(tabla, "max"))
+
+    assert entrada.columna == 1
+    assert entrada.empatadas == (1, 3)
+    assert entrada.hay_empate
+
+
+def test_no_elige_si_la_tabla_ya_es_optima() -> None:
+    tabla = tabla_con_fila_z(0, 1)
+
+    with pytest.raises(ValueError, match="ya es óptima"):
+        elegir_variable_entra(tabla, prueba_optimalidad(tabla, "max"))
