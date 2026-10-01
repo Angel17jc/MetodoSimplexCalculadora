@@ -1,0 +1,166 @@
+"""Registro de cada operación del desarrollo. El explicador los convierte en texto y LaTeX.
+
+Cada paso guarda cómo queda la tabla después de aplicarlo (`tabla`), así el frontend puede
+saltar a cualquier paso sin recalcular. `iteracion` es 0 en la preparación de la tabla, 1, 2…
+en cada iteración y None en el planteamiento y en el resultado.
+"""
+
+from dataclasses import dataclass, field
+from fractions import Fraction
+
+from app.schemas.problema import Problema, Restriccion
+from app.schemas.solucion import Clasificacion, Estado
+from app.simplex.comprobacion import ComprobacionZj
+from app.simplex.operaciones import Operacion
+from app.simplex.reglas import Entrada, Optimalidad, Razon, Salida
+from app.simplex.tabla import NombreObjetivo, Tabla, etiqueta_fila
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoMotor:
+    iteracion: int | None = None
+    tabla: Tabla | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoModeloOriginal(PasoMotor):
+    problema: Problema
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoClasificacion(PasoMotor):
+    clasificacion: Clasificacion
+    invertidas: tuple[int, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoFormaExtendida(PasoMotor):
+    fila: int
+    restriccion: Restriccion
+    holgura: str
+    invertida: bool
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoTablaInicial(PasoMotor):
+    pass
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoFilaZInicial(PasoMotor):
+    cj: tuple[Fraction, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoPruebaOptimalidad(PasoMotor):
+    optimalidad: Optimalidad
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoVariableEntra(PasoMotor):
+    entrada: Entrada
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoPruebaRazon(PasoMotor):
+    columna: int
+    razones: tuple[Razon, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoVariableSale(PasoMotor):
+    """`sale` es la variable que deja la base; `tabla` todavía la muestra en su fila."""
+
+    salida: Salida
+    columna: int
+    sale: str
+    pivote: Fraction
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoOperacion(PasoMotor):
+    """Operación de fila con los nombres que se escriben a mano: `R2' = −20·R3' + R2`."""
+
+    operacion: Operacion
+    nombre: str
+    nombre_anterior: str
+    nombre_pivote: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoFilaPivote(PasoOperacion):
+    pass
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoOperacionFila(PasoOperacion):
+    pass
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoOperacionFilaZ(PasoOperacion):
+    pass
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoFilaSinCambio(PasoMotor):
+    fila: int
+    columna: int
+    nombre: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoComprobacionZj(PasoMotor):
+    comprobacion: ComprobacionZj
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoSolucionActual(PasoMotor):
+    valores: dict[str, Fraction]
+    valor_z: Fraction
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoLecturaResultado(PasoMotor):
+    """`valores` tiene todas las columnas: las básicas con su b y las no básicas en 0."""
+
+    valores: dict[str, Fraction]
+    valor_z: Fraction
+
+
+@dataclass(frozen=True, kw_only=True)
+class PasoCasoEspecial(PasoMotor):
+    """`columnas` son la que entra (no acotado) o las no básicas con 0 (óptimos múltiples)."""
+
+    estado: Estado
+    columnas: tuple[int, ...] = ()
+
+
+@dataclass
+class NombresFilas:
+    """Cuenta las primas de cada fila: R2 → R2' → R2'' cada vez que la fila cambia."""
+
+    num_filas: int
+    nombre_objetivo: NombreObjetivo = "Z"
+    primas: list[int] = field(init=False)
+    primas_z: int = field(default=0, init=False)
+
+    def __post_init__(self) -> None:
+        self.primas = [0] * self.num_filas
+
+    def fila(self, indice: int) -> str:
+        return etiqueta_fila(indice) + "'" * self.primas[indice]
+
+    def objetivo(self) -> str:
+        return self.nombre_objetivo + "'" * self.primas_z
+
+    def cambiar_fila(self, indice: int) -> tuple[str, str]:
+        """Suma una prima a la fila y devuelve (nombre nuevo, nombre anterior)."""
+        anterior = self.fila(indice)
+        self.primas[indice] += 1
+        return self.fila(indice), anterior
+
+    def cambiar_objetivo(self) -> tuple[str, str]:
+        anterior = self.objetivo()
+        self.primas_z += 1
+        return self.objetivo(), anterior
