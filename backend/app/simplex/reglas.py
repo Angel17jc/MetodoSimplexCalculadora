@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import Literal
 
 from app.schemas.problema import Objetivo
 from app.simplex.tabla import Tabla
@@ -64,3 +65,64 @@ def elegir_variable_entra(tabla: Tabla, optimalidad: Optimalidad) -> Entrada:
         columna for columna in optimalidad.candidatas if tabla.fila_z[columna] == elegido
     )
     return Entrada(columna=empatadas[0], valor=elegido, empatadas=empatadas)
+
+
+MotivoExclusion = Literal["cero", "negativo"]
+
+
+@dataclass(frozen=True)
+class Razon:
+    """Una fila de la prueba de razón: `b ÷ valor` de la columna que entra.
+
+    Si el valor es 0 (daría infinito) o negativo, la fila no se considera y `resultado` es None.
+    """
+
+    fila: int
+    b: Fraction
+    valor: Fraction
+    resultado: Fraction | None
+    motivo: MotivoExclusion | None
+
+    @property
+    def participa(self) -> bool:
+        return self.resultado is not None
+
+
+@dataclass(frozen=True)
+class Salida:
+    """Variable que sale: la fila con la menor razón.
+
+    `empatadas` son todas las filas con esa misma razón, incluida la elegida; si hay más de una,
+    se eligió la primera de arriba hacia abajo.
+    """
+
+    fila: int
+    razon: Fraction
+    empatadas: tuple[int, ...]
+
+    @property
+    def hay_empate(self) -> bool:
+        return len(self.empatadas) > 1
+
+
+def prueba_razon(tabla: Tabla, columna: int) -> tuple[Razon, ...]:
+    """Divide cada b entre el valor de la columna que entra; los 0 y los negativos no participan."""
+    razones = []
+    for fila, (b, valor) in enumerate(zip(tabla.b, tabla.columna(columna), strict=True)):
+        if valor > 0:
+            razones.append(Razon(fila=fila, b=b, valor=valor, resultado=b / valor, motivo=None))
+        else:
+            motivo: MotivoExclusion = "cero" if valor == 0 else "negativo"
+            razones.append(Razon(fila=fila, b=b, valor=valor, resultado=None, motivo=motivo))
+    return tuple(razones)
+
+
+def elegir_variable_sale(razones: tuple[Razon, ...]) -> Salida:
+    """La menor razón; en empate, la primera fila de arriba hacia abajo."""
+    resultados = [razon.resultado for razon in razones if razon.resultado is not None]
+    if not resultados:
+        raise ValueError("Ninguna fila participa en la prueba de razón")
+
+    menor = min(resultados)
+    empatadas = tuple(razon.fila for razon in razones if razon.resultado == menor)
+    return Salida(fila=empatadas[0], razon=menor, empatadas=empatadas)
