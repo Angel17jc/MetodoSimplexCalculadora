@@ -4,6 +4,7 @@ from fractions import Fraction
 
 import pytest
 
+from app.simplex.comprobacion import comprobar_zj
 from app.simplex.operaciones import (
     aplicar_fila_pivote,
     aplicar_operacion_fila,
@@ -102,3 +103,22 @@ def test_segunda_iteracion_del_profesor_llega_a_w_igual_a_cero() -> None:
     assert fila_w.factor == 15
     assert fila_w.despues == v(0, 0, 0, 0, 1, 1, 0)
     assert fila_w.tabla.base == ("S1", "x1", "x2")
+
+
+def test_comprobacion_zj_coincide_con_la_operacion_de_fila() -> None:
+    tabla = aplicar_fila_pivote(tabla_profesor(), 2, 1).tabla
+    tabla = aplicar_operacion_fila(tabla, 1, 2, 1).tabla
+    tabla = aplicar_operacion_fila_z(tabla, 2, 1).tabla
+
+    comprobacion = comprobar_zj(tabla)
+
+    assert comprobacion.zj == v(-15, 0, 0, 1, -1, "5/2")
+    assert comprobacion.zj_menos_cj == v(-15, 0, 0, 1, 0, "7/2")
+    assert comprobacion.valor_z == -250
+    assert comprobacion.coincide
+
+
+def test_comprobacion_zj_detecta_una_fila_z_mal_calculada() -> None:
+    tabla = tabla_profesor().con_fila_z(v(-15, -28, 0, 1, 0, 0, -599))
+
+    assert not comprobar_zj(tabla).coincide
