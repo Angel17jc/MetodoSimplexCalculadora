@@ -564,7 +564,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Motor pendiente (Sprint 1) */
+            /** @description El problema necesita Dos Fases (restricciones ≥ o =): Sprint 2 */
             501: {
                 headers: {
                     [name: string]: unknown;

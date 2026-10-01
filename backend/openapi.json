@@ -61,7 +61,7 @@
             }
           },
           "501": {
-            "description": "Motor pendiente (Sprint 1)"
+            "description": "El problema necesita Dos Fases (restricciones ≥ o =): Sprint 2"
           },
           "422": {
             "description": "Validation Error",
