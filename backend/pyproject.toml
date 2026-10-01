@@ -45,3 +45,8 @@ select = ["E", "F", "I", "UP", "B", "N", "SIM"]
 python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
+
+# SciPy no trae tipos; solo se usa en las pruebas para comparar el óptimo.
+[[tool.mypy.overrides]]
+module = ["scipy", "scipy.*"]
+ignore_missing_imports = true
