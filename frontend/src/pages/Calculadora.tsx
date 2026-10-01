@@ -30,15 +30,11 @@ export function Calculadora() {
   return (
     <section className="space-y-6">
       <h1 className="text-2xl font-semibold">Calculadora</h1>
-      <PasoTamano
-        tamano={modelo && tamanoDe(modelo)}
-        onGenerar={generar}
-        onLimpiar={limpiarTodo}
-      />
+      <PasoTamano tamano={modelo && tamanoDe(modelo)} onGenerar={generar} onLimpiar={limpiarTodo} />
       {modelo && (
         <>
           <PasoObjetivo objetivo={objetivo} onCambiar={setObjetivo} />
-          <EditorModelo key={version} modeloInicial={modelo} />
+          <EditorModelo key={version} modeloInicial={modelo} onResolver={setModelo} />
         </>
       )}
     </section>
