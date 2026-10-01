@@ -3,6 +3,7 @@ from fractions import Fraction
 import pytest
 
 from app.simplex.reglas import (
+    columnas_con_optimos_multiples,
     elegir_variable_entra,
     elegir_variable_sale,
     es_no_acotado,
@@ -159,3 +160,24 @@ def test_detecta_no_acotado_si_ninguna_fila_participa() -> None:
 def test_no_elige_salida_si_ninguna_fila_participa() -> None:
     with pytest.raises(ValueError, match="no es acotado"):
         elegir_variable_sale(prueba_razon(tabla_profesor(), 3))
+
+
+def test_optimos_multiples_con_no_basica_en_cero() -> None:
+    tabla = Tabla(
+        columnas=("x1", "x2", "S1", "S2", "A1"),
+        cj=v(2, 4, 0, 0, 0),
+        base=("x2", "S2"),
+        cb=v(4, 0),
+        b=v("5/2", "3/2"),
+        matriz=(v("1/2", 1, "1/2", 0, 0), v("1/2", 0, "-1/2", 1, 0)),
+        fila_z=v(0, 0, 2, 0, 0),
+        valor_z=Fraction(10),
+    )
+
+    assert columnas_con_optimos_multiples(tabla) == (0,)
+
+
+def test_sin_optimos_multiples_si_las_no_basicas_son_distintas_de_cero() -> None:
+    tabla = tabla_con_fila_z(0, 3)
+
+    assert columnas_con_optimos_multiples(tabla) == ()

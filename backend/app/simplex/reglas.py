@@ -132,3 +132,16 @@ def elegir_variable_sale(razones: tuple[Razon, ...]) -> Salida:
     menor = min(resultados)
     empatadas = tuple(razon.fila for razon in razones if razon.resultado == menor)
     return Salida(fila=empatadas[0], razon=menor, empatadas=empatadas)
+
+
+def columnas_con_optimos_multiples(tabla: Tabla) -> tuple[int, ...]:
+    """En la tabla óptima, las variables no básicas con 0 en la fila Z.
+
+    Si alguna entrara a la base, Z no cambiaría: hay otra solución con el mismo valor óptimo.
+    Las artificiales no cuentan.
+    """
+    return tuple(
+        columna
+        for columna, (nombre, valor) in enumerate(zip(tabla.columnas, tabla.fila_z, strict=True))
+        if valor == 0 and nombre not in tabla.base and not nombre.startswith("A")
+    )

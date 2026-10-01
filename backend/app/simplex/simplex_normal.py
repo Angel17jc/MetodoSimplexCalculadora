@@ -20,6 +20,7 @@ from app.simplex.pasos import (
     PasoTablaInicial,
     PasoVariableEntra,
 )
+from app.simplex.reglas import columnas_con_optimos_multiples
 from app.simplex.resultado import leer_resultado, leer_valores
 from app.simplex.tabla import Tabla
 from app.simplex.tabla_inicial import calcular_fila_z_inicial, construir_tabla_inicial
@@ -93,6 +94,14 @@ def resolver_simplex_normal(problema: Problema) -> Desarrollo:
                 )
             )
             estado = Estado.OPTIMO
+            alternativas = columnas_con_optimos_multiples(tabla)
+            if alternativas:
+                pasos.append(
+                    PasoCasoEspecial(
+                        estado=Estado.MULTIPLES_OPTIMOS, columnas=alternativas, tabla=tabla
+                    )
+                )
+                estado = Estado.MULTIPLES_OPTIMOS
             break
         if iteracion.fin == "no_acotado":
             entra = next(paso for paso in iteracion.pasos if isinstance(paso, PasoVariableEntra))
@@ -112,5 +121,5 @@ def resolver_simplex_normal(problema: Problema) -> Desarrollo:
         pasos=tuple(pasos),
         estado=estado,
         tabla_final=tabla,
-        resultado=leer_resultado(tabla) if estado == Estado.OPTIMO else None,
+        resultado=None if estado == Estado.NO_ACOTADO else leer_resultado(tabla),
     )

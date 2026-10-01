@@ -113,3 +113,19 @@ def test_restricciones_mayor_o_igual_requieren_dos_fases() -> None:
 
     with pytest.raises(RequiereDosFasesError, match="Dos Fases"):
         resolver_simplex_normal(problema("min", ["1", "1"], restricciones))
+
+
+def test_caso_8_optimos_multiples() -> None:
+    restricciones = [
+        {"coeficientes": ["1", "2"], "signo": "<=", "lado_derecho": "5"},
+        {"coeficientes": ["1", "1"], "signo": "<=", "lado_derecho": "4"},
+    ]
+
+    desarrollo = resolver_simplex_normal(problema("max", ["2", "4"], restricciones))
+
+    assert desarrollo.estado == Estado.MULTIPLES_OPTIMOS
+    assert desarrollo.resultado is not None
+    assert desarrollo.resultado.z == 10
+    ultimo = desarrollo.pasos[-1]
+    assert isinstance(ultimo, PasoCasoEspecial)
+    assert ultimo.columnas == (0,)
