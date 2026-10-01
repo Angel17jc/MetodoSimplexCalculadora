@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from app.schemas.problema import Problema
-from app.schemas.solucion import Clasificacion, Estado
+from app.schemas.solucion import Clasificacion, Estado, ResultadoFinal
 from app.simplex.clasificacion import clasificar
 from app.simplex.forma_extendida import construir_forma_extendida
 from app.simplex.iteracion import ejecutar_iteracion
@@ -14,11 +14,13 @@ from app.simplex.pasos import (
     PasoClasificacion,
     PasoFilaZInicial,
     PasoFormaExtendida,
+    PasoLecturaResultado,
     PasoModeloOriginal,
     PasoMotor,
     PasoTablaInicial,
     PasoVariableEntra,
 )
+from app.simplex.resultado import leer_resultado, leer_valores
 from app.simplex.tabla import Tabla
 from app.simplex.tabla_inicial import calcular_fila_z_inicial, construir_tabla_inicial
 
@@ -35,13 +37,17 @@ class RequiereDosFasesError(Exception):
 
 @dataclass(frozen=True)
 class Desarrollo:
-    """Todo lo que hizo el motor: el problema original, cada paso y cómo terminó."""
+    """Todo lo que hizo el motor: el problema original, cada paso y cómo terminó.
+
+    `resultado` es None cuando el problema no es acotado.
+    """
 
     problema: Problema
     clasificacion: Clasificacion
     pasos: tuple[PasoMotor, ...]
     estado: Estado
     tabla_final: Tabla
+    resultado: ResultadoFinal | None
 
 
 def resolver_simplex_normal(problema: Problema) -> Desarrollo:
@@ -81,6 +87,11 @@ def resolver_simplex_normal(problema: Problema) -> Desarrollo:
         pasos.extend(iteracion.pasos)
         tabla = iteracion.tabla
         if iteracion.fin == "optimo":
+            pasos.append(
+                PasoLecturaResultado(
+                    valores=leer_valores(tabla), valor_z=tabla.valor_z, tabla=tabla
+                )
+            )
             estado = Estado.OPTIMO
             break
         if iteracion.fin == "no_acotado":
@@ -101,4 +112,5 @@ def resolver_simplex_normal(problema: Problema) -> Desarrollo:
         pasos=tuple(pasos),
         estado=estado,
         tabla_final=tabla,
+        resultado=leer_resultado(tabla) if estado == Estado.OPTIMO else None,
     )

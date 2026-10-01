@@ -9,6 +9,7 @@ from app.simplex.pasos import (
     PasoClasificacion,
     PasoFilaZInicial,
     PasoFormaExtendida,
+    PasoLecturaResultado,
     PasoModeloOriginal,
     PasoPruebaOptimalidad,
     PasoTablaInicial,
@@ -52,7 +53,20 @@ def test_empieza_con_el_planteamiento_y_la_tabla_inicial() -> None:
     ]
     assert [paso.iteracion for paso in pasos[:7]] == [None, None, None, None, None, 0, 0]
     assert max(paso.iteracion or 0 for paso in pasos) == 2
-    assert isinstance(pasos[-1], PasoPruebaOptimalidad)
+    assert isinstance(pasos[-2], PasoPruebaOptimalidad)
+    assert isinstance(pasos[-1], PasoLecturaResultado)
+
+
+def test_lee_el_resultado_desde_la_matriz_identidad() -> None:
+    desarrollo = resolver_simplex_normal(problema("max", ["3", "5"], RESTRICCIONES_CASO_3))
+    lectura = desarrollo.pasos[-1]
+
+    assert isinstance(lectura, PasoLecturaResultado)
+    assert lectura.valores == {"x1": 2, "x2": 6, "S1": 2, "S2": 0, "S3": 0}
+    assert desarrollo.resultado is not None
+    assert desarrollo.resultado.variables == {"x1": 2, "x2": 6}
+    assert desarrollo.resultado.holguras == {"S1": 2, "S2": 0, "S3": 0}
+    assert desarrollo.resultado.z == 36
 
 
 def test_caso_5_minimiza_sin_fase_1() -> None:
@@ -76,6 +90,7 @@ def test_caso_7_no_acotado() -> None:
     desarrollo = resolver_simplex_normal(problema("max", ["1", "1"], restricciones))
 
     assert desarrollo.estado == Estado.NO_ACOTADO
+    assert desarrollo.resultado is None
     ultimo = desarrollo.pasos[-1]
     assert isinstance(ultimo, PasoCasoEspecial)
     assert ultimo.estado == Estado.NO_ACOTADO
