@@ -2,7 +2,12 @@ from fractions import Fraction
 
 import pytest
 
-from app.simplex.reglas import elegir_variable_entra, prueba_optimalidad
+from app.simplex.reglas import (
+    elegir_variable_entra,
+    elegir_variable_sale,
+    prueba_optimalidad,
+    prueba_razon,
+)
 from app.simplex.tabla import Tabla
 
 
@@ -84,3 +89,67 @@ def test_no_elige_si_la_tabla_ya_es_optima() -> None:
 
     with pytest.raises(ValueError, match="ya es óptima"):
         elegir_variable_entra(tabla, prueba_optimalidad(tabla, "max"))
+
+
+def tabla_profesor() -> Tabla:
+    """Tabla inicial de Fase 1 del ejemplo del profesor (PLAN.md §10)."""
+    return Tabla(
+        columnas=("x1", "x2", "S1", "S2", "A1", "A2"),
+        cj=v(0, 0, 0, 0, -1, -1),
+        base=("S1", "A1", "A2"),
+        cb=v(0, -1, -1),
+        b=v(400, 500, 100),
+        matriz=(v(1, 0, 1, 0, 0, 0), v(15, 20, 0, -1, 1, 0), v(0, 8, 0, 0, 0, 1)),
+        fila_z=v(-15, -28, 0, 1, 0, 0),
+        valor_z=Fraction(-600),
+        nombre_objetivo="W",
+    )
+
+
+def test_razon_divide_b_entre_la_columna_y_descarta_los_ceros() -> None:
+    razones = prueba_razon(tabla_profesor(), 1)
+
+    assert [razon.resultado for razon in razones] == [None, 25, Fraction(25, 2)]
+    assert razones[0].motivo == "cero"
+    assert not razones[0].participa
+    assert razones[2].b == 100
+    assert razones[2].valor == 8
+
+
+def test_razon_descarta_los_negativos() -> None:
+    razones = prueba_razon(tabla_profesor(), 3)
+
+    assert razones[1].motivo == "negativo"
+    assert not any(razon.participa for razon in razones)
+
+
+def test_sale_la_fila_con_la_menor_razon() -> None:
+    salida = elegir_variable_sale(prueba_razon(tabla_profesor(), 1))
+
+    assert salida.fila == 2
+    assert salida.razon == Fraction(25, 2)
+    assert not salida.hay_empate
+
+
+def test_razon_cero_participa_cuando_b_es_cero() -> None:
+    tabla = tabla_profesor().con_fila(1, v(15, 20, 0, -1, 1, 0, 0))
+
+    salida = elegir_variable_sale(prueba_razon(tabla, 1))
+
+    assert salida.fila == 1
+    assert salida.razon == 0
+
+
+def test_en_empate_sale_la_primera_fila() -> None:
+    tabla = tabla_profesor().con_fila(1, v(15, 8, 0, -1, 1, 0, 100))
+
+    salida = elegir_variable_sale(prueba_razon(tabla, 1))
+
+    assert salida.fila == 1
+    assert salida.empatadas == (1, 2)
+    assert salida.hay_empate
+
+
+def test_no_elige_salida_si_ninguna_fila_participa() -> None:
+    with pytest.raises(ValueError, match="Ninguna fila"):
+        elegir_variable_sale(prueba_razon(tabla_profesor(), 3))
