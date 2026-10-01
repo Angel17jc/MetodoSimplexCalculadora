@@ -14,7 +14,7 @@ function leerCantidad(texto: string, maximo: number): number | null {
   return Number.isInteger(numero) && numero >= 1 && numero <= maximo ? numero : null
 }
 
-/** Paso 1: cantidad de variables y de restricciones. */
+/** Paso 1: cantidad de variables y de restricciones. Se rearma (con `key`) al limpiar. */
 export function PasoTamano({ tamano, onGenerar, onLimpiar }: Props) {
   const [variables, setVariables] = useState(String(tamano?.variables ?? 2))
   const [restricciones, setRestricciones] = useState(String(tamano?.restricciones ?? 3))
@@ -32,13 +32,6 @@ export function PasoTamano({ tamano, onGenerar, onLimpiar }: Props) {
     }
     setError(null)
     onGenerar({ variables: n, restricciones: m })
-  }
-
-  function limpiar() {
-    setVariables('2')
-    setRestricciones('3')
-    setError(null)
-    onLimpiar()
   }
 
   const campo =
@@ -81,7 +74,7 @@ export function PasoTamano({ tamano, onGenerar, onLimpiar }: Props) {
           <button type="submit" className={BOTON_PRINCIPAL}>
             Generar Modelo
           </button>
-          <button type="button" onClick={limpiar} className={BOTON_SECUNDARIO}>
+          <button type="button" onClick={onLimpiar} className={BOTON_SECUNDARIO}>
             Limpiar
           </button>
         </div>

@@ -1,40 +1,36 @@
-import { useState } from 'react'
-
 import { EditorModelo } from '@/features/modelo/EditorModelo'
-import {
-  crearModelo,
-  type ModeloFormulario,
-  type Objetivo,
-  tamanoDe,
-  type Tamano,
-} from '@/features/modelo/modelo'
+import { tamanoDe } from '@/features/modelo/modelo'
 import { PasoObjetivo } from '@/features/modelo/PasoObjetivo'
 import { PasoTamano } from '@/features/modelo/PasoTamano'
+import { useModelo } from '@/stores/modelo'
 
 export function Calculadora() {
-  const [modelo, setModelo] = useState<ModeloFormulario | null>(null)
-  const [objetivo, setObjetivo] = useState<Objetivo>('max')
-  // Cambia cada vez que se genera el modelo, para que el formulario del paso 3 se rearme.
-  const [version, setVersion] = useState(0)
+  const { objetivo, modelo, version, generar, cambiarObjetivo, actualizarModelo, limpiarTodo } =
+    useModelo()
 
-  function generar(tamano: Tamano) {
-    setModelo((anterior) => crearModelo(tamano, anterior ?? undefined))
-    setVersion((actual) => actual + 1)
-  }
-
-  function limpiarTodo() {
-    setModelo(null)
-    setObjetivo('max')
+  function limpiar() {
+    if (modelo && !window.confirm('¿Reiniciar todo el modelo?')) return
+    limpiarTodo()
   }
 
   return (
     <section className="space-y-6">
       <h1 className="text-2xl font-semibold">Calculadora</h1>
-      <PasoTamano tamano={modelo && tamanoDe(modelo)} onGenerar={generar} onLimpiar={limpiarTodo} />
+      <PasoTamano
+        key={`tamano-${version}`}
+        tamano={modelo && tamanoDe(modelo)}
+        onGenerar={generar}
+        onLimpiar={limpiar}
+      />
       {modelo && (
         <>
-          <PasoObjetivo objetivo={objetivo} onCambiar={setObjetivo} />
-          <EditorModelo key={version} modeloInicial={modelo} onResolver={setModelo} />
+          <PasoObjetivo objetivo={objetivo} onCambiar={cambiarObjetivo} />
+          <EditorModelo
+            key={version}
+            modeloInicial={modelo}
+            onCambio={actualizarModelo}
+            onResolver={actualizarModelo}
+          />
         </>
       )}
     </section>

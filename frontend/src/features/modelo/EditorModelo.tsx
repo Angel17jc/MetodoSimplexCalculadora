@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect } from 'react'
 import { Controller, useForm, type Control, type FieldPath } from 'react-hook-form'
 
 import { CampoFraccion } from '@/features/modelo/CampoFraccion'
@@ -20,6 +21,8 @@ const SIGNOS: [Signo, string][] = [
 
 interface Props {
   modeloInicial: ModeloFormulario
+  /** Recibe el modelo cada vez que el usuario cambia un valor. */
+  onCambio: (modelo: ModeloFormulario) => void
   onResolver: (modelo: ModeloFormulario) => void
   resolviendo?: boolean
 }
@@ -57,18 +60,28 @@ function Termino({ control, nombre, columna, ultima, etiqueta }: PropsTermino) {
 }
 
 /** Paso 3: función objetivo y restricciones. */
-export function EditorModelo({ modeloInicial, onResolver, resolviendo = false }: Props) {
+export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo = false }: Props) {
   const {
     control,
     handleSubmit,
     getValues,
     reset,
+    subscribe,
     formState: { errors },
   } = useForm<ModeloFormulario>({
     defaultValues: modeloInicial,
     resolver: zodResolver(esquemaModelo),
   })
   const hayErrores = Object.keys(errors).length > 0
+
+  useEffect(
+    () =>
+      subscribe({
+        formState: { values: true },
+        callback: ({ values }) => onCambio(values),
+      }),
+    [subscribe, onCambio],
+  )
   const variables = modeloInicial.coef_objetivo.length
 
   /** Borra los coeficientes y conserva el tamaño; pide confirmación si hay datos. */
