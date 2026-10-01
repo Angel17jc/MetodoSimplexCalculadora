@@ -49,4 +49,39 @@ describe('TablaSimplex', () => {
     expect(within(filaZ).getByRole('rowheader')).toHaveTextContent('Zj − Cj')
     expect(filaZ).toHaveTextContent('30−3005/20')
   })
+
+  it('resalta la columna que entra, la fila que sale y el pivote', () => {
+    render(
+      <TablaSimplex
+        tabla={TABLA}
+        resaltar={{ columnas: ['x1'], filas: ['S3'], celdas: [['S3', 'x1']] }}
+      />,
+    )
+
+    const filaS3 = within(filas()[4]).getAllByRole('cell')
+    expect(filaS3[2]).toHaveAttribute('data-resaltado', 'pivote')
+    expect(filaS3[2]).toHaveTextContent('3 (pivote)')
+    expect(filaS3[1]).toHaveAttribute('data-resaltado', 'fila')
+    expect(within(filas()[2]).getAllByRole('cell')[2]).toHaveAttribute('data-resaltado', 'columna')
+    expect(within(filas()[5]).getAllByRole('cell')[2]).toHaveAttribute('data-resaltado', 'columna')
+    expect(screen.getByRole('columnheader', { name: 'x1' })).toHaveAttribute(
+      'data-resaltado',
+      'columna',
+    )
+  })
+
+  it('resalta la fila Z y el lado derecho', () => {
+    render(<TablaSimplex tabla={TABLA} resaltar={{ filas: ['Z'], columnas: ['b'] }} />)
+
+    const filaZ = within(filas()[5]).getAllByRole('cell')
+    expect(filaZ[1]).toHaveAttribute('data-resaltado', 'cruce')
+    expect(filaZ[2]).toHaveAttribute('data-resaltado', 'fila')
+    expect(within(filas()[2]).getAllByRole('cell')[1]).toHaveAttribute('data-resaltado', 'columna')
+  })
+
+  it('no resalta nada si el paso no lo pide', () => {
+    const { container } = render(<TablaSimplex tabla={TABLA} />)
+
+    expect(container.querySelectorAll('[data-resaltado]')).toHaveLength(0)
+  })
 })
