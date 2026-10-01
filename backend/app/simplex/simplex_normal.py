@@ -1,0 +1,104 @@
+"""Simplex normal completo: del modelo del usuario hasta la tabla óptima, paso por paso."""
+
+from dataclasses import dataclass
+
+from app.schemas.problema import Problema
+from app.schemas.solucion import Clasificacion, Estado
+from app.simplex.clasificacion import clasificar
+from app.simplex.forma_extendida import construir_forma_extendida
+from app.simplex.iteracion import ejecutar_iteracion
+from app.simplex.normalizacion import normalizar
+from app.simplex.pasos import (
+    NombresFilas,
+    PasoCasoEspecial,
+    PasoClasificacion,
+    PasoFilaZInicial,
+    PasoFormaExtendida,
+    PasoModeloOriginal,
+    PasoMotor,
+    PasoTablaInicial,
+    PasoVariableEntra,
+)
+from app.simplex.tabla import Tabla
+from app.simplex.tabla_inicial import calcular_fila_z_inicial, construir_tabla_inicial
+
+LIMITE_ITERACIONES = 500
+
+
+class RequiereDosFasesError(Exception):
+    """El problema tiene restricciones ≥ o =: necesita variables artificiales y Dos Fases."""
+
+    def __init__(self, clasificacion: Clasificacion) -> None:
+        super().__init__(clasificacion.motivo)
+        self.clasificacion = clasificacion
+
+
+@dataclass(frozen=True)
+class Desarrollo:
+    """Todo lo que hizo el motor: el problema original, cada paso y cómo terminó."""
+
+    problema: Problema
+    clasificacion: Clasificacion
+    pasos: tuple[PasoMotor, ...]
+    estado: Estado
+    tabla_final: Tabla
+
+
+def resolver_simplex_normal(problema: Problema) -> Desarrollo:
+    """Normaliza, clasifica, arma la tabla inicial e itera hasta el óptimo o un caso especial.
+
+    Lanza RequiereDosFasesError si alguna restricción (ya normalizada) es ≥ o =.
+    """
+    normalizacion = normalizar(problema)
+    normalizado = normalizacion.problema
+    clasificacion = clasificar(normalizado)
+    pasos: list[PasoMotor] = [
+        PasoModeloOriginal(problema=problema),
+        PasoClasificacion(clasificacion=clasificacion, invertidas=normalizacion.invertidas),
+    ]
+    if clasificacion.tipo == "extendido":
+        raise RequiereDosFasesError(clasificacion)
+
+    forma = construir_forma_extendida(normalizado)
+    pasos.extend(
+        PasoFormaExtendida(
+            fila=fila,
+            restriccion=restriccion,
+            holgura=forma.holguras[fila],
+            invertida=fila in normalizacion.invertidas,
+        )
+        for fila, restriccion in enumerate(normalizado.restricciones)
+    )
+
+    tabla = construir_tabla_inicial(forma, normalizado.coef_objetivo)
+    pasos.append(PasoTablaInicial(tabla=tabla, iteracion=0))
+    tabla = calcular_fila_z_inicial(tabla)
+    pasos.append(PasoFilaZInicial(cj=tabla.cj, tabla=tabla, iteracion=0))
+
+    nombres = NombresFilas(tabla.num_filas)
+    for numero in range(1, LIMITE_ITERACIONES + 1):
+        iteracion = ejecutar_iteracion(tabla, problema.objetivo, numero, nombres)
+        pasos.extend(iteracion.pasos)
+        tabla = iteracion.tabla
+        if iteracion.fin == "optimo":
+            estado = Estado.OPTIMO
+            break
+        if iteracion.fin == "no_acotado":
+            entra = next(paso for paso in iteracion.pasos if isinstance(paso, PasoVariableEntra))
+            pasos.append(
+                PasoCasoEspecial(
+                    estado=Estado.NO_ACOTADO, columnas=(entra.entrada.columna,), tabla=tabla
+                )
+            )
+            estado = Estado.NO_ACOTADO
+            break
+    else:
+        raise RuntimeError(f"El simplex no terminó en {LIMITE_ITERACIONES} iteraciones")
+
+    return Desarrollo(
+        problema=problema,
+        clasificacion=clasificacion,
+        pasos=tuple(pasos),
+        estado=estado,
+        tabla_final=tabla,
+    )
