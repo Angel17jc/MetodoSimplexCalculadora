@@ -9,14 +9,14 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | Sprint | Estado | Rama |
 |---|---|---|
 | 0 · Base | ✅ Completado (2026-09-13) | `main` |
-| 1 · Simplex normal | 🔄 En progreso: motor 9 de 33 pasos, frontend 0 de 15 | `develop` |
-| 2 · Dos Fases | ⬜ Pendiente | — |
+| 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | `feature/sprint-1-simplex-normal` (falta el Pull Request a `develop`) |
+| 2 · Dos Fases | ⏳ Siguiente | — |
 | 3 · Exportar e importar | ⬜ Pendiente | — |
 | 4 · Entrega | ⬜ Pendiente | — |
 
-**Pruebas:** backend 77 ✅ · frontend 6 ✅
+**Pruebas:** backend 151 ✅ · frontend 47 ✅ · punta a punta (Playwright) 1 ✅
 
-**Siguiente paso:** `feat(simplex): construir tabla inicial con Cj, Cb y base`
+**Siguiente paso:** abrir el Pull Request de `feature/sprint-1-simplex-normal` a `develop` y empezar el Sprint 2 con `feat(simplex): agregar excesos y artificiales en la forma extendida`
 
 ---
 
@@ -39,7 +39,7 @@ Diferencias con el plan: ver *Notas de la ejecución del Sprint 0* en [PLAN.md](
 
 ---
 
-## Sprint 1 · Simplex normal — 🔄 En progreso
+## Sprint 1 · Simplex normal — ✅ Completado
 
 ### Motor (`backend/app/simplex/`)
 
@@ -55,32 +55,34 @@ Diferencias con el plan: ver *Notas de la ejecución del Sprint 0* en [PLAN.md](
 | 7 | `test(simplex): probar clasificación del problema` | ✅ | Yeiker-Lopez | `97b3dc4` |
 | 8 | `feat(simplex): construir forma extendida con holguras` | ✅ | Yeiker-Lopez | `ae6c25a` |
 | 9 | `test(simplex): probar forma extendida con holguras` | ✅ | Yeiker-Lopez | `d9e1b63` |
-| 10 | `feat(simplex): construir tabla inicial con Cj, Cb y base` | ⏳ Siguiente | — | — |
-| 11 | `feat(simplex): calcular fila Z inicial como 0 − Z` | ⬜ | — | — |
-| 12 | `test(simplex): probar tabla inicial y fila Z` | ⬜ | — | — |
-| 13 | `feat(simplex): agregar prueba de optimalidad para maximizar y minimizar` | ⬜ | — | — |
-| 14 | `test(simplex): probar prueba de optimalidad` | ⬜ | — | — |
-| 15 | `feat(simplex): elegir variable que entra con desempate por posición` | ⬜ | — | — |
-| 16 | `test(simplex): probar elección de variable que entra` | ⬜ | — | — |
-| 17 | `feat(simplex): agregar prueba de razón mínima excluyendo ceros y negativos` | ⬜ | — | — |
-| 18 | `test(simplex): probar prueba de razón mínima` | ⬜ | — | — |
-| 19 | `feat(simplex): detectar problema no acotado` | ⬜ | — | — |
-| 20 | `feat(simplex): agregar operación de fila pivote (1/pivote)·R` | ⬜ | — | — |
-| 21 | `feat(simplex): agregar operación de fila (−v)·Rp' + Ri` | ⬜ | — | — |
-| 22 | `feat(simplex): actualizar fila Z con operación de fila` | ⬜ | — | — |
-| 23 | `test(simplex): probar operaciones de Gauss-Jordan` | ⬜ | — | — |
-| 24 | `feat(simplex): agregar comprobación Zj − Cj con Cb` | ⬜ | — | — |
-| 25 | `feat(simplex): registrar pasos de cada iteración` | ⬜ | — | — |
-| 26 | `feat(simplex): iterar hasta el óptimo en simplex normal` | ⬜ | — | — |
-| 27 | `feat(simplex): leer resultado desde la matriz identidad` | ⬜ | — | — |
-| 28 | `feat(simplex): detectar óptimos múltiples` | ⬜ | — | — |
-| 29 | `test(simplex): comparar casos 3, 5, 7 y 8 con SciPy` | ⬜ | — | — |
-| 30 | `feat(explicador): agregar textos de los pasos del simplex normal` | ⬜ | — | — |
-| 31 | `test(explicador): probar textos de los pasos` | ⬜ | — | — |
-| 32 | `feat(api): conectar POST /resolver con el motor` | ⬜ | — | — |
-| 33 | `test(api): resolver caso 3 de punta a punta` | ⬜ | — | — |
+| 10 | `feat(simplex): construir tabla inicial con Cj, Cb y base` | ✅ | Yeiker-Lopez | `df9e566` |
+| 11 | `feat(simplex): calcular fila Z inicial como 0 − Z` | ✅ | Yeiker-Lopez | `21d644a` |
+| 12 | `test(simplex): probar tabla inicial y fila Z` | ✅ | Yeiker-Lopez | `00ad245` |
+| 13 | `feat(simplex): agregar prueba de optimalidad para maximizar y minimizar` | ✅ | Yeiker-Lopez | `753d523` |
+| 14 | `test(simplex): probar prueba de optimalidad` | ✅ | Yeiker-Lopez | `5f55b01` |
+| 15 | `feat(simplex): elegir variable que entra con desempate por posición` | ✅ | Yeiker-Lopez | `ac6504b` |
+| 16 | `test(simplex): probar elección de variable que entra` | ✅ | Yeiker-Lopez | `0702c55` |
+| 17 | `feat(simplex): agregar prueba de razón mínima excluyendo ceros y negativos` | ✅ | Yeiker-Lopez | `ff48f63` |
+| 18 | `test(simplex): probar prueba de razón mínima` | ✅ | Yeiker-Lopez | `6c9d0d9` |
+| 19 | `feat(simplex): detectar problema no acotado` | ✅ | Yeiker-Lopez | `b9fbc55` |
+| 20 | `feat(simplex): agregar operación de fila pivote (1/pivote)·R` | ✅ | Yeiker-Lopez | `4603b21` |
+| 21 | `feat(simplex): agregar operación de fila (−v)·Rp' + Ri` | ✅ | Yeiker-Lopez | `557aa64` |
+| 22 | `feat(simplex): actualizar fila Z con operación de fila` | ✅ | Yeiker-Lopez | `0e1e50b` |
+| 23 | `test(simplex): probar operaciones de Gauss-Jordan` | ✅ | Yeiker-Lopez | `c2ec072` |
+| 24 | `feat(simplex): agregar comprobación Zj − Cj con Cb` | ✅ | Yeiker-Lopez | `c5f0ffc` |
+| 25 | `feat(simplex): registrar pasos de cada iteración` | ✅ | Yeiker-Lopez | `c9fcd5b` |
+| 26 | `feat(simplex): iterar hasta el óptimo en simplex normal` | ✅ | Yeiker-Lopez | `c022b30` |
+| 27 | `feat(simplex): leer resultado desde la matriz identidad` | ✅ | Yeiker-Lopez | `87ae1f0` |
+| 28 | `feat(simplex): detectar óptimos múltiples` | ✅ | Yeiker-Lopez | `89937bb` |
+| 29 | `test(simplex): comparar casos 3, 5, 7 y 8 con SciPy` | ✅ | Yeiker-Lopez | `80c0d8e` |
+| 30 | `feat(explicador): agregar textos de los pasos del simplex normal` | ✅ | Yeiker-Lopez | `ef915f4` |
+| 31 | `test(explicador): probar textos de los pasos` | ✅ | Yeiker-Lopez | `6212453` |
+| 32 | `feat(api): conectar POST /resolver con el motor` | ✅ | Yeiker-Lopez | `5f5abf8` |
+| 33 | `test(api): resolver caso 3 de punta a punta` | ✅ | Yeiker-Lopez | `ca7976d` |
 
-Qué hay en el código hasta ahora:
+Commits extra del motor: `test(simplex): probar formateo de fracciones` (arriba) y la configuración de mypy para SciPy, que va dentro del paso 29.
+
+Qué hay en el código:
 
 | Archivo | Qué hace |
 |---|---|
@@ -89,10 +91,45 @@ Qué hay en el código hasta ahora:
 | `normalizacion.py` | Multiplica por −1 las restricciones con lado derecho negativo (≤ ↔ ≥) *(archivo nuevo, no estaba en el plan)* |
 | `clasificacion.py` | Decide simplex normal o extendido (Dos Fases) y explica por qué |
 | `forma_extendida.py` | Agrega las holguras S1, S2…; por ahora solo acepta restricciones ≤ (≥ y = llegan en el Sprint 2) |
+| `tabla_inicial.py` | Tabla inicial con Cj, Cb y las holguras como base; fila Z inicial como `0 − Z` |
+| `reglas.py` | Prueba de optimalidad (Max y Min), variable que entra, prueba de razón, no acotado y óptimos múltiples; empates por posición |
+| `operaciones.py` | Gauss-Jordan: `(1/pivote)·Rp`, `(−v)·Rp' + Ri` y la fila Z con la misma operación |
+| `comprobacion.py` | Comprueba la fila Z con `Zj − Cj = Σ(Cb × columna) − Cj` y `Z = Σ(Cb × b)` |
+| `pasos.py` | Registro de cada operación (un tipo por paso) y los nombres con primas: R2 → R2' → R2'' |
+| `iteracion.py` | Una iteración completa, paso por paso |
+| `simplex_normal.py` | Del modelo del usuario a la tabla óptima: normaliza, clasifica, arma la tabla e itera (límite de 500 iteraciones) |
+| `resultado.py` | Lee el resultado desde la matriz identidad; las artificiales no se reportan |
+| `explicador.py` | Convierte cada paso en el título, el texto y el LaTeX que ve el estudiante |
+
+`POST /api/v1/resolver` ya resuelve con simplex normal (Max, y Min con solo ≤). Si el problema necesita Dos Fases responde **501** con el motivo, hasta el Sprint 2.
 
 ### Frontend (`frontend/src/`)
 
-Sin empezar: 0 de 15 commits. El primero es `feat(frontend): agregar componente CampoFraccion`.
+| # | Commit del plan | Estado | Responsable | Commit |
+|---|---|---|---|---|
+| 1 | `feat(frontend): agregar componente CampoFraccion` | ✅ | Yeiker-Lopez | `6c0fa74` |
+| 2 | `test(frontend): probar CampoFraccion` | ✅ | Yeiker-Lopez | `bbb7a02` |
+| 3 | `feat(frontend): agregar paso 1 con tamaño del modelo` | ✅ | Yeiker-Lopez | `fea82b5` |
+| 4 | `feat(frontend): agregar paso 2 con objetivo` | ✅ | Yeiker-Lopez | `ddc8784` |
+| 5 | `feat(frontend): agregar paso 3 con función objetivo` | ✅ | Yeiker-Lopez | `b32934f` |
+| 6 | `feat(frontend): agregar restricciones con signo y lado derecho` | ✅ | Yeiker-Lopez | `5612e54` |
+| 7 | `feat(frontend): agregar línea de no negatividad y botones Resolver y Limpiar` | ✅ | Yeiker-Lopez | `692ebd0` |
+| 8 | `feat(frontend): validar el modelo con Zod` | ✅ | Yeiker-Lopez | `1467ef7` |
+| 9 | `feat(frontend): guardar el modelo en Zustand` | ✅ | Yeiker-Lopez | `83aff25` |
+| 10 | `feat(frontend): enviar el modelo a /resolver` | ✅ | Yeiker-Lopez | `78c1386` |
+| 11 | `feat(frontend): agregar componente TablaSimplex` | ✅ | Yeiker-Lopez | `85509e1` |
+| 12 | `feat(frontend): resaltar columna, fila y pivote` | ✅ | Yeiker-Lopez | `3d2cfb9` |
+| 13 | `feat(frontend): agregar PanelOperacion con KaTeX` | ✅ | Yeiker-Lopez | `8b3c995` |
+| 14 | `feat(frontend): mostrar todos los pasos en la vista Solución` | ✅ | Yeiker-Lopez | `8c7ac9b` |
+| 15 | `test(frontend): resolver caso 3 desde la interfaz con Playwright` | ✅ | Yeiker-Lopez | `3435335` |
+
+Commits extra: `style(frontend): formatear CampoFraccion y paso 1` (`8ad5851`) y `build(frontend): agregar KaTeX para las fórmulas` (`45b812a`).
+
+Qué quedó listo:
+
+- **Calculadora:** asistente de 3 pasos con la distribución de la referencia (tamaño, objetivo y modelo). `CampoFraccion` acepta blanco (= 0), enteros, decimales y fracciones y marca la celda si el valor no sirve. Validación con Zod, modelo guardado en Zustand (se conserva al volver a *Generar Modelo* con otro tamaño) y envío a `/resolver`.
+- **Solución:** resumen (método, estado, Z y valores) y **todos los pasos** agrupados en Planteamiento, Tabla inicial, Iteración 1, 2… y Resultado. Cada paso muestra `TablaSimplex` con la columna, la fila y el pivote resaltados (el pivote con recuadro y negrita) y `PanelOperacion` con el texto, la fórmula en KaTeX, la prueba de razón y la operación valor por valor.
+- **Prueba de punta a punta:** `npm run test:e2e` levanta la API y Vite y resuelve el caso 3 desde la interfaz (necesita `backend/.venv` o la variable `PYTHON`, y `npx playwright install chromium` la primera vez). No está en GitHub Actions todavía.
 
 ### Pendiente del equipo
 
@@ -105,6 +142,7 @@ Sin empezar: 0 de 15 commits. El primero es `feat(frontend): agregar componente 
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-09-30 | Yeiker-Lopez | Sprint 1 completado en `feature/sprint-1-simplex-normal`: motor (pasos 10–33), explicador, `POST /resolver` y frontend (15 commits); caso 3 de punta a punta con Playwright |
 | 2026-09-30 | Angel17jc | `develop` pasó a ser la rama por defecto del repositorio; `main` queda solo para despliegue |
 | 2026-09-30 | Angel17jc | Documentó el origen del algoritmo para la sustentación ([algoritmo.md](algoritmo.md)) |
 | 2026-09-21 | Angel17jc | Revisó e integró el avance del motor de Yeiker-Lopez; creó este registro |
