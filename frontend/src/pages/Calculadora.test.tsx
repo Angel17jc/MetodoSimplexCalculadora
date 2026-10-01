@@ -15,6 +15,15 @@ const RESTRICCIONES_CASO_3 = [
   ['3', '2', '18'],
 ]
 
+const RESPUESTA = {
+  version_formato: 1,
+  problema: { objetivo: 'max', coef_objetivo: ['3', '5'], restricciones: [] },
+  clasificacion: { tipo: 'normal', motivo: 'Solo restricciones ≤' },
+  estado: 'optimo',
+  pasos: [],
+  resultado: { variables: { x1: '2', x2: '6' }, holguras: {}, z: '36' },
+}
+
 function respuestaJson(cuerpo: unknown, estado = 200): Response {
   return new Response(JSON.stringify(cuerpo), {
     status: estado,
@@ -69,7 +78,7 @@ describe('Calculadora', () => {
   beforeEach(() => {
     useModelo.setState({ objetivo: 'max', modelo: null, version: 0, respuesta: null })
     fetchSimulado.mockReset()
-    responderResolver({ estado: 'optimo', pasos: [] })
+    responderResolver(RESPUESTA)
     vi.stubGlobal('fetch', fetchSimulado)
   })
 
