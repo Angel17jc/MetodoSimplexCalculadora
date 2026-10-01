@@ -83,3 +83,26 @@ def aplicar_operacion_fila(tabla: Tabla, fila: int, fila_pivote: int, columna: i
         despues=despues,
         tabla=tabla.con_fila(fila, despues),
     )
+
+
+def aplicar_operacion_fila_z(tabla: Tabla, fila_pivote: int, columna: int) -> Operacion:
+    """`Z' = (−v)·Rp' + Z`: deja 0 en la fila Z bajo la variable que entra.
+
+    El último valor es Z (o W): también se actualiza con la misma operación.
+    """
+    if tabla.matriz[fila_pivote][columna] != 1:
+        raise ValueError("Primero hay que dejar 1 en el pivote")
+
+    factor = -tabla.fila_z[columna]
+    antes = tabla.fila_z_completa()
+    suma, despues = sumar_multiplo(antes, factor, tabla.fila_completa(fila_pivote))
+    return Operacion(
+        fila=None,
+        fila_pivote=fila_pivote,
+        columna=columna,
+        factor=factor,
+        antes=antes,
+        suma=suma,
+        despues=despues,
+        tabla=tabla.con_fila_z(despues),
+    )
