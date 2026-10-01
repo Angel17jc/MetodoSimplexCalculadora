@@ -11,7 +11,7 @@ Documento para la sustentación: explica que el motor del método simplex es **p
 - El algoritmo **no se copió de ningún repositorio**. Está escrito en Python, desde cero, en `backend/app/simplex/`.
 - La teoría viene de la bibliografía y de la clase; las fuentes están citadas en la sección 3 y en [PLAN.md §21](../PLAN.md#21-fuentes).
 - El motor es **código puro**: no usa la API, ni internet, ni base de datos. Recibe el problema, resuelve y devuelve cada operación del desarrollo.
-- Está a medias: el Sprint 1 va por el paso 9 de 33. El detalle está en [docs/avance.md](avance.md).
+- El **simplex normal** está completo (Sprint 1): Max, y Min con solo restricciones ≤. Las Dos Fases llegan en el Sprint 2. El detalle está en [docs/avance.md](avance.md).
 
 ---
 
@@ -26,14 +26,19 @@ Documento para la sustentación: explica que el motor del método simplex es **p
 | `normalizacion.py` | Deja todos los lados derechos en ≥ 0: multiplica por −1 las filas negativas e invierte el signo | ✅ |
 | `clasificacion.py` | Decide si es simplex normal o simplex extendido (Dos Fases) y explica por qué | ✅ |
 | `forma_extendida.py` | Convierte `a·x ≤ b` en `a·x + S = b` agregando las holguras S1, S2… | ✅ |
-| `operaciones.py` | Fila pivote `(1/pivote)·R` y `(−v)·Rp' + Ri` | ⏳ Sprint 1 |
-| `reglas.py` | Optimalidad, variable que entra, razón mínima, empates | ⏳ Sprint 1 |
-| `pasos.py` / `explicador.py` | Convierten cada operación en el texto que ve el estudiante | ⏳ Sprint 1 |
+| `tabla_inicial.py` | Tabla inicial con las holguras como base y la fila Z como `0 − Z` | ✅ |
+| `reglas.py` | Optimalidad, variable que entra, razón mínima, no acotado, óptimos múltiples y empates | ✅ |
+| `operaciones.py` | Fila pivote `(1/pivote)·R`, `(−v)·Rp' + Ri` y la fila Z | ✅ |
+| `comprobacion.py` | Comprueba la fila Z con `Σ(Cb × columna) − Cj` | ✅ |
+| `pasos.py` / `iteracion.py` | Registran cada operación de una iteración como un paso | ✅ |
+| `simplex_normal.py` | Une todo: normaliza, clasifica, arma la tabla e itera hasta el óptimo | ✅ |
+| `resultado.py` | Lee el resultado desde la matriz identidad | ✅ |
+| `explicador.py` | Convierte cada paso en el texto y el LaTeX que ve el estudiante | ✅ |
 | `dos_fases.py` | Fase 1 (`Max W = −ΣA`), transición y Fase 2 | ⏳ Sprint 2 |
 
 ### Pruebas (`backend/tests/simplex/`)
 
-`test_fracciones.py`, `test_tabla.py`, `test_normalizacion.py`, `test_clasificacion.py`, `test_forma_extendida.py` → **27 pruebas del motor**, dentro de las 77 del backend.
+Un archivo de pruebas por archivo del motor, más `test_comparar_scipy.py` y `test_explicador.py` → **114 pruebas del motor**, dentro de las 151 del backend.
 
 ### Lo que rodea al motor
 
@@ -42,7 +47,7 @@ Documento para la sustentación: explica que el motor del método simplex es **p
 | `backend/app/schemas/problema.py` | El modelo que escribe el usuario: objetivo, coeficientes y signos, con los límites de 20 variables y 50 restricciones |
 | `backend/app/schemas/tabla.py` | Cómo viaja una tabla hacia el frontend |
 | `backend/app/schemas/pasos.py` | Los 20 tipos de paso del modo paso a paso |
-| `backend/app/api/v1/resolver.py` | El endpoint `POST /api/v1/resolver` que usará el motor |
+| `backend/app/api/v1/resolver.py` | El endpoint `POST /api/v1/resolver`: llama al motor y al explicador |
 
 ---
 
@@ -93,18 +98,22 @@ Tampoco se usó una librería de optimización (como `scipy.optimize.linprog` o 
 | `a·x ≤ b` pasa a `a·x + S = b` | `forma_extendida.py` → `construir_forma_extendida()` | ✅ |
 | Tabla con Cj, Cb, base, `b` y fila Z | `tabla.py` → clase `Tabla` | ✅ |
 | Fracciones exactas (`25/2`, nunca `12.4999`) | `fracciones.py` y `Fraction` de Python en todo el motor | ✅ |
-| `Zj − Cj`; entra el menor negativo (Max) o el mayor positivo (Min) | `reglas.py` | ⏳ |
-| Razón mínima `b ÷ columna`, sin ceros ni negativos | `reglas.py` | ⏳ |
-| `(1/pivote)·Rp` y `(−v)·Rp' + Ri`, también en la fila Z | `operaciones.py` | ⏳ |
+| Fila Z inicial `0 − Z` (coeficientes × −1) | `tabla_inicial.py` → `calcular_fila_z_inicial()` | ✅ |
+| `Zj − Cj`; entra el menor negativo (Max) o el mayor positivo (Min) | `reglas.py` → `prueba_optimalidad()`, `elegir_variable_entra()` | ✅ |
+| Razón mínima `b ÷ columna`, sin ceros ni negativos | `reglas.py` → `prueba_razon()`, `elegir_variable_sale()` | ✅ |
+| `(1/pivote)·Rp` y `(−v)·Rp' + Ri`, también en la fila Z | `operaciones.py` | ✅ |
+| Comprobación `Zj − Cj = Σ(Cb × columna) − Cj` | `comprobacion.py` → `comprobar_zj()` | ✅ |
+| Resultado desde la matriz identidad, sin artificiales | `resultado.py` → `leer_resultado()` | ✅ |
 | Fase 1 `Max W = −ΣA`, transición y Fase 2 | `dos_fases.py` | ⏳ Sprint 2 |
-| Casos especiales: infactible, no acotado, óptimos múltiples, degeneración | `dos_fases.py` y `reglas.py` | ⏳ |
+| No acotado y óptimos múltiples | `reglas.py` → `es_no_acotado()`, `columnas_con_optimos_multiples()` | ✅ |
+| Infactible, degeneración y ciclos (regla de Bland) | `dos_fases.py` y `reglas.py` | ⏳ Sprint 2 |
 
 ---
 
 ## 6. Cómo se comprueba que el algoritmo está bien
 
-1. **Pruebas automáticas:** 77 en el backend (27 del motor). Se corren con `pytest` y también en GitHub Actions en cada subida.
-2. **Comparación con SciPy:** `scipy.optimize.linprog` está instalado **solo para las pruebas**. Cuando el motor resuelva por completo, cada caso comparará el valor óptimo con el de SciPy (casos 1 a 8 de [PLAN.md §16](../PLAN.md#16-pruebas)).
+1. **Pruebas automáticas:** 151 en el backend (114 del motor). Se corren con `pytest` y también en GitHub Actions en cada subida.
+2. **Comparación con SciPy:** `scipy.optimize.linprog` está instalado **solo para las pruebas**. Los casos 3, 5, 7 y 8 de [PLAN.md §16](../PLAN.md#16-pruebas) ya se comparan (`tests/simplex/test_comparar_scipy.py`); los de Dos Fases se agregan en el Sprint 2.
 3. **Comparación con la calculadora del profesor:** el ejemplo que dictó en clase está guardado en `backend/app/ejemplos/profesor-max.simplex.json` y `profesor-min.simplex.json`; sus tablas se compararán una por una con las de la calculadora de referencia.
 4. **Resultados ya verificados a mano y con SciPy:** el ejemplo del profesor da `x1 = 400`, `x2 = 25/2`, `Z = 8375/2` al maximizar, y `x1 = 50/3`, `x2 = 25/2`, `Z = 2125/6` al minimizar.
 
@@ -131,5 +140,5 @@ Qué mostrar, en orden:
 1. **[PLAN.md](../PLAN.md)** §3 y §4: la teoría acordada con el profesor (Dos Fases, formato de la tabla, reglas de Max y Min).
 2. **Este documento:** de dónde salió el algoritmo y por qué es propio.
 3. **`backend/app/simplex/`:** el código, un archivo por concepto del método.
-4. **`pytest -q`:** las 77 pruebas en verde.
+4. **`pytest -q`:** las 151 pruebas en verde.
 5. **[docs/avance.md](avance.md):** hasta dónde se llegó y quién hizo cada parte.

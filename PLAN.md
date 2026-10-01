@@ -828,7 +828,7 @@ Cada sprint dura 1–2 semanas según el calendario del curso.
 | Sprint | Backend | Frontend | Listo cuando |
 |---|---|---|---|
 | **0 · Base** | Repo, Docker, CI, esquemas Pydantic, tipos de paso, contrato OpenAPI, `docs/despliegue.md`. Meter el ejemplo del profesor en la referencia y guardar sus tablas. | Wireframes del modo paso a paso; proyecto Vite + Tailwind + shadcn | `docker compose up` levanta todo; `/docs` muestra el contrato. ✅ **Completado el 2026-09-13** |
-| **1 · Simplex normal** | Fracciones, forma extendida, operaciones de fila, reglas Max/Min, explicador | Asistente 3 pasos; `TablaSimplex`; `PanelOperacion` | Caso 3 se ve operación por operación |
+| **1 · Simplex normal** | Fracciones, forma extendida, operaciones de fila, reglas Max/Min, explicador | Asistente 3 pasos; `TablaSimplex`; `PanelOperacion` | Caso 3 se ve operación por operación. ✅ **Completado el 2026-09-30** |
 | **2 · Dos Fases** | Fase 1 (W = −ΣA), transición, Fase 2, casos especiales, empates | `ControlesPaso`, acordeón, reproducción automática | Casos 1–12 pasan; el ejemplo del profesor coincide con la referencia |
 | **3 · Exportar e importar** | JSON, `/importar`, PDF con ReportLab; BD y enlaces | Botones exportar/importar, historial local, ejemplos | Caso 13 pasa; PDF revisado por el profesor |
 | **4 · Entrega** | Pruebas de rendimiento; despliegue en hosting de la facultad | Accesibilidad, móvil, Playwright | Funciona en el servidor de la facultad; manual y demo |
@@ -1045,6 +1045,15 @@ Rama `feature/sprint-1-simplex-normal`.
 | `feat(frontend): agregar PanelOperacion con KaTeX` |
 | `feat(frontend): mostrar todos los pasos en la vista Solución` |
 | `test(frontend): resolver caso 3 desde la interfaz con Playwright` |
+
+**Notas de la ejecución del Sprint 1 (2026-09-30)**
+
+- **Archivos del motor:** además de los de la sección 15 se agregaron `tabla_inicial.py`, `comprobacion.py`, `iteracion.py`, `simplex_normal.py` y `resultado.py`. `pasos.py` guarda cada operación como datos y `explicador.py` la convierte en el `Paso` de la API.
+- **Nombres de las filas:** cada fila lleva una prima por cada vez que cambia (`R2 → R2' → R2''`), igual que en la sección 10.
+- **Número de iteración de cada paso:** `null` en el planteamiento y en el resultado, `0` en la tabla inicial y `1, 2…` en cada iteración. La prueba de optimalidad que termina va en el resultado.
+- **`/resolver` con Dos Fases:** responde 501 con el motivo hasta el Sprint 2.
+- **Commits extra:** `style(frontend): formatear CampoFraccion y paso 1` y `build(frontend): agregar KaTeX para las fórmulas`. La configuración de mypy para SciPy (no trae tipos) va dentro de `test(simplex): comparar casos 3, 5, 7 y 8 con SciPy`.
+- **Playwright:** `npm run test:e2e` levanta la API y Vite; todavía no corre en GitHub Actions.
 
 #### Sprint 2 · Dos Fases
 

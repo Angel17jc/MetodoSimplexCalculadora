@@ -9,8 +9,8 @@ Calculadora web del **método simplex** (simplex normal y **Dos Fases**) para **
 | Sprint | Estado |
 |---|---|
 | 0 · Base | ✅ Completado |
-| 1 · Simplex normal | 🔄 En progreso |
-| 2 · Dos Fases | Pendiente |
+| 1 · Simplex normal | ✅ Completado |
+| 2 · Dos Fases | ⏳ Siguiente |
 | 3 · Exportar e importar | Pendiente |
 | 4 · Entrega | Pendiente |
 
@@ -92,7 +92,10 @@ Vite reenvía `/api` a `http://localhost:8000`.
 | Pruebas | `frontend/` | `npm run test` |
 | Lint | `frontend/` | `npm run lint` |
 | Build | `frontend/` | `npm run build` |
+| Prueba de punta a punta (levanta API y Vite) | `frontend/` | `npm run test:e2e` |
 | Regenerar tipos de la API | `frontend/` | `npm run generar:tipos` |
+
+`npm run test:e2e` usa el Python de `backend/.venv` (o el que indique la variable `PYTHON`); la primera vez instala el navegador con `npx playwright install chromium`.
 
 Si cambias la API: regenera `openapi.json` y después los tipos del frontend. La integración continua falla si quedan desactualizados.
 
