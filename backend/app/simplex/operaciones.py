@@ -49,3 +49,37 @@ def aplicar_fila_pivote(tabla: Tabla, fila: int, columna: int) -> Operacion:
         despues=despues,
         tabla=nueva,
     )
+
+
+def sumar_multiplo(fila: Vector, factor: Fraction, fila_pivote: Vector) -> tuple[Vector, Vector]:
+    """Devuelve el término `factor·Rp'` y la fila resultante `factor·Rp' + fila`."""
+    suma = tuple(factor * valor for valor in fila_pivote)
+    return suma, tuple(actual + extra for actual, extra in zip(fila, suma, strict=True))
+
+
+def aplicar_operacion_fila(tabla: Tabla, fila: int, fila_pivote: int, columna: int) -> Operacion:
+    """`Ri' = (−v)·Rp' + Ri`, donde v es el valor de la fila en la columna pivote.
+
+    Deja 0 en la columna pivote. La fila pivote ya debe tener 1 en el pivote.
+    """
+    if fila == fila_pivote:
+        raise ValueError("La fila pivote se opera con aplicar_fila_pivote")
+    if tabla.matriz[fila_pivote][columna] != 1:
+        raise ValueError("Primero hay que dejar 1 en el pivote")
+    valor = tabla.matriz[fila][columna]
+    if valor == 0:
+        raise ValueError("La fila ya tiene 0 en la columna pivote: no cambia")
+
+    factor = -valor
+    antes = tabla.fila_completa(fila)
+    suma, despues = sumar_multiplo(antes, factor, tabla.fila_completa(fila_pivote))
+    return Operacion(
+        fila=fila,
+        fila_pivote=fila_pivote,
+        columna=columna,
+        factor=factor,
+        antes=antes,
+        suma=suma,
+        despues=despues,
+        tabla=tabla.con_fila(fila, despues),
+    )
