@@ -29,3 +29,14 @@ def construir_tabla_inicial(forma: FormaExtendida, coef_objetivo: Sequence[Fract
         fila_z=tuple(Fraction(0) for _ in columnas),
         valor_z=Fraction(0),
     )
+
+
+def calcular_fila_z_inicial(tabla: Tabla) -> Tabla:
+    """Escribe la fila Z como `0 − Z`: cada Cj multiplicado por −1 y Z = 0.
+
+    De `Z = 3x1 + 5x2` sale `Z − 3x1 − 5x2 = 0`, así que la fila es [−3, −5, 0, …]. Es igual
+    a Zj − Cj porque todas las básicas iniciales tienen Cb = 0.
+    """
+    if any(cb != 0 for cb in tabla.cb):
+        raise ValueError("Las variables básicas iniciales deben tener Cb = 0")
+    return tabla.con_fila_z((*(-cj for cj in tabla.cj), Fraction(0)))
