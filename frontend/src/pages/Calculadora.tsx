@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { EditorModelo } from '@/features/modelo/EditorModelo'
 import {
   crearModelo,
   type ModeloFormulario,
@@ -13,9 +14,12 @@ import { PasoTamano } from '@/features/modelo/PasoTamano'
 export function Calculadora() {
   const [modelo, setModelo] = useState<ModeloFormulario | null>(null)
   const [objetivo, setObjetivo] = useState<Objetivo>('max')
+  // Cambia cada vez que se genera el modelo, para que el formulario del paso 3 se rearme.
+  const [version, setVersion] = useState(0)
 
   function generar(tamano: Tamano) {
     setModelo((anterior) => crearModelo(tamano, anterior ?? undefined))
+    setVersion((actual) => actual + 1)
   }
 
   function limpiarTodo() {
@@ -31,7 +35,12 @@ export function Calculadora() {
         onGenerar={generar}
         onLimpiar={limpiarTodo}
       />
-      {modelo && <PasoObjetivo objetivo={objetivo} onCambiar={setObjetivo} />}
+      {modelo && (
+        <>
+          <PasoObjetivo objetivo={objetivo} onCambiar={setObjetivo} />
+          <EditorModelo key={version} modeloInicial={modelo} />
+        </>
+      )}
     </section>
   )
 }
