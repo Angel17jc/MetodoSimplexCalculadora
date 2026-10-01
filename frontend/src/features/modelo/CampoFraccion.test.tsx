@@ -12,9 +12,12 @@ function CampoConEstado({ inicial = '' }: { inicial?: string }) {
 }
 
 describe('esFraccionValida', () => {
-  it.each(['', '  ', '3', '-2', '+4', '0.5', '0,5', '.5', '3/4', '-25/2'])('acepta "%s"', (texto) => {
-    expect(esFraccionValida(texto)).toBe(true)
-  })
+  it.each(['', '  ', '3', '-2', '+4', '0.5', '0,5', '.5', '3/4', '-25/2'])(
+    'acepta "%s"',
+    (texto) => {
+      expect(esFraccionValida(texto)).toBe(true)
+    },
+  )
 
   it.each(['abc', '1,5,2', '3/0', '3/-4', '1/2/3', '--1', '2x'])('rechaza "%s"', (texto) => {
     expect(esFraccionValida(texto)).toBe(false)

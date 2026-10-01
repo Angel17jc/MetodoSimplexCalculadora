@@ -1,10 +1,6 @@
 import { useState, type FormEvent } from 'react'
 
-import {
-  MAX_RESTRICCIONES,
-  MAX_VARIABLES,
-  type Tamano,
-} from '@/features/modelo/modelo'
+import { MAX_RESTRICCIONES, MAX_VARIABLES, type Tamano } from '@/features/modelo/modelo'
 import { BOTON_PRINCIPAL, BOTON_SECUNDARIO, Recuadro } from '@/features/modelo/Recuadro'
 
 interface Props {
