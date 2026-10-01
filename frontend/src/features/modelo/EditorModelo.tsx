@@ -1,6 +1,8 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, type Control, type FieldPath } from 'react-hook-form'
 
 import { CampoFraccion } from '@/features/modelo/CampoFraccion'
+import { esquemaModelo } from '@/features/modelo/esquema'
 import {
   crearModelo,
   type ModeloFormulario,
@@ -56,9 +58,17 @@ function Termino({ control, nombre, columna, ultima, etiqueta }: PropsTermino) {
 
 /** Paso 3: función objetivo y restricciones. */
 export function EditorModelo({ modeloInicial, onResolver, resolviendo = false }: Props) {
-  const { control, handleSubmit, getValues, reset } = useForm<ModeloFormulario>({
+  const {
+    control,
+    handleSubmit,
+    getValues,
+    reset,
+    formState: { errors },
+  } = useForm<ModeloFormulario>({
     defaultValues: modeloInicial,
+    resolver: zodResolver(esquemaModelo),
   })
+  const hayErrores = Object.keys(errors).length > 0
   const variables = modeloInicial.coef_objetivo.length
 
   /** Borra los coeficientes y conserva el tamaño; pide confirmación si hay datos. */
@@ -152,6 +162,12 @@ export function EditorModelo({ modeloInicial, onResolver, resolviendo = false }:
           ))}{' '}
           ≥ 0
         </p>
+
+        {hayErrores && (
+          <p role="alert" className="mt-4 text-sm text-red-600">
+            Revisa los campos marcados en rojo antes de resolver.
+          </p>
+        )}
 
         <div className="mt-6 flex gap-2">
           <button type="submit" className={BOTON_PRINCIPAL} disabled={resolviendo}>
