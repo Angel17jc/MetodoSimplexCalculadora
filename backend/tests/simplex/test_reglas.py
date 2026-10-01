@@ -5,6 +5,7 @@ import pytest
 from app.simplex.reglas import (
     elegir_variable_entra,
     elegir_variable_sale,
+    es_no_acotado,
     prueba_optimalidad,
     prueba_razon,
 )
@@ -150,6 +151,11 @@ def test_en_empate_sale_la_primera_fila() -> None:
     assert salida.hay_empate
 
 
+def test_detecta_no_acotado_si_ninguna_fila_participa() -> None:
+    assert es_no_acotado(prueba_razon(tabla_profesor(), 3))
+    assert not es_no_acotado(prueba_razon(tabla_profesor(), 1))
+
+
 def test_no_elige_salida_si_ninguna_fila_participa() -> None:
-    with pytest.raises(ValueError, match="Ninguna fila"):
+    with pytest.raises(ValueError, match="no es acotado"):
         elegir_variable_sale(prueba_razon(tabla_profesor(), 3))

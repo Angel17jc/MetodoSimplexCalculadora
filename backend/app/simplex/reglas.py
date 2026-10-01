@@ -117,11 +117,17 @@ def prueba_razon(tabla: Tabla, columna: int) -> tuple[Razon, ...]:
     return tuple(razones)
 
 
+def es_no_acotado(razones: tuple[Razon, ...]) -> bool:
+    """La columna que entra no tiene valores > 0: Z puede mejorar sin límite."""
+    return not any(razon.participa for razon in razones)
+
+
 def elegir_variable_sale(razones: tuple[Razon, ...]) -> Salida:
     """La menor razón; en empate, la primera fila de arriba hacia abajo."""
+    if es_no_acotado(razones):
+        raise ValueError("Ninguna fila participa en la prueba de razón: el problema no es acotado")
+
     resultados = [razon.resultado for razon in razones if razon.resultado is not None]
-    if not resultados:
-        raise ValueError("Ninguna fila participa en la prueba de razón")
 
     menor = min(resultados)
     empatadas = tuple(razon.fila for razon in razones if razon.resultado == menor)
