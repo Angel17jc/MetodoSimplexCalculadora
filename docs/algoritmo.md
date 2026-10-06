@@ -44,7 +44,7 @@ Un archivo de pruebas por archivo del motor, más `test_comparar_scipy.py` y `te
 
 | Archivo | Para qué |
 |---|---|
-| `backend/app/schemas/problema.py` | El modelo que escribe el usuario: objetivo, coeficientes y signos, con los límites de 20 variables y 50 restricciones |
+| `backend/app/schemas/problema.py` | El modelo que escribe el usuario: objetivo, coeficientes y signos, con los límites de 6 variables y 6 restricciones |
 | `backend/app/schemas/tabla.py` | Cómo viaja una tabla hacia el frontend |
 | `backend/app/schemas/pasos.py` | Los 20 tipos de paso del modo paso a paso |
 | `backend/app/api/v1/resolver.py` | El endpoint `POST /api/v1/resolver`: llama al motor y al explicador |

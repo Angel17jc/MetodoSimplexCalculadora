@@ -170,7 +170,7 @@ Rama `feature/sprint-2-dos-fases`, creada desde `develop`.
 | 15 | `test(simplex): comparar ejemplo del profesor Max con la referencia` | ⬜ | | |
 | 16 | `test(simplex): probar ejemplo del profesor Min y variante 2b` (también Max) | ✅ | AntonioMedranda10 | `4d0d055` |
 | 17 | `test(simplex): probar casos 4, 6, 9, 10 y 11` (el 12 va con los avisos de empate) | 🔄 | AntonioMedranda10 | `99bb74d` |
-| 18 | `test(simplex): medir rendimiento con 5 × 5 y 20 × 50` | ⬜ | | |
+| 18 | `test(simplex): medir rendimiento con 5 × 5 y 6 × 6` | ⬜ | | |
 | 19 | `feat(explicador): agregar textos de Fase 1, transición y casos especiales` | ⬜ | | |
 
 Qué hay en el código:

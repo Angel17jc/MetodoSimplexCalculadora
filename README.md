@@ -38,7 +38,7 @@ Se resuelve con **simplex normal**: Maximizar con restricciones ≤, y Minimizar
 | **1 · Simplex normal** ✅ | **Motor** (`backend/app/simplex/`): tabla inicial con Cj, Cb y base; fila Z como `0 − Z`; optimalidad para Max y Min; variable que entra con desempate por posición; prueba de razón sin ceros ni negativos; Gauss-Jordan `(1/pivote)·Rp` y `(−v)·Rp' + Ri`, también en la fila Z; comprobación `Zj − Cj`; lectura del resultado desde la matriz identidad; no acotado y óptimos múltiples. **Explicador** con textos en español y LaTeX. **API** `POST /resolver` conectada. **Frontend:** asistente de 3 pasos, `TablaSimplex` con resaltado y `PanelOperacion` con KaTeX | — |
 | **2 · Dos Fases** ⏳ | — | Excesos y artificiales, Fase 1 (`Max W = −ΣA`), infactibilidad, restricciones redundantes, Fase 2, avisos de empate y degeneración, regla de Bland. En la interfaz: controles paso a paso (puntero), acordeón de iteraciones, pestañas de fase, *Ver decimales* |
 | **3 · Exportar e importar** | — | Exportar e importar `.simplex.json`, PDF con todo el desarrollo, historial local, página de ejemplos y enlaces para compartir |
-| **4 · Entrega** | — | Versión móvil, accesibilidad, rendimiento con 20 × 50, despliegue en el servidor de la facultad, manual y demo |
+| **4 · Entrega** | — | Versión móvil, accesibilidad, rendimiento con 6 × 6, despliegue en el servidor de la facultad, manual y demo |
 
 ### Pruebas
 

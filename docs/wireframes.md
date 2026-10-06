@@ -18,8 +18,8 @@ Misma distribución que la calculadora de referencia.
 │  ① Tamaño ─────── ② Objetivo ─────── ③ Modelo                                │
 │                                                                              │
 │  ┌─ Paso 1 ───────────────────────────────────────────────────────────────┐  │
-│  │ Cantidad de Variables:      [ 2  ]  Máx. 20                            │  │
-│  │ Cantidad de Restricciones:  [ 3  ]  Máx. 50                            │  │
+│  │ Cantidad de Variables:      [ 2  ]  Máx. 6                             │  │
+│  │ Cantidad de Restricciones:  [ 3  ]  Máx. 6                             │  │
 │  │                         [ Generar Modelo ]  [ Limpiar ]                │  │
 │  │                         Cargar ejemplo ▾    Importar JSON              │  │
 │  └────────────────────────────────────────────────────────────────────────┘  │

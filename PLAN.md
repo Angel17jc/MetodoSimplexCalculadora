@@ -101,7 +101,7 @@ La calculadora de referencia muestra las tablas y dice qué variable entra y cu�
 | Nombres de variables | `S1, S2…` para holgura y exceso (el exceso con signo −), `A1, A2…` para artificiales, numeradas en orden de aparición | Profesor + referencia |
 | Coeficiente en blanco | Vale 0 | Profesor |
 | Números | Cálculo **siempre con fracciones exactas**; se muestran fracciones (`25/2`) y un botón *Ver decimales* cambia solo la vista | Documentación + profesor |
-| Tamaño | Hasta 20 variables y 50 restricciones como la referencia; interfaz pensada para **2–5 variables** | Profesor + referencia |
+| Tamaño | Hasta **6 variables y 6 restricciones** (decisión del equipo del 2026-10-06; la referencia permite 20 × 50); interfaz pensada para **2–5 variables** | Profesor + referencia |
 | Max y Min | Todo el sistema (motor, paso a paso, PDF, pruebas) debe funcionar **igual de completo para Maximizar y Minimizar** | Equipo |
 | Pantalla de entrada | Misma distribución que la página de referencia (sección 14) | Profesor + capturas |
 | Exportar / importar | **JSON** (exportar e importar) y **PDF** (exportar) | Profesor |
@@ -631,8 +631,8 @@ Se copia la **distribución** de la calculadora de referencia, que los estudiant
 **Paso 1 — Tamaño del modelo**
 
 ```
-Cantidad de Variables:      [   ]  Máx. 20
-Cantidad de Restricciones:  [   ]  Máx. 50
+Cantidad de Variables:      [   ]  Máx. 6
+Cantidad de Restricciones:  [   ]  Máx. 6
                     [ Generar Modelo ]  [ Limpiar ]
 ```
 
@@ -795,7 +795,7 @@ SimplexCalculadora/
 | 13 | Exportar → importar | Archivo | Mismos pasos y resultado |
 | 13b | Exportar PDF (casos 1 y 2) | PDF completo | Mismo número de pasos que `/resolver`, en Max y en Min |
 | 14 | 5 variables × 5 restricciones | Caso grande de clase | Coincide con SciPy; < 1 s |
-| 15 | 20 variables × 50 restricciones | No se cuelga | Coincide con SciPy; < 3 s |
+| 15 | 6 variables × 6 restricciones (el máximo) | No se cuelga | Coincide con SciPy; < 1 s |
 
 Los casos 1–8 comparan con `scipy.optimize.linprog`. Los casos 1 y 3 comparan además cada tabla con la calculadora de referencia.
 
@@ -1080,7 +1080,7 @@ Rama `feature/sprint-2-dos-fases`.
 | `test(simplex): comparar ejemplo del profesor Max con la referencia` |
 | `test(simplex): probar ejemplo del profesor Min y variante 2b` |
 | `test(simplex): probar casos 4, 6, 9, 10, 11 y 12` |
-| `test(simplex): medir rendimiento con 5 × 5 y 20 × 50` |
+| `test(simplex): medir rendimiento con 5 × 5 y 6 × 6` |
 | `feat(explicador): agregar textos de Fase 1, transición y casos especiales` |
 
 **Frontend**
@@ -1138,7 +1138,7 @@ Rama `feature/sprint-4-entrega`.
 | `feat(frontend): adaptar paso a paso a móvil` |
 | `fix(frontend): mejorar etiquetas, foco y contraste` |
 | `test(frontend): probar flujo completo en móvil con Playwright` |
-| `perf(simplex): reducir tamaño de respuesta para 20 × 50` |
+| `perf(simplex): reducir tamaño de respuesta para 6 × 6` |
 | `docs: agregar manual de usuario` |
 | `docs: agregar guion de demo` |
 | `build: ajustar docker-compose.prod.yml al servidor de la facultad` |
