@@ -10,13 +10,13 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 |---|---|---|
 | 0 · Base | ✅ Completado (2026-09-13) | `main` |
 | 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | En `develop` (falta pasarlo a `main`) |
-| 2 · Dos Fases | 🔄 En curso: motor 6 de 19, frontend 0 de 13 | `feature/sprint-2-dos-fases` |
+| 2 · Dos Fases | 🔄 En curso: motor 11 de 19 (Fase 1 y Fase 2 completas), frontend 0 de 13 | `feature/sprint-2-dos-fases` |
 | 3 · Exportar e importar | ⬜ Pendiente | — |
 | 4 · Entrega | ⬜ Pendiente | — |
 
-**Pruebas:** backend 163 ✅ · frontend 47 ✅ · punta a punta (Playwright) 1 ✅
+**Pruebas:** backend 186 ✅ · frontend 47 ✅ · punta a punta (Playwright) 1 ✅
 
-**Siguiente paso:** `feat(simplex): sacar artificiales básicas con valor cero` en `feature/sprint-2-dos-fases`
+**Siguiente paso:** `feat(explicador): agregar textos de Fase 1, transición y casos especiales` y conectar `POST /resolver` con Dos Fases
 
 ---
 
@@ -154,17 +154,22 @@ Rama `feature/sprint-2-dos-fases`, creada desde `develop`.
 | — | `refactor(simplex): mover el límite de iteraciones a iteracion.py` *(extra)* | ✅ | AntonioMedranda10 | `5f5cc65` |
 | 6 | `feat(simplex): detectar infactibilidad al final de la Fase 1` | ✅ | AntonioMedranda10 | `f98a56b` |
 | — | `test(simplex): probar fin de la Fase 1 factible e infactible` *(extra)* | ✅ | AntonioMedranda10 | `a900843` |
-| 7 | `feat(simplex): sacar artificiales básicas con valor cero` | ⏳ | | |
-| 8 | `feat(simplex): eliminar restricciones redundantes` | ⬜ | | |
-| 9 | `feat(simplex): eliminar columnas artificiales al pasar a Fase 2` | ⬜ | | |
-| 10 | `feat(simplex): preparar fila Z de Fase 2 con Cj originales` | ⬜ | | |
+| — | `refactor(simplex): separar el pivoteo de la iteración` *(extra)* | ✅ | AntonioMedranda10 | `b5a3bc5` |
+| 7 | `feat(simplex): sacar artificiales básicas con valor cero` | ✅ | AntonioMedranda10 | `181e75f` |
+| 8 | `feat(simplex): eliminar restricciones redundantes` | ✅ | AntonioMedranda10 | `1f0be22` |
+| — | `test(simplex): probar artificiales en cero y restricciones redundantes` *(extra)* | ✅ | AntonioMedranda10 | `cac2179` |
+| 9 | `feat(simplex): eliminar columnas artificiales al pasar a Fase 2` | ✅ | AntonioMedranda10 | `cf71549` |
+| 10 | `feat(simplex): preparar fila Z de Fase 2 con Cj originales` | ✅ | AntonioMedranda10 | `ac82ace` |
+| — | `feat(explicador): explicar forma extendida con excesos y artificiales` *(extra)* | ✅ | AntonioMedranda10 | `234e102` |
+| — | `refactor(simplex): separar el ciclo de iteraciones del simplex normal` *(extra)* | ✅ | AntonioMedranda10 | `35b6e79` |
+| — | `feat(simplex): resolver con Dos Fases de punta a punta` *(extra)* | ✅ | AntonioMedranda10 | `a751d05` |
 | 11 | `feat(simplex): avisar minimización sin variables artificiales` | ⬜ | | |
 | 12 | `feat(simplex): avisar empates y alternativas` | ⬜ | | |
 | 13 | `feat(simplex): avisar solución degenerada` | ⬜ | | |
 | 14 | `feat(simplex): detectar ciclos y cambiar a regla de Bland` | ⬜ | | |
 | 15 | `test(simplex): comparar ejemplo del profesor Max con la referencia` | ⬜ | | |
-| 16 | `test(simplex): probar ejemplo del profesor Min y variante 2b` | ⬜ | | |
-| 17 | `test(simplex): probar casos 4, 6, 9, 10, 11 y 12` | ⬜ | | |
+| 16 | `test(simplex): probar ejemplo del profesor Min y variante 2b` (también Max) | ✅ | AntonioMedranda10 | `4d0d055` |
+| 17 | `test(simplex): probar casos 4, 6, 9, 10 y 11` (el 12 va con los avisos de empate) | 🔄 | AntonioMedranda10 | `99bb74d` |
 | 18 | `test(simplex): medir rendimiento con 5 × 5 y 20 × 50` | ⬜ | | |
 | 19 | `feat(explicador): agregar textos de Fase 1, transición y casos especiales` | ⬜ | | |
 
@@ -174,11 +179,17 @@ Qué hay en el código:
 |---|---|
 | `forma_extendida.py` | ≤ suma S; ≥ resta S y suma A; = suma A. Columnas en orden x…, S…, A…; las S se numeran entre las filas ≤ y ≥ y las A entre las ≥ y = (caso 4: R3 ≤ recibe S2). `base` da la básica inicial de cada fila |
 | `tabla_inicial.py` | Usa `forma.base` (holgura o artificial) en lugar de solo holguras |
-| `dos_fases.py` *(nuevo)* | Tabla de Fase 1 con Cj = −1 en las A; fila W como `0 − W` y `W' = −1·Ri + W` por cada artificial básica; iteración con la regla de maximizar; W = 0 → factible, W < 0 → infactible |
+| `dos_fases.py` *(nuevo)* | Tabla de Fase 1 con Cj = −1 en las A; fila W como `0 − W` y `W' = −1·Ri + W` por cada artificial básica; iteración con la regla de maximizar; W = 0 → factible, W < 0 → infactible. Saca las artificiales básicas en 0 (pivote negativo permitido solo si b = 0), elimina filas redundantes y columnas A, pone los Cj originales y rehace la fila Z. `resolver_dos_fases` une todo y marca cada paso con su fase |
+| `iteracion.py` | `pivotear` separado de la iteración; no opera la fila Z si ya tiene 0 en la columna |
+| `simplex_normal.py` | `iterar_hasta_el_fin` separado para que la Fase 2 lo reutilice |
+| `tabla.py` | `sin_fila` (restricción redundante) y `sin_columnas` (artificiales) |
+| `pasos.py` | Pasos nuevos: `PasoAnularBasica`, `PasoSacarArtificial`, `PasoFilaRedundante`, `PasoFinFase1`, `PasoInicioFase2`; `fase` en cada paso; los nombres de las filas se conservan al eliminar una |
 
 Verificado con el ejemplo del profesor: fila W `[−15, −28, 0, 1, 0, 0 | −600]`, sale A2 y luego A1, y la Fase 1 termina con W = 0, x1 = 50/3, x2 = 25/2 y S1 = 1150/3, igual que en [PLAN.md §10](../PLAN.md#10-ejemplo-del-profesor-resuelto). El caso 6 termina con W = −2 (infactible).
 
-`POST /resolver` sigue respondiendo **501** para Dos Fases hasta que esté la Fase 2.
+Resultados verificados (y comparados con SciPy): caso 1 Max x1 = 400, x2 = 25/2, Z = 8375/2; caso 2 Min x1 = 50/3, Z = 2125/6; caso 2b x1 = 100/3, Z = 3125/6; caso 4 x1 = 2/5, x2 = 9/5, Z = 17/5; caso 6 infactible; caso 10 (b negativo) y caso 11 (restricción repetida eliminada).
+
+`POST /resolver` sigue respondiendo **501** para Dos Fases: falta que el explicador tenga textos para los pasos nuevos (Fase 1, fin de Fase 1, inicio de Fase 2, artificiales en 0, redundancia, infactible).
 
 ### Frontend
 
@@ -194,6 +205,7 @@ Pendiente: 0 de 13 commits.
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-06 | AntonioMedranda10 | Motor de Dos Fases completo: artificiales en 0, filas redundantes, paso a la Fase 2 y `resolver_dos_fases`; casos 1, 2, 2b, 4, 6, 9, 10 y 11 probados |
 | 2026-10-06 | AntonioMedranda10 | Sprint 2 iniciado en `feature/sprint-2-dos-fases`: forma extendida con ≥ y =, tabla y fila W de la Fase 1, fin de la Fase 1 (factible o infactible) |
 | 2026-09-30 | Yeiker-Lopez | Sprint 1 completado en `feature/sprint-1-simplex-normal`: motor (pasos 10–33), explicador, `POST /resolver` y frontend (15 commits); caso 3 de punta a punta con Playwright |
 | 2026-09-30 | Angel17jc | `develop` pasó a ser la rama por defecto del repositorio; `main` queda solo para despliegue |
