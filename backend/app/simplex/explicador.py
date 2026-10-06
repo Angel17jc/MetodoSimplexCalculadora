@@ -9,13 +9,17 @@ from app.schemas.problema import Problema, Restriccion, Signo
 from app.schemas.solucion import Estado, RespuestaResolver
 from app.simplex.fracciones import a_latex, a_texto
 from app.simplex.pasos import (
+    PasoAnularBasica,
     PasoCasoEspecial,
     PasoClasificacion,
     PasoComprobacionZj,
     PasoFilaPivote,
+    PasoFilaRedundante,
     PasoFilaSinCambio,
     PasoFilaZInicial,
+    PasoFinFase1,
     PasoFormaExtendida,
+    PasoInicioFase2,
     PasoLecturaResultado,
     PasoModeloOriginal,
     PasoMotor,
@@ -24,11 +28,13 @@ from app.simplex.pasos import (
     PasoOperacionFilaZ,
     PasoPruebaOptimalidad,
     PasoPruebaRazon,
+    PasoSacarArtificial,
     PasoSolucionActual,
     PasoTablaInicial,
     PasoVariableEntra,
     PasoVariableSale,
 )
+from app.simplex.resultado import es_artificial
 from app.simplex.simplex_normal import Desarrollo
 from app.simplex.tabla import Tabla, etiqueta_fila
 
@@ -191,6 +197,22 @@ def explicar_forma_extendida(paso: PasoFormaExtendida, problema: Problema) -> Pa
 
 
 def explicar_tabla_inicial(paso: PasoTablaInicial, tabla: Tabla) -> Paso:
+    if tabla.nombre_objetivo == "W":
+        artificiales = [columna for columna in tabla.columnas if es_artificial(columna)]
+        return Paso(
+            indice=0,
+            tipo=TipoPaso.TABLA_INICIAL,
+            titulo="Tabla inicial de la Fase 1",
+            texto=(
+                f"Fase 1: Max W = −{' − '.join(artificiales)}. Minimizar la suma de "
+                "artificiales es lo mismo que maximizar su negativo; así se usa la misma regla "
+                "que en maximización. Cj es −1 en las artificiales y 0 en las demás columnas. "
+                f"La base inicial es {lista(tabla.base)}: sus columnas son la matriz identidad, "
+                "y Cb es el Cj de cada básica."
+            ),
+            latex=rf"\text{{Max }} W = -{' - '.join(variable_latex(a) for a in artificiales)}",
+            resaltar=Resaltado(columnas=list(tabla.base)),
+        )
     return Paso(
         indice=0,
         tipo=TipoPaso.TABLA_INICIAL,
@@ -205,30 +227,65 @@ def explicar_tabla_inicial(paso: PasoTablaInicial, tabla: Tabla) -> Paso:
 
 
 def explicar_fila_z_inicial(paso: PasoFilaZInicial, tabla: Tabla) -> Paso:
+    objetivo = tabla.nombre_objetivo
     coeficientes = (Fraction(1), *(-cj for cj in paso.cj))
-    nombres = ("Z", *tabla.columnas)
+    nombres = (objetivo, *tabla.columnas)
+    texto = (
+        f"Se pasa todo al lado izquierdo: {expresion(coeficientes, nombres)} = 0. Equivale "
+        "a multiplicar por −1 los coeficientes de la función objetivo; así se escriben en "
+        f"la fila {objetivo}."
+    )
+    sin_anular = [
+        basica for basica in tabla.base if tabla.fila_z[tabla.columnas.index(basica)] != 0
+    ]
+    if sin_anular:
+        sujeto = "la básica" if len(sin_anular) == 1 else "las básicas"
+        verbo = "tiene" if len(sin_anular) == 1 else "tienen"
+        texto += (
+            f" Todavía no está lista: {sujeto} {lista(sin_anular)} {verbo} un valor distinto "
+            f"de 0 en la fila {objetivo}. Se deja en 0 con una operación de fila por cada una."
+        )
     return Paso(
         indice=0,
         tipo=TipoPaso.FILA_Z_INICIAL,
-        titulo="Fila Z inicial: 0 − Z",
-        texto=(
-            f"Se pasa todo al lado izquierdo: {expresion(coeficientes, nombres)} = 0. Equivale "
-            "a multiplicar por −1 los coeficientes de la función objetivo; así se escriben en "
-            "la fila Z."
-        ),
+        titulo=f"Fila {objetivo} inicial: 0 − {objetivo}",
+        texto=texto,
         latex=f"{expresion_latex(coeficientes, nombres)} = 0",
-        resaltar=Resaltado(filas=["Z"]),
+        resaltar=Resaltado(filas=[objetivo]),
+    )
+
+
+def explicar_anular_basica(paso: PasoAnularBasica, tabla: Tabla) -> Paso:
+    operacion = paso.operacion
+    columna = tabla.columnas[operacion.columna]
+    objetivo = tabla.nombre_objetivo
+    latex = latex_suma(paso)
+    return Paso(
+        indice=0,
+        tipo=TipoPaso.ANULAR_BASICA_EN_Z,
+        titulo=f"Anular {columna} en la fila {objetivo}",
+        texto=(
+            f"{columna} es básica en {paso.nombre_pivote}, pero tiene {a_texto(-operacion.factor)} "
+            f"en la fila {objetivo}; una variable básica debe tener 0. Se suma "
+            f"{a_texto(operacion.factor)} por {paso.nombre_pivote} a la fila {objetivo}. El "
+            f"último valor es el nuevo {objetivo}: {a_texto(operacion.despues[-1])}."
+        ),
+        latex=latex,
+        operacion=operacion_esquema(paso, latex),
+        resaltar=Resaltado(filas=[objetivo, columna], columnas=[columna]),
     )
 
 
 def explicar_optimalidad(paso: PasoPruebaOptimalidad, tabla: Tabla) -> Paso:
     optimalidad = paso.optimalidad
     maximizar = optimalidad.objetivo == "max"
-    regla = (
-        "Al maximizar se termina cuando toda la fila Z es cero o positiva."
-        if maximizar
-        else "Al minimizar se termina cuando toda la fila Z es cero o negativa."
-    )
+    objetivo = tabla.nombre_objetivo
+    if objetivo == "W":
+        regla = "En la Fase 1 se maximiza W: se termina cuando toda la fila W es cero o positiva."
+    elif maximizar:
+        regla = "Al maximizar se termina cuando toda la fila Z es cero o positiva."
+    else:
+        regla = "Al minimizar se termina cuando toda la fila Z es cero o negativa."
     if optimalidad.termina:
         conclusion = "Se cumple: la tabla es óptima."
     else:
@@ -243,7 +300,7 @@ def explicar_optimalidad(paso: PasoPruebaOptimalidad, tabla: Tabla) -> Paso:
         titulo="Prueba de optimalidad",
         texto=f"{regla} {conclusion}",
         resaltar=Resaltado(
-            filas=["Z"], columnas=[tabla.columnas[c] for c in optimalidad.candidatas]
+            filas=[objetivo], columnas=[tabla.columnas[c] for c in optimalidad.candidatas]
         ),
     )
 
@@ -268,7 +325,7 @@ def explicar_variable_entra(paso: PasoVariableEntra, tabla: Tabla, objetivo: str
         tipo=TipoPaso.VARIABLE_ENTRA,
         titulo=f"Entra {nombre}",
         texto=texto,
-        resaltar=Resaltado(columnas=[nombre], filas=["Z"]),
+        resaltar=Resaltado(columnas=[nombre], filas=[tabla.nombre_objetivo]),
     )
 
 
@@ -463,18 +520,19 @@ def explicar_comprobacion(paso: PasoComprobacionZj, tabla: Tabla) -> Paso:
             f"= {a_texto(comprobacion.zj_menos_cj[indice])}"
         )
     terminos_z = " + ".join(producto(cb, b) for cb, b in zip(tabla.cb, tabla.b, strict=True))
-    lineas.append(f"Z = Σ(Cb × b) = {terminos_z} = {a_texto(comprobacion.valor_z)}")
+    objetivo = tabla.nombre_objetivo
+    lineas.append(f"{objetivo} = Σ(Cb × b) = {terminos_z} = {a_texto(comprobacion.valor_z)}")
     resultado = (
-        "Coincide con la fila Z obtenida con la operación de fila."
+        f"Coincide con la fila {objetivo} obtenida con la operación de fila."
         if comprobacion.coincide
-        else "No coincide con la fila Z: hay un error en las operaciones."
+        else f"No coincide con la fila {objetivo}: hay un error en las operaciones."
     )
     return Paso(
         indice=0,
         tipo=TipoPaso.COMPROBACION_ZJ,
         titulo="Comprobación: Zj − Cj",
         texto="\n".join([*lineas, resultado]),
-        resaltar=Resaltado(filas=["Z"]),
+        resaltar=Resaltado(filas=[objetivo]),
     )
 
 
@@ -511,6 +569,20 @@ def explicar_lectura(paso: PasoLecturaResultado, tabla: Tabla) -> Paso:
 
 def explicar_caso_especial(paso: PasoCasoEspecial, tabla: Tabla) -> Paso:
     nombres = [tabla.columnas[c] for c in paso.columnas]
+    if paso.estado == Estado.INFACTIBLE:
+        verbo = "sigue" if len(nombres) == 1 else "siguen"
+        return Paso(
+            indice=0,
+            tipo=TipoPaso.CASO_ESPECIAL,
+            titulo="Problema infactible",
+            texto=(
+                f"La Fase 1 terminó con W = {a_texto(tabla.valor_z)}, menor que 0: "
+                f"{lista(nombres)} {verbo} en la base con valor distinto de 0. No existe "
+                "ningún punto que cumpla todas las restricciones a la vez, así que el problema "
+                "no tiene solución y no se pasa a la Fase 2."
+            ),
+            resaltar=Resaltado(columnas=nombres, filas=["W", *nombres]),
+        )
     if paso.estado == Estado.NO_ACOTADO:
         nombre = nombres[0]
         titulo = "Problema no acotado"
@@ -538,6 +610,70 @@ def explicar_caso_especial(paso: PasoCasoEspecial, tabla: Tabla) -> Paso:
     )
 
 
+def explicar_sacar_artificial(paso: PasoSacarArtificial, tabla: Tabla) -> Paso:
+    entra = tabla.columnas[paso.columna]
+    fila = tabla.base[paso.fila]
+    return Paso(
+        indice=0,
+        tipo=TipoPaso.FIN_FASE_1,
+        titulo=f"Sacar {paso.artificial} de la base",
+        texto=(
+            f"W = 0, pero {paso.artificial} sigue en la base con valor 0. Para quitarla, entra "
+            f"en su fila la primera variable no artificial con valor distinto de 0: {entra} "
+            f"(pivote {a_texto(paso.pivote)}). Como b = 0, el pivote puede ser negativo: "
+            "ningún lado derecho cambia."
+        ),
+        resaltar=Resaltado(columnas=[entra], filas=[fila], celdas=[(fila, entra)]),
+    )
+
+
+def explicar_fila_redundante(paso: PasoFilaRedundante, tabla: Tabla) -> Paso:
+    return Paso(
+        indice=0,
+        tipo=TipoPaso.CASO_ESPECIAL,
+        titulo=f"{paso.nombre} es redundante",
+        texto=(
+            f"{paso.artificial} sigue en la base con valor 0 y su fila {paso.nombre} solo tiene "
+            "ceros fuera de las artificiales: la restricción es combinación de las demás (por "
+            "ejemplo, una igualdad repetida). Se elimina la fila; las soluciones no cambian."
+        ),
+    )
+
+
+def explicar_fin_fase_1(paso: PasoFinFase1, tabla: Tabla) -> Paso:
+    return Paso(
+        indice=0,
+        tipo=TipoPaso.FIN_FASE_1,
+        titulo="Fin de la Fase 1",
+        texto=(
+            f"W = {a_texto(paso.valor_w)}: todas las artificiales valen 0, así que el problema "
+            f"tiene solución factible. Se eliminan las columnas {lista(paso.eliminadas)}; ya no "
+            f"hacen falta. La base {lista(tabla.base)} es el punto de partida de la Fase 2."
+        ),
+        resaltar=Resaltado(columnas=list(tabla.base)),
+    )
+
+
+def explicar_inicio_fase_2(paso: PasoInicioFase2, tabla: Tabla) -> Paso:
+    cj = ", ".join(
+        f"{nombre} = {a_texto(valor)}"
+        for nombre, valor in zip(tabla.columnas, paso.cj, strict=True)
+    )
+    cb = ", ".join(
+        f"{basica} = {a_texto(valor)}" for basica, valor in zip(tabla.base, tabla.cb, strict=True)
+    )
+    return Paso(
+        indice=0,
+        tipo=TipoPaso.INICIO_FASE_2,
+        titulo="Inicio de la Fase 2",
+        texto=(
+            "Se vuelve a la función objetivo del problema: Cj toma los coeficientes originales "
+            f"({cj}) y Cb el Cj de cada básica ({cb}). La fila Z se escribe de nuevo."
+        ),
+        resaltar=Resaltado(columnas=list(tabla.base)),
+    )
+
+
 # --- Desarrollo completo -----------------------------------------------------------------
 
 
@@ -556,6 +692,7 @@ def explicar_paso(paso: PasoMotor, problema: Problema) -> Paso:
         explicado = explicar_con_tabla(paso, tabla, problema)
     return explicado.model_copy(
         update={
+            "fase": paso.fase,
             "iteracion": paso.iteracion,
             "tabla": None if paso.tabla is None else paso.tabla.a_esquema(),
         }
@@ -569,8 +706,11 @@ def explicar_con_tabla(paso: PasoMotor, tabla: Tabla, problema: Problema) -> Pas
         return explicar_fila_z_inicial(paso, tabla)
     if isinstance(paso, PasoPruebaOptimalidad):
         return explicar_optimalidad(paso, tabla)
+    if isinstance(paso, PasoAnularBasica):
+        return explicar_anular_basica(paso, tabla)
     if isinstance(paso, PasoVariableEntra):
-        return explicar_variable_entra(paso, tabla, problema.objetivo)
+        objetivo = "max" if tabla.nombre_objetivo == "W" else problema.objetivo
+        return explicar_variable_entra(paso, tabla, objetivo)
     if isinstance(paso, PasoPruebaRazon):
         return explicar_razon(paso, tabla)
     if isinstance(paso, PasoVariableSale):
@@ -591,6 +731,14 @@ def explicar_con_tabla(paso: PasoMotor, tabla: Tabla, problema: Problema) -> Pas
         return explicar_lectura(paso, tabla)
     if isinstance(paso, PasoCasoEspecial):
         return explicar_caso_especial(paso, tabla)
+    if isinstance(paso, PasoSacarArtificial):
+        return explicar_sacar_artificial(paso, tabla)
+    if isinstance(paso, PasoFilaRedundante):
+        return explicar_fila_redundante(paso, tabla)
+    if isinstance(paso, PasoFinFase1):
+        return explicar_fin_fase_1(paso, tabla)
+    if isinstance(paso, PasoInicioFase2):
+        return explicar_inicio_fase_2(paso, tabla)
     raise TypeError(f"Paso sin explicación: {type(paso).__name__}")
 
 
