@@ -90,6 +90,22 @@ class Tabla:
             matriz=self.matriz[:fila] + self.matriz[fila + 1 :],
         )
 
+    def sin_columnas(self, nombres: tuple[str, ...]) -> Self:
+        """Copia sin esas columnas (las artificiales al pasar a la Fase 2).
+
+        Ninguna puede ser básica: su 1 de la matriz identidad se perdería.
+        """
+        if any(nombre in self.base for nombre in nombres):
+            raise ValueError("No se puede eliminar la columna de una variable básica")
+        quedan = [i for i, columna in enumerate(self.columnas) if columna not in nombres]
+        return replace(
+            self,
+            columnas=tuple(self.columnas[i] for i in quedan),
+            cj=tuple(self.cj[i] for i in quedan),
+            matriz=tuple(tuple(fila[i] for i in quedan) for fila in self.matriz),
+            fila_z=tuple(self.fila_z[i] for i in quedan),
+        )
+
     def a_esquema(self) -> TablaSimplex:
         return TablaSimplex(
             columnas=list(self.columnas),

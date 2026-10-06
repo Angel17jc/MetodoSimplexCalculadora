@@ -153,6 +153,14 @@ class PasoFilaRedundante(PasoMotor):
 
 
 @dataclass(frozen=True, kw_only=True)
+class PasoFinFase1(PasoMotor):
+    """W = 0: hay solución factible. `tabla` ya no tiene las columnas `eliminadas`."""
+
+    valor_w: Fraction
+    eliminadas: tuple[str, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
 class PasoCasoEspecial(PasoMotor):
     """`columnas` son la que entra (no acotado) o las no básicas con 0 (óptimos múltiples)."""
 

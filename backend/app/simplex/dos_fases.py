@@ -7,7 +7,13 @@ from typing import Literal
 from app.simplex.forma_extendida import FormaExtendida
 from app.simplex.iteracion import LIMITE_ITERACIONES, ejecutar_iteracion, pivotear
 from app.simplex.operaciones import Operacion, aplicar_operacion_fila_z
-from app.simplex.pasos import NombresFilas, PasoFilaRedundante, PasoMotor, PasoSacarArtificial
+from app.simplex.pasos import (
+    NombresFilas,
+    PasoFilaRedundante,
+    PasoFinFase1,
+    PasoMotor,
+    PasoSacarArtificial,
+)
 from app.simplex.resultado import es_artificial
 from app.simplex.tabla import Tabla
 
@@ -189,3 +195,18 @@ def eliminar_redundantes(
             continue
         fila += 1
     return tabla, tuple(pasos)
+
+
+def eliminar_artificiales(tabla: Tabla) -> PasoFinFase1:
+    """Cierra la Fase 1: con W = 0 y sin artificiales en la base, se quitan sus columnas.
+
+    Las artificiales valen 0 y ya no hacen falta; en la Fase 2 no pueden volver a entrar.
+    """
+    if tabla.valor_z != 0:
+        raise ValueError("Solo se pasa a la Fase 2 si W = 0")
+    artificiales = tuple(columna for columna in tabla.columnas if es_artificial(columna))
+    return PasoFinFase1(
+        valor_w=tabla.valor_z,
+        eliminadas=artificiales,
+        tabla=tabla.sin_columnas(artificiales),
+    )
