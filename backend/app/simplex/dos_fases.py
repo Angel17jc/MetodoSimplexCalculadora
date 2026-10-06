@@ -2,9 +2,12 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import Literal
 
 from app.simplex.forma_extendida import FormaExtendida
+from app.simplex.iteracion import LIMITE_ITERACIONES, ejecutar_iteracion
 from app.simplex.operaciones import Operacion, aplicar_operacion_fila_z
+from app.simplex.pasos import NombresFilas, PasoMotor
 from app.simplex.tabla import Tabla
 
 
@@ -79,3 +82,43 @@ def preparar_fila_objetivo(tabla: Tabla) -> PreparacionObjetivo:
     """Escribe `0 − W` y anula las básicas: la fila queda igual a Zj − Cj calculado con Cb."""
     inicial = escribir_objetivo_inicial(tabla)
     return PreparacionObjetivo(inicial=inicial, operaciones=anular_basicas(inicial))
+
+
+FinFase1 = Literal["factible", "infactible"]
+
+
+@dataclass(frozen=True)
+class ResultadoFase1:
+    """Pasos de las iteraciones de la Fase 1, tabla final y conclusión según W.
+
+    `iteraciones` es el número de la última iteración, para seguir contando en la Fase 2.
+    """
+
+    pasos: tuple[PasoMotor, ...]
+    tabla: Tabla
+    iteraciones: int
+    fin: FinFase1
+
+
+def iterar_fase_1(tabla: Tabla, nombres: NombresFilas) -> ResultadoFase1:
+    """Itera con la regla de maximizar hasta que toda la fila W sea ≥ 0.
+
+    W = −ΣA nunca es positivo, así que la Fase 1 no puede ser no acotada. Al terminar:
+    W < 0 significa que alguna artificial sigue con valor y el problema es **infactible**;
+    W = 0 significa que hay solución factible y se pasa a la Fase 2.
+    """
+    pasos: list[PasoMotor] = []
+    for numero in range(1, LIMITE_ITERACIONES + 1):
+        iteracion = ejecutar_iteracion(tabla, "max", numero, nombres)
+        pasos.extend(iteracion.pasos)
+        tabla = iteracion.tabla
+        if iteracion.fin == "optimo":
+            return ResultadoFase1(
+                pasos=tuple(pasos),
+                tabla=tabla,
+                iteraciones=numero - 1,
+                fin="infactible" if tabla.valor_z < 0 else "factible",
+            )
+        if iteracion.fin == "no_acotado":
+            raise RuntimeError("La Fase 1 no puede ser no acotada: W nunca es positivo")
+    raise RuntimeError(f"La Fase 1 no terminó en {LIMITE_ITERACIONES} iteraciones")
