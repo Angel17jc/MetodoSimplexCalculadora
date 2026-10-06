@@ -1,16 +1,21 @@
 """Simplex extendido (Dos Fases): la Fase 1 busca una base sin artificiales con Max W = −ΣA."""
 
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Literal
 
+from app.simplex.comprobacion import comprobar_zj
 from app.simplex.forma_extendida import FormaExtendida
 from app.simplex.iteracion import LIMITE_ITERACIONES, ejecutar_iteracion, pivotear
 from app.simplex.operaciones import Operacion, aplicar_operacion_fila_z
 from app.simplex.pasos import (
     NombresFilas,
+    PasoAnularBasica,
     PasoFilaRedundante,
+    PasoFilaZInicial,
     PasoFinFase1,
+    PasoInicioFase2,
     PasoMotor,
     PasoSacarArtificial,
 )
@@ -210,3 +215,58 @@ def eliminar_artificiales(tabla: Tabla) -> PasoFinFase1:
         eliminadas=artificiales,
         tabla=tabla.sin_columnas(artificiales),
     )
+
+
+def construir_tabla_fase_2(tabla: Tabla, coef_objetivo: Sequence[Fraction]) -> Tabla:
+    """Pone los Cj del problema (0 en holguras y excesos) y el Cb de cada básica.
+
+    La fila Z queda en 0: se escribe con `0 − Z` en el paso siguiente.
+    """
+    if any(es_artificial(columna) for columna in tabla.columnas):
+        raise ValueError("Primero hay que eliminar las columnas artificiales")
+    if len(coef_objetivo) > tabla.num_columnas:
+        raise ValueError("Hay más coeficientes que columnas")
+
+    cj = (*coef_objetivo, *(Fraction(0) for _ in tabla.columnas[len(coef_objetivo) :]))
+    cb = tuple(cj[tabla.columnas.index(basica)] for basica in tabla.base)
+    return replace(
+        tabla,
+        cj=cj,
+        cb=cb,
+        fila_z=tuple(Fraction(0) for _ in tabla.columnas),
+        valor_z=Fraction(0),
+        nombre_objetivo="Z",
+    )
+
+
+def preparar_fase_2(
+    tabla: Tabla, coef_objetivo: Sequence[Fraction], nombres: NombresFilas
+) -> tuple[Tabla, tuple[PasoMotor, ...]]:
+    """Cj originales, `0 − Z` y una operación por cada básica con Cb ≠ 0.
+
+    Al terminar, la fila Z es igual a Zj − Cj calculado con Cb y se puede iterar con la
+    regla del objetivo (Max o Min).
+    """
+    nueva = construir_tabla_fase_2(tabla, coef_objetivo)
+    preparacion = preparar_fila_objetivo(nueva)
+    nombres.reiniciar_objetivo("Z")
+    pasos: list[PasoMotor] = [
+        PasoInicioFase2(cj=nueva.cj, tabla=nueva),
+        PasoFilaZInicial(cj=nueva.cj, tabla=preparacion.inicial),
+    ]
+    for operacion in preparacion.operaciones:
+        nombre, anterior = nombres.cambiar_objetivo()
+        fila = nombres.fila(operacion.fila_pivote)
+        pasos.append(
+            PasoAnularBasica(
+                operacion=operacion,
+                nombre=nombre,
+                nombre_anterior=anterior,
+                nombre_pivote=fila,
+                tabla=operacion.tabla,
+            )
+        )
+    final = preparacion.tabla
+    if not comprobar_zj(final).coincide:
+        raise ArithmeticError("La fila Z no coincide con Σ(Cb × columna) − Cj")
+    return final, tuple(pasos)

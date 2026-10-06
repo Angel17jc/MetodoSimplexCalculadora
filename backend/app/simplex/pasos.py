@@ -103,6 +103,11 @@ class PasoOperacionFilaZ(PasoOperacion):
 
 
 @dataclass(frozen=True, kw_only=True)
+class PasoAnularBasica(PasoOperacion):
+    """`Z' = (−v)·Ri + Z` para dejar 0 en la fila Z (o W) bajo la básica de la fila i."""
+
+
+@dataclass(frozen=True, kw_only=True)
 class PasoFilaSinCambio(PasoMotor):
     fila: int
     columna: int
@@ -161,6 +166,13 @@ class PasoFinFase1(PasoMotor):
 
 
 @dataclass(frozen=True, kw_only=True)
+class PasoInicioFase2(PasoMotor):
+    """Cj originales del problema y Cb actualizado; la fila Z todavía está en 0."""
+
+    cj: tuple[Fraction, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
 class PasoCasoEspecial(PasoMotor):
     """`columnas` son la que entra (no acotado) o las no básicas con 0 (óptimos múltiples)."""
 
@@ -204,6 +216,11 @@ class NombresFilas:
         anterior = self.fila(indice)
         self.primas[indice] += 1
         return self.fila(indice), anterior
+
+    def reiniciar_objetivo(self, nombre: NombreObjetivo) -> None:
+        """Empieza otra fila objetivo sin primas (la Z de la Fase 2 después de W)."""
+        self.nombre_objetivo = nombre
+        self.primas_z = 0
 
     def cambiar_objetivo(self) -> tuple[str, str]:
         anterior = self.objetivo()
