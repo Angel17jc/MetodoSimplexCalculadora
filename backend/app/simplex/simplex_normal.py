@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from app.schemas.problema import Problema
+from app.schemas.problema import Objetivo, Problema
 from app.schemas.solucion import Clasificacion, Estado, ResultadoFinal
 from app.simplex.clasificacion import clasificar
 from app.simplex.forma_extendida import construir_forma_extendida
@@ -49,6 +49,52 @@ class Desarrollo:
     resultado: ResultadoFinal | None
 
 
+@dataclass(frozen=True)
+class Cierre:
+    """Pasos desde la primera iteración hasta el resultado o el caso especial."""
+
+    pasos: tuple[PasoMotor, ...]
+    tabla: Tabla
+    estado: Estado
+
+
+def iterar_hasta_el_fin(tabla: Tabla, objetivo: Objetivo, nombres: NombresFilas) -> Cierre:
+    """Itera hasta el óptimo (con la lectura del resultado) o hasta que no sea acotado.
+
+    Si hay óptimos múltiples se agrega el caso especial después de la lectura.
+    """
+    pasos: list[PasoMotor] = []
+    for numero in range(1, LIMITE_ITERACIONES + 1):
+        iteracion = ejecutar_iteracion(tabla, objetivo, numero, nombres)
+        pasos.extend(iteracion.pasos)
+        tabla = iteracion.tabla
+        if iteracion.fin == "optimo":
+            pasos.append(
+                PasoLecturaResultado(
+                    valores=leer_valores(tabla), valor_z=tabla.valor_z, tabla=tabla
+                )
+            )
+            estado = Estado.OPTIMO
+            alternativas = columnas_con_optimos_multiples(tabla)
+            if alternativas:
+                pasos.append(
+                    PasoCasoEspecial(
+                        estado=Estado.MULTIPLES_OPTIMOS, columnas=alternativas, tabla=tabla
+                    )
+                )
+                estado = Estado.MULTIPLES_OPTIMOS
+            return Cierre(pasos=tuple(pasos), tabla=tabla, estado=estado)
+        if iteracion.fin == "no_acotado":
+            entra = next(paso for paso in iteracion.pasos if isinstance(paso, PasoVariableEntra))
+            pasos.append(
+                PasoCasoEspecial(
+                    estado=Estado.NO_ACOTADO, columnas=(entra.entrada.columna,), tabla=tabla
+                )
+            )
+            return Cierre(pasos=tuple(pasos), tabla=tabla, estado=Estado.NO_ACOTADO)
+    raise RuntimeError(f"El simplex no terminó en {LIMITE_ITERACIONES} iteraciones")
+
+
 def resolver_simplex_normal(problema: Problema) -> Desarrollo:
     """Normaliza, clasifica, arma la tabla inicial e itera hasta el óptimo o un caso especial.
 
@@ -80,38 +126,9 @@ def resolver_simplex_normal(problema: Problema) -> Desarrollo:
     tabla = calcular_fila_z_inicial(tabla)
     pasos.append(PasoFilaZInicial(cj=tabla.cj, tabla=tabla, iteracion=0))
 
-    nombres = NombresFilas(tabla.num_filas)
-    for numero in range(1, LIMITE_ITERACIONES + 1):
-        iteracion = ejecutar_iteracion(tabla, problema.objetivo, numero, nombres)
-        pasos.extend(iteracion.pasos)
-        tabla = iteracion.tabla
-        if iteracion.fin == "optimo":
-            pasos.append(
-                PasoLecturaResultado(
-                    valores=leer_valores(tabla), valor_z=tabla.valor_z, tabla=tabla
-                )
-            )
-            estado = Estado.OPTIMO
-            alternativas = columnas_con_optimos_multiples(tabla)
-            if alternativas:
-                pasos.append(
-                    PasoCasoEspecial(
-                        estado=Estado.MULTIPLES_OPTIMOS, columnas=alternativas, tabla=tabla
-                    )
-                )
-                estado = Estado.MULTIPLES_OPTIMOS
-            break
-        if iteracion.fin == "no_acotado":
-            entra = next(paso for paso in iteracion.pasos if isinstance(paso, PasoVariableEntra))
-            pasos.append(
-                PasoCasoEspecial(
-                    estado=Estado.NO_ACOTADO, columnas=(entra.entrada.columna,), tabla=tabla
-                )
-            )
-            estado = Estado.NO_ACOTADO
-            break
-    else:
-        raise RuntimeError(f"El simplex no terminó en {LIMITE_ITERACIONES} iteraciones")
+    cierre = iterar_hasta_el_fin(tabla, problema.objetivo, NombresFilas(tabla.num_filas))
+    pasos.extend(cierre.pasos)
+    estado, tabla = cierre.estado, cierre.tabla
 
     return Desarrollo(
         problema=problema,
