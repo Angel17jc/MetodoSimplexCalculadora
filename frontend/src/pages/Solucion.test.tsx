@@ -69,6 +69,30 @@ describe('agruparPasos', () => {
       ['Resultado', 1],
     ])
   })
+
+  it('pone la fase en el título de cada grupo con Dos Fases', () => {
+    const conFase = (p: Paso, fase: 1 | 2 | null): Paso => ({ ...p, fase })
+    const pasos = [
+      conFase(paso(0, null, 'Modelo original', false), null),
+      conFase(paso(1, 0, 'Tabla inicial de la Fase 1'), 1),
+      conFase(paso(2, 1, 'Entra x2'), 1),
+      conFase(paso(3, null, 'Prueba de optimalidad'), 1),
+      conFase(paso(4, null, 'Fin de la Fase 1'), 1),
+      conFase(paso(5, 0, 'Inicio de la Fase 2'), 2),
+      conFase(paso(6, 1, 'Entra S2'), 2),
+      conFase(paso(7, null, 'Lectura del resultado'), 2),
+    ]
+
+    expect(agruparPasos(pasos).map((grupo) => [grupo.titulo, grupo.pasos.length])).toEqual([
+      ['Planteamiento', 1],
+      ['Fase 1 · Tabla inicial', 1],
+      ['Fase 1 · Iteración 1', 1],
+      ['Fase 1 · Conclusión', 2],
+      ['Fase 2 · Tabla inicial', 1],
+      ['Fase 2 · Iteración 1', 1],
+      ['Resultado', 1],
+    ])
+  })
 })
 
 describe('Solución', () => {
