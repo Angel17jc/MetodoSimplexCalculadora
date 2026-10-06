@@ -2,21 +2,21 @@
 
 Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué falta y quién sigue. El orden de los commits de cada sprint está en [PLAN.md](../PLAN.md#plan-de-commits).
 
-**Última actualización:** 2026-09-30
+**Última actualización:** 2026-10-06
 
 ## Resumen
 
 | Sprint | Estado | Rama |
 |---|---|---|
 | 0 · Base | ✅ Completado (2026-09-13) | `main` |
-| 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | `feature/sprint-1-simplex-normal` (falta el Pull Request a `develop`) |
-| 2 · Dos Fases | ⏳ Siguiente | — |
+| 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | En `develop` (falta pasarlo a `main`) |
+| 2 · Dos Fases | 🔄 En curso: motor 6 de 19, frontend 0 de 13 | `feature/sprint-2-dos-fases` |
 | 3 · Exportar e importar | ⬜ Pendiente | — |
 | 4 · Entrega | ⬜ Pendiente | — |
 
-**Pruebas:** backend 151 ✅ · frontend 47 ✅ · punta a punta (Playwright) 1 ✅
+**Pruebas:** backend 163 ✅ · frontend 47 ✅ · punta a punta (Playwright) 1 ✅
 
-**Siguiente paso:** abrir el Pull Request de `feature/sprint-1-simplex-normal` a `develop` y empezar el Sprint 2 con `feat(simplex): agregar excesos y artificiales en la forma extendida`
+**Siguiente paso:** `feat(simplex): sacar artificiales básicas con valor cero` en `feature/sprint-2-dos-fases`
 
 ---
 
@@ -138,10 +138,63 @@ Qué quedó listo:
 
 ---
 
+## Sprint 2 · Dos Fases — 🔄 En curso
+
+Rama `feature/sprint-2-dos-fases`, creada desde `develop`.
+
+### Motor (`backend/app/simplex/`)
+
+| # | Commit del plan | Estado | Responsable | Commit |
+|---|---|---|---|---|
+| 1 | `feat(simplex): agregar excesos y artificiales en la forma extendida` | ✅ | AntonioMedranda10 | `8134b71` |
+| 2 | `test(simplex): probar forma extendida con ≥ y =` | ✅ | AntonioMedranda10 | `5786c14` |
+| 3 | `feat(simplex): construir Fase 1 con Max W = −ΣA` | ✅ | AntonioMedranda10 | `8458db8` |
+| 4 | `feat(simplex): preparar fila W anulando artificiales básicas` | ✅ | AntonioMedranda10 | `104d085` |
+| 5 | `test(simplex): probar tabla inicial de Fase 1 del ejemplo del profesor` | ✅ | AntonioMedranda10 | `d3d2f5d` |
+| — | `refactor(simplex): mover el límite de iteraciones a iteracion.py` *(extra)* | ✅ | AntonioMedranda10 | `5f5cc65` |
+| 6 | `feat(simplex): detectar infactibilidad al final de la Fase 1` | ✅ | AntonioMedranda10 | `f98a56b` |
+| — | `test(simplex): probar fin de la Fase 1 factible e infactible` *(extra)* | ✅ | AntonioMedranda10 | `a900843` |
+| 7 | `feat(simplex): sacar artificiales básicas con valor cero` | ⏳ | | |
+| 8 | `feat(simplex): eliminar restricciones redundantes` | ⬜ | | |
+| 9 | `feat(simplex): eliminar columnas artificiales al pasar a Fase 2` | ⬜ | | |
+| 10 | `feat(simplex): preparar fila Z de Fase 2 con Cj originales` | ⬜ | | |
+| 11 | `feat(simplex): avisar minimización sin variables artificiales` | ⬜ | | |
+| 12 | `feat(simplex): avisar empates y alternativas` | ⬜ | | |
+| 13 | `feat(simplex): avisar solución degenerada` | ⬜ | | |
+| 14 | `feat(simplex): detectar ciclos y cambiar a regla de Bland` | ⬜ | | |
+| 15 | `test(simplex): comparar ejemplo del profesor Max con la referencia` | ⬜ | | |
+| 16 | `test(simplex): probar ejemplo del profesor Min y variante 2b` | ⬜ | | |
+| 17 | `test(simplex): probar casos 4, 6, 9, 10, 11 y 12` | ⬜ | | |
+| 18 | `test(simplex): medir rendimiento con 5 × 5 y 20 × 50` | ⬜ | | |
+| 19 | `feat(explicador): agregar textos de Fase 1, transición y casos especiales` | ⬜ | | |
+
+Qué hay en el código:
+
+| Archivo | Qué hace |
+|---|---|
+| `forma_extendida.py` | ≤ suma S; ≥ resta S y suma A; = suma A. Columnas en orden x…, S…, A…; las S se numeran entre las filas ≤ y ≥ y las A entre las ≥ y = (caso 4: R3 ≤ recibe S2). `base` da la básica inicial de cada fila |
+| `tabla_inicial.py` | Usa `forma.base` (holgura o artificial) en lugar de solo holguras |
+| `dos_fases.py` *(nuevo)* | Tabla de Fase 1 con Cj = −1 en las A; fila W como `0 − W` y `W' = −1·Ri + W` por cada artificial básica; iteración con la regla de maximizar; W = 0 → factible, W < 0 → infactible |
+
+Verificado con el ejemplo del profesor: fila W `[−15, −28, 0, 1, 0, 0 | −600]`, sale A2 y luego A1, y la Fase 1 termina con W = 0, x1 = 50/3, x2 = 25/2 y S1 = 1150/3, igual que en [PLAN.md §10](../PLAN.md#10-ejemplo-del-profesor-resuelto). El caso 6 termina con W = −2 (infactible).
+
+`POST /resolver` sigue respondiendo **501** para Dos Fases hasta que esté la Fase 2.
+
+### Frontend
+
+Pendiente: 0 de 13 commits.
+
+### Por confirmar con el profesor
+
+- [ ] Que la numeración de holguras y artificiales (S y A en orden, cada una con su propio contador) sea la misma que usa la calculadora de referencia.
+
+---
+
 ## Historial
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-06 | AntonioMedranda10 | Sprint 2 iniciado en `feature/sprint-2-dos-fases`: forma extendida con ≥ y =, tabla y fila W de la Fase 1, fin de la Fase 1 (factible o infactible) |
 | 2026-09-30 | Yeiker-Lopez | Sprint 1 completado en `feature/sprint-1-simplex-normal`: motor (pasos 10–33), explicador, `POST /resolver` y frontend (15 commits); caso 3 de punta a punta con Playwright |
 | 2026-09-30 | Angel17jc | `develop` pasó a ser la rama por defecto del repositorio; `main` queda solo para despliegue |
 | 2026-09-30 | Angel17jc | Documentó el origen del algoritmo para la sustentación ([algoritmo.md](algoritmo.md)) |
