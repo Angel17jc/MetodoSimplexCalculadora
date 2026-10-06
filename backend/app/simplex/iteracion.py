@@ -61,7 +61,10 @@ def valores_basicos(tabla: Tabla) -> dict[str, Fraction]:
 def pivotear(
     tabla: Tabla, fila_pivote: int, columna: int, numero: int | None, nombres: NombresFilas
 ) -> tuple[Tabla, list[PasoMotor]]:
-    """Gauss-Jordan sobre el pivote: fila pivote, cada otra fila y la fila Z, paso por paso."""
+    """Gauss-Jordan sobre el pivote: fila pivote, cada otra fila y la fila Z, paso por paso.
+
+    Si la fila Z ya tiene 0 en la columna pivote, no se opera.
+    """
     pasos: list[PasoMotor] = []
     operacion = aplicar_fila_pivote(tabla, fila_pivote, columna)
     nombre, anterior = nombres.cambiar_fila(fila_pivote)
@@ -106,6 +109,8 @@ def pivotear(
             )
         )
 
+    if tabla.fila_z[columna] == 0:
+        return tabla, pasos
     operacion = aplicar_operacion_fila_z(tabla, fila_pivote, columna)
     nombre, anterior = nombres.cambiar_objetivo()
     tabla = operacion.tabla

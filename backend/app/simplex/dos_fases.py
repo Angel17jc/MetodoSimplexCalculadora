@@ -5,9 +5,10 @@ from fractions import Fraction
 from typing import Literal
 
 from app.simplex.forma_extendida import FormaExtendida
-from app.simplex.iteracion import LIMITE_ITERACIONES, ejecutar_iteracion
+from app.simplex.iteracion import LIMITE_ITERACIONES, ejecutar_iteracion, pivotear
 from app.simplex.operaciones import Operacion, aplicar_operacion_fila_z
-from app.simplex.pasos import NombresFilas, PasoMotor
+from app.simplex.pasos import NombresFilas, PasoMotor, PasoSacarArtificial
+from app.simplex.resultado import es_artificial
 from app.simplex.tabla import Tabla
 
 
@@ -122,3 +123,43 @@ def iterar_fase_1(tabla: Tabla, nombres: NombresFilas) -> ResultadoFase1:
         if iteracion.fin == "no_acotado":
             raise RuntimeError("La Fase 1 no puede ser no acotada: W nunca es positivo")
     raise RuntimeError(f"La Fase 1 no terminó en {LIMITE_ITERACIONES} iteraciones")
+
+
+def columna_para_sacar(tabla: Tabla, fila: int) -> int | None:
+    """Primera columna no artificial con valor distinto de 0 en la fila, o None si no hay."""
+    for columna, nombre in enumerate(tabla.columnas):
+        if not es_artificial(nombre) and tabla.matriz[fila][columna] != 0:
+            return columna
+    return None
+
+
+def sacar_artificiales(tabla: Tabla, nombres: NombresFilas) -> tuple[Tabla, tuple[PasoMotor, ...]]:
+    """Saca de la base cada artificial que terminó la Fase 1 con valor 0.
+
+    En su fila entra la primera columna no artificial con valor distinto de 0 y se hace
+    Gauss-Jordan sobre ese pivote. Como b = 0, el pivote puede ser negativo sin que ningún
+    lado derecho cambie. Las filas que solo tienen ceros fuera de las artificiales se dejan:
+    son restricciones redundantes.
+    """
+    pasos: list[PasoMotor] = []
+    for fila in range(tabla.num_filas):
+        artificial = tabla.base[fila]
+        if not es_artificial(artificial):
+            continue
+        if tabla.b[fila] != 0:
+            raise ValueError(f"{artificial} vale {tabla.b[fila]}: el problema es infactible")
+        columna = columna_para_sacar(tabla, fila)
+        if columna is None:
+            continue
+        pasos.append(
+            PasoSacarArtificial(
+                fila=fila,
+                artificial=artificial,
+                columna=columna,
+                pivote=tabla.matriz[fila][columna],
+                tabla=tabla,
+            )
+        )
+        tabla, pasos_pivoteo = pivotear(tabla, fila, columna, None, nombres)
+        pasos.extend(pasos_pivoteo)
+    return tabla, tuple(pasos)

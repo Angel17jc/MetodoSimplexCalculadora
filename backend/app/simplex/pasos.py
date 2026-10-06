@@ -129,6 +129,19 @@ class PasoLecturaResultado(PasoMotor):
 
 
 @dataclass(frozen=True, kw_only=True)
+class PasoSacarArtificial(PasoMotor):
+    """La artificial sigue básica con valor 0 al terminar la Fase 1: entra `entra` en su fila.
+
+    `tabla` es la de antes del pivoteo; los pasos de Gauss-Jordan vienen después.
+    """
+
+    fila: int
+    artificial: str
+    columna: int
+    pivote: Fraction
+
+
+@dataclass(frozen=True, kw_only=True)
 class PasoCasoEspecial(PasoMotor):
     """`columnas` son la que entra (no acotado) o las no básicas con 0 (óptimos múltiples)."""
 

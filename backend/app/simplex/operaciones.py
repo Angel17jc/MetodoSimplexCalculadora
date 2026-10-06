@@ -29,11 +29,12 @@ def aplicar_fila_pivote(tabla: Tabla, fila: int, columna: int) -> Operacion:
     """`Rp' = (1/pivote)·Rp`: deja 1 en el pivote y la variable que entra pasa a la base.
 
     La variable que entra ocupa la fila de la que sale (las filas no se reordenan) y su Cb
-    pasa a ser su Cj.
+    pasa a ser su Cj. El pivote puede ser negativo solo si b = 0 (al sacar una artificial
+    básica con valor 0): así ningún lado derecho queda negativo.
     """
     pivote = tabla.matriz[fila][columna]
-    if pivote <= 0:
-        raise ValueError("El pivote debe ser mayor que 0")
+    if pivote == 0 or (pivote < 0 and tabla.b[fila] != 0):
+        raise ValueError("El pivote debe ser mayor que 0 (negativo solo si b = 0)")
 
     factor = 1 / pivote
     antes = tabla.fila_completa(fila)
