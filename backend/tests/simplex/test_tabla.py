@@ -93,3 +93,13 @@ def test_convierte_al_esquema_con_fracciones_como_texto() -> None:
 def test_etiqueta_de_fila_empieza_en_r1() -> None:
     assert etiqueta_fila(0) == "R1"
     assert etiqueta_fila(2) == "R3"
+
+
+def test_sin_fila_quita_base_cb_b_y_fila_de_la_matriz() -> None:
+    tabla = tabla_ejemplo().sin_fila(0)
+
+    assert tabla.base == ("S2",)
+    assert tabla.cb == v(0)
+    assert tabla.b == v(12)
+    assert tabla.matriz == (v(0, 2, 0, 1),)
+    assert tabla.columnas == ("x1", "x2", "S1", "S2")

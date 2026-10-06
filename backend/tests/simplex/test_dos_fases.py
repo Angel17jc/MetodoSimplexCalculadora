@@ -7,11 +7,20 @@ from app.simplex.comprobacion import comprobar_zj
 from app.simplex.dos_fases import (
     anular_basicas,
     construir_tabla_fase_1,
+    eliminar_redundantes,
     iterar_fase_1,
     preparar_fila_objetivo,
+    sacar_artificiales,
 )
 from app.simplex.forma_extendida import construir_forma_extendida
-from app.simplex.pasos import NombresFilas, PasoVariableEntra, PasoVariableSale
+from app.simplex.pasos import (
+    NombresFilas,
+    PasoFilaPivote,
+    PasoFilaRedundante,
+    PasoSacarArtificial,
+    PasoVariableEntra,
+    PasoVariableSale,
+)
 from app.simplex.tabla import Tabla
 
 
@@ -139,3 +148,67 @@ def test_fase_1_con_w_negativo_es_infactible() -> None:
     assert resultado.fin == "infactible"
     assert resultado.tabla.valor_z == -2
     assert "A1" in resultado.tabla.base
+
+
+def resolver_fase_1(
+    restricciones: list[tuple[list[str], str, str]],
+) -> tuple[Tabla, NombresFilas]:
+    problema = Problema.model_validate(
+        {
+            "objetivo": "max",
+            "coef_objetivo": ["1", "1"],
+            "restricciones": [
+                {"coeficientes": coeficientes, "signo": signo, "lado_derecho": lado_derecho}
+                for coeficientes, signo, lado_derecho in restricciones
+            ],
+        }
+    )
+    tabla = tabla_fase_1(problema)
+    nombres = NombresFilas(tabla.num_filas, "W")
+    resultado = iterar_fase_1(tabla, nombres)
+    assert resultado.fin == "factible"
+    return resultado.tabla, nombres
+
+
+def test_saca_la_artificial_basica_con_valor_cero() -> None:
+    """2x1 + x2 = 2; x1 + x2 ≥ 2: A2 termina la Fase 1 en la base con valor 0."""
+    tabla, nombres = resolver_fase_1([(["2", "1"], "=", "2"), (["1", "1"], ">=", "2")])
+    assert tabla.base == ("x2", "A2")
+
+    final, pasos = sacar_artificiales(tabla, nombres)
+
+    sacar = pasos[0]
+    assert isinstance(sacar, PasoSacarArtificial)
+    assert (sacar.artificial, sacar.columna, sacar.pivote) == ("A2", 0, Fraction(-1))
+    assert isinstance(pasos[1], PasoFilaPivote)
+    assert final.base == ("x2", "x1")
+    assert final.b == v(2, 0)
+    assert comprobar_zj(final).coincide
+
+
+def test_no_saca_artificiales_sin_otra_columna_distinta_de_cero() -> None:
+    tabla, nombres = resolver_fase_1([(["1", "1"], "=", "2"), (["2", "2"], "=", "4")])
+
+    final, pasos = sacar_artificiales(tabla, nombres)
+
+    assert pasos == ()
+    assert final == tabla
+
+
+def test_elimina_la_restriccion_redundante() -> None:
+    """Caso 11: x1 + x2 = 2 y 2x1 + 2x2 = 4 son la misma restricción."""
+    tabla, nombres = resolver_fase_1(
+        [(["1", "1"], "=", "2"), (["2", "2"], "=", "4"), (["1", ""], "<=", "1")]
+    )
+    assert tabla.base == ("x2", "A2", "x1")
+
+    final, pasos = eliminar_redundantes(tabla, nombres)
+
+    assert len(pasos) == 1
+    redundante = pasos[0]
+    assert isinstance(redundante, PasoFilaRedundante)
+    assert (redundante.fila, redundante.artificial) == (1, "A2")
+    assert redundante.nombre.startswith("R2")
+    assert final.base == ("x2", "x1")
+    assert final.b == v(1, 1)
+    assert nombres.fila(1).startswith("R3")

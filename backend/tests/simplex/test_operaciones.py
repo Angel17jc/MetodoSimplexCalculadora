@@ -122,3 +122,30 @@ def test_comprobacion_zj_detecta_una_fila_z_mal_calculada() -> None:
     tabla = tabla_profesor().con_fila_z(v(-15, -28, 0, 1, 0, 0, -599))
 
     assert not comprobar_zj(tabla).coincide
+
+
+def test_fila_pivote_acepta_pivote_negativo_si_b_es_cero() -> None:
+    tabla = Tabla(
+        columnas=("x1", "x2", "A1"),
+        cj=v(0, 0, -1),
+        base=("x2", "A1"),
+        cb=v(0, -1),
+        b=v(2, 0),
+        matriz=(v(2, 1, 0), v(-1, 0, 1)),
+        fila_z=v(0, 0, 0),
+        valor_z=Fraction(0),
+        nombre_objetivo="W",
+    )
+
+    operacion = aplicar_fila_pivote(tabla, 1, 0)
+
+    assert operacion.factor == -1
+    assert operacion.despues == v(1, 0, -1, 0)
+    assert operacion.tabla.base == ("x2", "x1")
+
+
+def test_fila_pivote_rechaza_pivote_negativo_si_b_no_es_cero() -> None:
+    tabla = tabla_profesor().con_fila(1, v(-15, 20, 0, -1, 1, 0, 500))
+
+    with pytest.raises(ValueError, match="mayor que 0"):
+        aplicar_fila_pivote(tabla, 1, 0)
