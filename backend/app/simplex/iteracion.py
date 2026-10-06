@@ -36,6 +36,8 @@ from app.simplex.tabla import Tabla
 
 FinIteracion = Literal["continua", "optimo", "no_acotado"]
 
+LIMITE_ITERACIONES = 500
+
 
 @dataclass(frozen=True)
 class ResultadoIteracion:

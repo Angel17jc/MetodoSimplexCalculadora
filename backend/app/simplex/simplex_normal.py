@@ -6,7 +6,7 @@ from app.schemas.problema import Problema
 from app.schemas.solucion import Clasificacion, Estado, ResultadoFinal
 from app.simplex.clasificacion import clasificar
 from app.simplex.forma_extendida import construir_forma_extendida
-from app.simplex.iteracion import ejecutar_iteracion
+from app.simplex.iteracion import LIMITE_ITERACIONES, ejecutar_iteracion
 from app.simplex.normalizacion import normalizar
 from app.simplex.pasos import (
     NombresFilas,
@@ -24,8 +24,6 @@ from app.simplex.reglas import columnas_con_optimos_multiples
 from app.simplex.resultado import leer_resultado, leer_valores
 from app.simplex.tabla import Tabla
 from app.simplex.tabla_inicial import calcular_fila_z_inicial, construir_tabla_inicial
-
-LIMITE_ITERACIONES = 500
 
 
 class RequiereDosFasesError(Exception):
