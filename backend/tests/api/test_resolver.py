@@ -70,14 +70,23 @@ def test_no_acotado_responde_sin_resultado() -> None:
     assert datos["resultado"] is None
 
 
-def test_dos_fases_responde_501_hasta_el_sprint_2() -> None:
+def test_resuelve_el_ejemplo_del_profesor_con_dos_fases() -> None:
     problema = {
-        "objetivo": "min",
-        "coef_objetivo": ["1", "1"],
-        "restricciones": [{"coeficientes": ["1", "1"], "signo": ">=", "lado_derecho": "2"}],
+        "objetivo": "max",
+        "coef_objetivo": ["10", "15"],
+        "restricciones": [
+            {"coeficientes": ["1", ""], "signo": "<=", "lado_derecho": "400"},
+            {"coeficientes": ["15", "20"], "signo": ">=", "lado_derecho": "500"},
+            {"coeficientes": ["", "8"], "signo": "=", "lado_derecho": "100"},
+        ],
     }
 
     respuesta = cliente.post("/api/v1/resolver", json=problema)
 
-    assert respuesta.status_code == 501
-    assert "Dos Fases" in respuesta.json()["detail"]
+    assert respuesta.status_code == 200
+    datos = respuesta.json()
+    assert datos["clasificacion"]["tipo"] == "extendido"
+    assert datos["estado"] == "optimo"
+    assert datos["resultado"]["variables"] == {"x1": "400", "x2": "25/2"}
+    assert datos["resultado"]["z"] == "8375/2"
+    assert {paso["fase"] for paso in datos["pasos"]} == {None, 1, 2}

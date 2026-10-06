@@ -37,7 +37,7 @@
           "simplex"
         ],
         "summary": "Resolver un problema paso a paso",
-        "description": "Devuelve todas las operaciones del desarrollo y el resultado. No guarda nada.",
+        "description": "Devuelve todas las operaciones del desarrollo y el resultado. Usa simplex normal si todas las restricciones son ≤ y Dos Fases si hay alguna ≥ o =. No guarda nada.",
         "operationId": "resolver_api_v1_resolver_post",
         "requestBody": {
           "content": {
@@ -59,9 +59,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "El problema necesita Dos Fases (restricciones ≥ o =): Sprint 2"
           },
           "422": {
             "description": "Validation Error",
