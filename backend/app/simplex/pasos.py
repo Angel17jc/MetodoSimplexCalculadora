@@ -7,6 +7,7 @@ en cada iteración y None en el planteamiento y en el resultado.
 
 from dataclasses import dataclass, field
 from fractions import Fraction
+from typing import Literal
 
 from app.schemas.problema import Problema, Restriccion
 from app.schemas.solucion import Clasificacion, Estado
@@ -18,8 +19,11 @@ from app.simplex.tabla import NombreObjetivo, Tabla, etiqueta_fila
 
 @dataclass(frozen=True, kw_only=True)
 class PasoMotor:
+    """`fase` es 1 o 2 en Dos Fases y None en el planteamiento y en el simplex normal."""
+
     iteracion: int | None = None
     tabla: Tabla | None = None
+    fase: Literal[1, 2] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)

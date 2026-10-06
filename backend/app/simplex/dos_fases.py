@@ -5,21 +5,31 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Literal
 
+from app.schemas.problema import Problema
+from app.schemas.solucion import Estado
+from app.simplex.clasificacion import clasificar
 from app.simplex.comprobacion import comprobar_zj
-from app.simplex.forma_extendida import FormaExtendida
+from app.simplex.forma_extendida import FormaExtendida, construir_forma_extendida
 from app.simplex.iteracion import LIMITE_ITERACIONES, ejecutar_iteracion, pivotear
+from app.simplex.normalizacion import normalizar
 from app.simplex.operaciones import Operacion, aplicar_operacion_fila_z
 from app.simplex.pasos import (
     NombresFilas,
     PasoAnularBasica,
+    PasoCasoEspecial,
+    PasoClasificacion,
     PasoFilaRedundante,
     PasoFilaZInicial,
     PasoFinFase1,
+    PasoFormaExtendida,
     PasoInicioFase2,
+    PasoModeloOriginal,
     PasoMotor,
     PasoSacarArtificial,
+    PasoTablaInicial,
 )
-from app.simplex.resultado import es_artificial
+from app.simplex.resultado import es_artificial, leer_resultado
+from app.simplex.simplex_normal import Desarrollo, iterar_hasta_el_fin
 from app.simplex.tabla import Tabla
 
 
@@ -88,6 +98,27 @@ def anular_basicas(tabla: Tabla) -> tuple[Operacion, ...]:
         operaciones.append(operacion)
         tabla = operacion.tabla
     return tuple(operaciones)
+
+
+def pasos_de_preparacion(
+    preparacion: PreparacionObjetivo, nombres: NombresFilas
+) -> tuple[PasoMotor, ...]:
+    """`0 − W` (o `0 − Z`) y cada `W' = (−v)·Ri + W`, en la tabla inicial (iteración 0)."""
+    inicial = preparacion.inicial
+    pasos: list[PasoMotor] = [PasoFilaZInicial(cj=inicial.cj, tabla=inicial, iteracion=0)]
+    for operacion in preparacion.operaciones:
+        nombre, anterior = nombres.cambiar_objetivo()
+        pasos.append(
+            PasoAnularBasica(
+                operacion=operacion,
+                nombre=nombre,
+                nombre_anterior=anterior,
+                nombre_pivote=nombres.fila(operacion.fila_pivote),
+                tabla=operacion.tabla,
+                iteracion=0,
+            )
+        )
+    return tuple(pasos)
 
 
 def preparar_fila_objetivo(tabla: Tabla) -> PreparacionObjetivo:
@@ -250,23 +281,89 @@ def preparar_fase_2(
     nueva = construir_tabla_fase_2(tabla, coef_objetivo)
     preparacion = preparar_fila_objetivo(nueva)
     nombres.reiniciar_objetivo("Z")
-    pasos: list[PasoMotor] = [
-        PasoInicioFase2(cj=nueva.cj, tabla=nueva),
-        PasoFilaZInicial(cj=nueva.cj, tabla=preparacion.inicial),
-    ]
-    for operacion in preparacion.operaciones:
-        nombre, anterior = nombres.cambiar_objetivo()
-        fila = nombres.fila(operacion.fila_pivote)
-        pasos.append(
-            PasoAnularBasica(
-                operacion=operacion,
-                nombre=nombre,
-                nombre_anterior=anterior,
-                nombre_pivote=fila,
-                tabla=operacion.tabla,
-            )
-        )
+    pasos = (
+        PasoInicioFase2(cj=nueva.cj, tabla=nueva, iteracion=0),
+        *pasos_de_preparacion(preparacion, nombres),
+    )
     final = preparacion.tabla
     if not comprobar_zj(final).coincide:
         raise ArithmeticError("La fila Z no coincide con Σ(Cb × columna) − Cj")
-    return final, tuple(pasos)
+    return final, pasos
+
+
+def con_fase(pasos: Sequence[PasoMotor], fase: Literal[1, 2]) -> list[PasoMotor]:
+    return [replace(paso, fase=fase) for paso in pasos]
+
+
+def resolver_dos_fases(problema: Problema) -> Desarrollo:
+    """Simplex extendido completo: forma extendida, Fase 1, transición y Fase 2.
+
+    Si la Fase 1 termina con W < 0, el desarrollo acaba ahí con estado infactible.
+    """
+    normalizacion = normalizar(problema)
+    normalizado = normalizacion.problema
+    clasificacion = clasificar(normalizado)
+    if clasificacion.tipo != "extendido":
+        raise ValueError("Sin restricciones ≥ o = se resuelve con simplex normal")
+
+    forma = construir_forma_extendida(normalizado)
+    pasos: list[PasoMotor] = [
+        PasoModeloOriginal(problema=problema),
+        PasoClasificacion(clasificacion=clasificacion, invertidas=normalizacion.invertidas),
+        *(
+            PasoFormaExtendida(
+                fila=fila,
+                restriccion=restriccion,
+                holgura=forma.agregadas[fila].holgura,
+                artificial=forma.agregadas[fila].artificial,
+                invertida=fila in normalizacion.invertidas,
+            )
+            for fila, restriccion in enumerate(normalizado.restricciones)
+        ),
+    ]
+
+    tabla = construir_tabla_fase_1(forma)
+    preparacion = preparar_fila_objetivo(tabla)
+    nombres = NombresFilas(tabla.num_filas, "W")
+    fase_1: list[PasoMotor] = [
+        PasoTablaInicial(tabla=tabla, iteracion=0),
+        *pasos_de_preparacion(preparacion, nombres),
+    ]
+    resultado_fase_1 = iterar_fase_1(preparacion.tabla, nombres)
+    fase_1.extend(resultado_fase_1.pasos)
+    tabla = resultado_fase_1.tabla
+
+    if resultado_fase_1.fin == "infactible":
+        con_valor = tuple(
+            tabla.columnas.index(basica)
+            for basica, valor in zip(tabla.base, tabla.b, strict=True)
+            if es_artificial(basica) and valor != 0
+        )
+        fase_1.append(PasoCasoEspecial(estado=Estado.INFACTIBLE, columnas=con_valor, tabla=tabla))
+        return Desarrollo(
+            problema=problema,
+            clasificacion=clasificacion,
+            pasos=(*pasos, *con_fase(fase_1, 1)),
+            estado=Estado.INFACTIBLE,
+            tabla_final=tabla,
+            resultado=None,
+        )
+
+    tabla, sacadas = sacar_artificiales(tabla, nombres)
+    tabla, redundantes = eliminar_redundantes(tabla, nombres)
+    fin_fase_1 = eliminar_artificiales(tabla)
+    fase_1.extend((*sacadas, *redundantes, fin_fase_1))
+    if fin_fase_1.tabla is None:
+        raise ValueError("El fin de la Fase 1 necesita su tabla")
+
+    tabla, inicio = preparar_fase_2(fin_fase_1.tabla, normalizado.coef_objetivo, nombres)
+    cierre = iterar_hasta_el_fin(tabla, problema.objetivo, nombres)
+    fase_2 = [*inicio, *cierre.pasos]
+    return Desarrollo(
+        problema=problema,
+        clasificacion=clasificacion,
+        pasos=(*pasos, *con_fase(fase_1, 1), *con_fase(fase_2, 2)),
+        estado=cierre.estado,
+        tabla_final=cierre.tabla,
+        resultado=None if cierre.estado == Estado.NO_ACOTADO else leer_resultado(cierre.tabla),
+    )
