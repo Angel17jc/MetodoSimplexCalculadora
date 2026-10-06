@@ -80,6 +80,16 @@ class Tabla:
         cb = tuple(self.cj[columna] if i == fila else actual for i, actual in enumerate(self.cb))
         return replace(self, base=base, cb=cb)
 
+    def sin_fila(self, fila: int) -> Self:
+        """Copia sin la fila (restricción redundante); las demás conservan su orden."""
+        return replace(
+            self,
+            base=self.base[:fila] + self.base[fila + 1 :],
+            cb=self.cb[:fila] + self.cb[fila + 1 :],
+            b=self.b[:fila] + self.b[fila + 1 :],
+            matriz=self.matriz[:fila] + self.matriz[fila + 1 :],
+        )
+
     def a_esquema(self) -> TablaSimplex:
         return TablaSimplex(
             columnas=list(self.columnas),

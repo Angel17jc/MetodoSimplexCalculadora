@@ -7,7 +7,7 @@ from typing import Literal
 from app.simplex.forma_extendida import FormaExtendida
 from app.simplex.iteracion import LIMITE_ITERACIONES, ejecutar_iteracion, pivotear
 from app.simplex.operaciones import Operacion, aplicar_operacion_fila_z
-from app.simplex.pasos import NombresFilas, PasoMotor, PasoSacarArtificial
+from app.simplex.pasos import NombresFilas, PasoFilaRedundante, PasoMotor, PasoSacarArtificial
 from app.simplex.resultado import es_artificial
 from app.simplex.tabla import Tabla
 
@@ -162,4 +162,30 @@ def sacar_artificiales(tabla: Tabla, nombres: NombresFilas) -> tuple[Tabla, tupl
         )
         tabla, pasos_pivoteo = pivotear(tabla, fila, columna, None, nombres)
         pasos.extend(pasos_pivoteo)
+    return tabla, tuple(pasos)
+
+
+def eliminar_redundantes(
+    tabla: Tabla, nombres: NombresFilas
+) -> tuple[Tabla, tuple[PasoMotor, ...]]:
+    """Elimina las filas cuya artificial sigue básica y no tienen otro valor distinto de 0.
+
+    Esa restricción es combinación de las demás (por ejemplo, la misma igualdad repetida):
+    quitarla no cambia las soluciones. Se usa después de `sacar_artificiales`.
+
+    La fila W ya no se recalcula: la fila eliminada solo tenía valores en las columnas
+    artificiales, y esas columnas se eliminan al pasar a la Fase 2.
+    """
+    pasos: list[PasoMotor] = []
+    fila = 0
+    while fila < tabla.num_filas:
+        artificial = tabla.base[fila]
+        if es_artificial(artificial) and columna_para_sacar(tabla, fila) is None:
+            tabla = tabla.sin_fila(fila)
+            nombre = nombres.eliminar_fila(fila)
+            pasos.append(
+                PasoFilaRedundante(fila=fila, nombre=nombre, artificial=artificial, tabla=tabla)
+            )
+            continue
+        fila += 1
     return tabla, tuple(pasos)

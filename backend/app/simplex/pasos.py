@@ -142,6 +142,17 @@ class PasoSacarArtificial(PasoMotor):
 
 
 @dataclass(frozen=True, kw_only=True)
+class PasoFilaRedundante(PasoMotor):
+    """La artificial sigue básica con valor 0 y su fila solo tiene ceros fuera de las
+    artificiales: la restricción es redundante y se elimina. `tabla` ya no tiene la fila.
+    """
+
+    fila: int
+    nombre: str
+    artificial: str
+
+
+@dataclass(frozen=True, kw_only=True)
 class PasoCasoEspecial(PasoMotor):
     """`columnas` son la que entra (no acotado) o las no básicas con 0 (óptimos múltiples)."""
 
@@ -151,18 +162,31 @@ class PasoCasoEspecial(PasoMotor):
 
 @dataclass
 class NombresFilas:
-    """Cuenta las primas de cada fila: R2 → R2' → R2'' cada vez que la fila cambia."""
+    """Cuenta las primas de cada fila: R2 → R2' → R2'' cada vez que la fila cambia.
+
+    Cada fila conserva su nombre original aunque se elimine una fila de arriba.
+    """
 
     num_filas: int
     nombre_objetivo: NombreObjetivo = "Z"
+    etiquetas: list[str] = field(init=False)
     primas: list[int] = field(init=False)
     primas_z: int = field(default=0, init=False)
 
     def __post_init__(self) -> None:
+        self.etiquetas = [etiqueta_fila(indice) for indice in range(self.num_filas)]
         self.primas = [0] * self.num_filas
 
     def fila(self, indice: int) -> str:
-        return etiqueta_fila(indice) + "'" * self.primas[indice]
+        return self.etiquetas[indice] + "'" * self.primas[indice]
+
+    def eliminar_fila(self, indice: int) -> str:
+        """Quita la fila y devuelve el nombre que tenía."""
+        nombre = self.fila(indice)
+        del self.etiquetas[indice]
+        del self.primas[indice]
+        self.num_filas -= 1
+        return nombre
 
     def objetivo(self) -> str:
         return self.nombre_objetivo + "'" * self.primas_z
