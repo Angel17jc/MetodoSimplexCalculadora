@@ -4,8 +4,8 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.fraccion import Fraccion
 
-MAX_VARIABLES = 20
-MAX_RESTRICCIONES = 50
+MAX_VARIABLES = 6
+MAX_RESTRICCIONES = 6
 
 Objetivo = Literal["max", "min"]
 Signo = Literal["<=", ">=", "="]

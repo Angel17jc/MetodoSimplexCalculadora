@@ -650,7 +650,7 @@
               ]
             },
             "type": "array",
-            "maxItems": 20,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Coef Objetivo"
           },
@@ -659,7 +659,7 @@
               "$ref": "#/components/schemas/Restriccion"
             },
             "type": "array",
-            "maxItems": 50,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Restricciones"
           }
@@ -908,7 +908,7 @@
               ]
             },
             "type": "array",
-            "maxItems": 20,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Coeficientes"
           },
