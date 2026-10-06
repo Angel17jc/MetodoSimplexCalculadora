@@ -8,21 +8,22 @@ from app.simplex.tabla import Tabla
 
 
 def construir_tabla_inicial(forma: FormaExtendida, coef_objetivo: Sequence[Fraction]) -> Tabla:
-    """Arma la tabla con las holguras como base inicial.
+    """Arma la tabla con la base de la forma extendida: la holgura o la artificial de cada fila.
 
-    Cj es el coeficiente de cada columna en la función objetivo (0 en las holguras) y Cb es el
-    Cj de la variable básica de cada fila. La fila Z queda en 0: se escribe en el paso siguiente.
+    Cj es el coeficiente de cada columna en la función objetivo (0 en las holguras, excesos y
+    artificiales) y Cb es el Cj de la variable básica de cada fila. La fila Z queda en 0: se
+    escribe en el paso siguiente.
     """
     if len(coef_objetivo) != len(forma.variables):
         raise ValueError("Debe haber un coeficiente de la función objetivo por variable")
 
     columnas = forma.columnas
-    cj = (*coef_objetivo, *(Fraction(0) for _ in forma.holguras))
-    cb = tuple(cj[columnas.index(basica)] for basica in forma.holguras)
+    cj = (*coef_objetivo, *(Fraction(0) for _ in columnas[len(forma.variables) :]))
+    cb = tuple(cj[columnas.index(basica)] for basica in forma.base)
     return Tabla(
         columnas=columnas,
         cj=cj,
-        base=forma.holguras,
+        base=forma.base,
         cb=cb,
         b=forma.b,
         matriz=forma.matriz,

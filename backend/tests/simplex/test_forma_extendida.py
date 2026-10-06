@@ -2,7 +2,7 @@ from fractions import Fraction
 
 import pytest
 
-from app.schemas.problema import Problema, Signo
+from app.schemas.problema import Problema
 from app.simplex.forma_extendida import construir_forma_extendida
 
 
@@ -57,15 +57,6 @@ def test_acepta_coeficientes_fraccionarios() -> None:
 
     assert forma.matriz == (v("3/4", 1),)
     assert forma.b == v("1/2")
-
-
-@pytest.mark.parametrize("signo", [">=", "="])
-def test_rechaza_restricciones_que_necesitan_dos_fases(signo: Signo) -> None:
-    problema = caso_3()
-    problema.restricciones[1].signo = signo
-
-    with pytest.raises(ValueError, match="R2 no es ≤"):
-        construir_forma_extendida(problema)
 
 
 def test_rechaza_lado_derecho_negativo() -> None:
