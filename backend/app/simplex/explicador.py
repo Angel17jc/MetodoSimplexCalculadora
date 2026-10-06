@@ -157,7 +157,27 @@ def explicar_forma_extendida(paso: PasoFormaExtendida, problema: Problema) -> Pa
     variables = variables_de(problema)
     fila = etiqueta_fila(paso.fila)
     restriccion = paso.restriccion
-    texto = f"{fila} es ≤: se suma la holgura {paso.holgura} y queda como igualdad."
+    signo = SIGNO_TEXTO[restriccion.signo]
+    holgura, artificial = paso.holgura, paso.artificial
+    agregadas = ""
+    if restriccion.signo == "<=" and holgura:
+        texto = f"{fila} es ≤: se suma la holgura {holgura} y queda como igualdad."
+        agregadas = f" + {variable_latex(holgura)}"
+    elif restriccion.signo == ">=" and holgura and artificial:
+        texto = (
+            f"{fila} es ≥: se resta el exceso {holgura} y se suma la artificial {artificial}. "
+            f"El exceso tiene −1 en su columna, así que {artificial} es la variable básica "
+            "inicial de la fila."
+        )
+        agregadas = f" - {variable_latex(holgura)} + {variable_latex(artificial)}"
+    elif restriccion.signo == "=" and artificial:
+        texto = (
+            f"{fila} es =: no lleva holgura; se suma la artificial {artificial} para tener "
+            "una variable básica inicial en la fila."
+        )
+        agregadas = f" + {variable_latex(artificial)}"
+    else:
+        raise ValueError(f"{fila} es {signo} y no tiene las variables que le corresponden")
     if paso.invertida:
         texto = f"{fila} se multiplicó por −1 porque su lado derecho era negativo. " + texto
     izquierda = expresion_latex(restriccion.coeficientes, variables)
@@ -166,7 +186,7 @@ def explicar_forma_extendida(paso: PasoFormaExtendida, problema: Problema) -> Pa
         tipo=TipoPaso.FORMA_EXTENDIDA,
         titulo=f"Forma extendida de {fila}",
         texto=texto,
-        latex=f"{izquierda} + {variable_latex(paso.holgura)} = {a_latex(restriccion.lado_derecho)}",
+        latex=f"{izquierda}{agregadas} = {a_latex(restriccion.lado_derecho)}",
     )
 
 

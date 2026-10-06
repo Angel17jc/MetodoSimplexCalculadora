@@ -35,10 +35,13 @@ class PasoClasificacion(PasoMotor):
 
 @dataclass(frozen=True, kw_only=True)
 class PasoFormaExtendida(PasoMotor):
+    """`holgura` es la S que se suma (≤) o se resta (≥); `artificial`, la A de ≥ y =."""
+
     fila: int
     restriccion: Restriccion
-    holgura: str
+    holgura: str | None
     invertida: bool
+    artificial: str | None = None
 
 
 @dataclass(frozen=True, kw_only=True)

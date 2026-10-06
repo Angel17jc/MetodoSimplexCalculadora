@@ -4,7 +4,13 @@ from typing import Any
 from app.schemas.pasos import Paso, TipoPaso
 from app.schemas.problema import Problema
 from app.schemas.solucion import Estado, RespuestaResolver
-from app.simplex.explicador import explicar, expresion, variable_latex
+from app.simplex.explicador import (
+    explicar,
+    explicar_forma_extendida,
+    expresion,
+    variable_latex,
+)
+from app.simplex.pasos import PasoFormaExtendida
 from app.simplex.simplex_normal import resolver_simplex_normal
 
 RESTRICCIONES_CASO_3 = [
@@ -181,3 +187,33 @@ def test_lado_derecho_negativo_se_explica_en_la_clasificacion() -> None:
 
     assert respuesta.pasos[1].texto.startswith("Antes de clasificar: R1 tenía el lado derecho")
     assert respuesta.pasos[2].texto.startswith("R1 se multiplicó por −1")
+
+
+def test_forma_extendida_con_exceso_y_artificiales() -> None:
+    """Ejemplo del profesor: R2 es ≥ (S2 y A1) y R3 es = (A2)."""
+    problema = Problema.model_validate(
+        {
+            "objetivo": "max",
+            "coef_objetivo": ["10", "15"],
+            "restricciones": [
+                {"coeficientes": ["1", ""], "signo": "<=", "lado_derecho": "400"},
+                {"coeficientes": ["15", "20"], "signo": ">=", "lado_derecho": "500"},
+                {"coeficientes": ["", "8"], "signo": "=", "lado_derecho": "100"},
+            ],
+        }
+    )
+    r2, r3 = problema.restricciones[1:]
+
+    mayor = explicar_forma_extendida(
+        PasoFormaExtendida(fila=1, restriccion=r2, holgura="S2", artificial="A1", invertida=False),
+        problema,
+    )
+    igual = explicar_forma_extendida(
+        PasoFormaExtendida(fila=2, restriccion=r3, holgura=None, artificial="A2", invertida=False),
+        problema,
+    )
+
+    assert mayor.texto.startswith("R2 es ≥: se resta el exceso S2 y se suma la artificial A1.")
+    assert mayor.latex == "15x_{1} + 20x_{2} - S_{2} + A_{1} = 500"
+    assert igual.texto.startswith("R3 es =: no lleva holgura; se suma la artificial A2")
+    assert igual.latex == "8x_{2} + A_{2} = 100"
