@@ -96,6 +96,30 @@ describe('Calculadora', () => {
     expect(screen.getByRole('combobox', { name: 'Objetivo:' })).toHaveValue('max')
   })
 
+  it('acepta hasta 6 variables y 6 restricciones', async () => {
+    renderizar()
+    const variables = await screen.findByLabelText('Cantidad de Variables:')
+    const restricciones = screen.getByLabelText('Cantidad de Restricciones:')
+
+    await userEvent.clear(variables)
+    await userEvent.type(variables, '7')
+    await userEvent.click(screen.getByRole('button', { name: 'Generar Modelo' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Escribe entre 1 y 6 variables y entre 1 y 6 restricciones.',
+    )
+
+    await userEvent.clear(variables)
+    await userEvent.type(variables, '6')
+    await userEvent.clear(restricciones)
+    await userEvent.type(restricciones, '6')
+    await userEvent.click(screen.getByRole('button', { name: 'Generar Modelo' }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('textbox', { name: /función objetivo/ })).toHaveLength(6)
+    expect(screen.getAllByRole('combobox', { name: /Signo de la restricción/ })).toHaveLength(6)
+  })
+
   it('conserva los valores al volver a generar con otro tamaño', async () => {
     renderizar()
     await userEvent.click(await screen.findByRole('button', { name: 'Generar Modelo' }))

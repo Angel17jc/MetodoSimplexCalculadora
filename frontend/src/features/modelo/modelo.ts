@@ -1,7 +1,7 @@
 import type { Problema } from '@/lib/api/cliente'
 
-export const MAX_VARIABLES = 20
-export const MAX_RESTRICCIONES = 50
+export const MAX_VARIABLES = 6
+export const MAX_RESTRICCIONES = 6
 
 export type Objetivo = Problema['objetivo']
 export type Signo = Problema['restricciones'][number]['signo']
