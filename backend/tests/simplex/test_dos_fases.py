@@ -7,9 +7,12 @@ from app.simplex.comprobacion import comprobar_zj
 from app.simplex.dos_fases import (
     anular_basicas,
     construir_tabla_fase_1,
+    iterar_fase_1,
     preparar_fila_objetivo,
 )
 from app.simplex.forma_extendida import construir_forma_extendida
+from app.simplex.pasos import NombresFilas, PasoVariableEntra, PasoVariableSale
+from app.simplex.tabla import Tabla
 
 
 def v(*valores: int | str) -> tuple[Fraction, ...]:
@@ -29,6 +32,10 @@ def ejemplo_profesor() -> Problema:
             ],
         }
     )
+
+
+def tabla_fase_1(problema: Problema) -> Tabla:
+    return preparar_fila_objetivo(construir_tabla_fase_1(construir_forma_extendida(problema))).tabla
 
 
 def test_fase_1_tiene_cj_menos_uno_en_las_artificiales() -> None:
@@ -87,3 +94,48 @@ def test_no_opera_las_filas_cuya_basica_ya_tiene_cero() -> None:
     tabla = construir_tabla_fase_1(construir_forma_extendida(ejemplo_profesor()))
 
     assert anular_basicas(tabla) == ()
+
+
+def test_fase_1_del_ejemplo_del_profesor_termina_factible_en_dos_iteraciones() -> None:
+    tabla = tabla_fase_1(ejemplo_profesor())
+
+    resultado = iterar_fase_1(tabla, NombresFilas(tabla.num_filas, "W"))
+
+    assert resultado.fin == "factible"
+    assert resultado.iteraciones == 2
+    assert resultado.tabla.base == ("S1", "x1", "x2")
+    assert resultado.tabla.b == v("1150/3", "50/3", "25/2")
+    assert resultado.tabla.fila_z_completa() == v(0, 0, 0, 0, 1, 1, 0)
+
+
+def test_fase_1_sigue_los_pasos_del_profesor() -> None:
+    """Iteración 1: entra x2 y sale A2. Iteración 2: entra x1 y sale A1."""
+    tabla = tabla_fase_1(ejemplo_profesor())
+
+    resultado = iterar_fase_1(tabla, NombresFilas(tabla.num_filas, "W"))
+
+    entradas = [paso.entrada for paso in resultado.pasos if isinstance(paso, PasoVariableEntra)]
+    salidas = [paso.sale for paso in resultado.pasos if isinstance(paso, PasoVariableSale)]
+    assert [entrada.columna for entrada in entradas] == [1, 0]
+    assert salidas == ["A2", "A1"]
+
+
+def test_fase_1_con_w_negativo_es_infactible() -> None:
+    """Caso 6: Max x1 + x2; x1 + x2 ≤ 2; x1 + x2 ≥ 4."""
+    problema = Problema.model_validate(
+        {
+            "objetivo": "max",
+            "coef_objetivo": ["1", "1"],
+            "restricciones": [
+                {"coeficientes": ["1", "1"], "signo": "<=", "lado_derecho": "2"},
+                {"coeficientes": ["1", "1"], "signo": ">=", "lado_derecho": "4"},
+            ],
+        }
+    )
+    tabla = tabla_fase_1(problema)
+
+    resultado = iterar_fase_1(tabla, NombresFilas(tabla.num_filas, "W"))
+
+    assert resultado.fin == "infactible"
+    assert resultado.tabla.valor_z == -2
+    assert "A1" in resultado.tabla.base
