@@ -58,42 +58,11 @@ def valores_basicos(tabla: Tabla) -> dict[str, Fraction]:
     return dict(zip(tabla.base, tabla.b, strict=True))
 
 
-def ejecutar_iteracion(
-    tabla: Tabla, objetivo: Objetivo, numero: int, nombres: NombresFilas
-) -> ResultadoIteracion:
-    """Optimalidad, entra, razón, sale, fila pivote, demás filas, fila Z y comprobación."""
-    optimalidad = prueba_optimalidad(tabla, objetivo)
-    if optimalidad.termina:
-        paso = PasoPruebaOptimalidad(optimalidad=optimalidad, tabla=tabla)
-        return ResultadoIteracion(pasos=(paso,), tabla=tabla, fin="optimo")
-
-    entrada = elegir_variable_entra(tabla, optimalidad)
-    columna = entrada.columna
-    razones = prueba_razon(tabla, columna)
-    if es_no_acotado(razones):
-        pasos_fin: tuple[PasoMotor, ...] = (
-            PasoPruebaOptimalidad(optimalidad=optimalidad, tabla=tabla, iteracion=numero),
-            PasoVariableEntra(entrada=entrada, tabla=tabla, iteracion=numero),
-            PasoPruebaRazon(columna=columna, razones=razones, tabla=tabla, iteracion=numero),
-        )
-        return ResultadoIteracion(pasos=pasos_fin, tabla=tabla, fin="no_acotado")
-
-    salida = elegir_variable_sale(razones)
-    fila_pivote = salida.fila
-    pasos: list[PasoMotor] = [
-        PasoPruebaOptimalidad(optimalidad=optimalidad, tabla=tabla, iteracion=numero),
-        PasoVariableEntra(entrada=entrada, tabla=tabla, iteracion=numero),
-        PasoPruebaRazon(columna=columna, razones=razones, tabla=tabla, iteracion=numero),
-        PasoVariableSale(
-            salida=salida,
-            columna=columna,
-            sale=tabla.base[fila_pivote],
-            pivote=tabla.matriz[fila_pivote][columna],
-            tabla=tabla,
-            iteracion=numero,
-        ),
-    ]
-
+def pivotear(
+    tabla: Tabla, fila_pivote: int, columna: int, numero: int | None, nombres: NombresFilas
+) -> tuple[Tabla, list[PasoMotor]]:
+    """Gauss-Jordan sobre el pivote: fila pivote, cada otra fila y la fila Z, paso por paso."""
+    pasos: list[PasoMotor] = []
     operacion = aplicar_fila_pivote(tabla, fila_pivote, columna)
     nombre, anterior = nombres.cambiar_fila(fila_pivote)
     tabla = operacion.tabla
@@ -150,6 +119,47 @@ def ejecutar_iteracion(
             iteracion=numero,
         )
     )
+    return tabla, pasos
+
+
+def ejecutar_iteracion(
+    tabla: Tabla, objetivo: Objetivo, numero: int, nombres: NombresFilas
+) -> ResultadoIteracion:
+    """Optimalidad, entra, razón, sale, fila pivote, demás filas, fila Z y comprobación."""
+    optimalidad = prueba_optimalidad(tabla, objetivo)
+    if optimalidad.termina:
+        paso = PasoPruebaOptimalidad(optimalidad=optimalidad, tabla=tabla)
+        return ResultadoIteracion(pasos=(paso,), tabla=tabla, fin="optimo")
+
+    entrada = elegir_variable_entra(tabla, optimalidad)
+    columna = entrada.columna
+    razones = prueba_razon(tabla, columna)
+    if es_no_acotado(razones):
+        pasos_fin: tuple[PasoMotor, ...] = (
+            PasoPruebaOptimalidad(optimalidad=optimalidad, tabla=tabla, iteracion=numero),
+            PasoVariableEntra(entrada=entrada, tabla=tabla, iteracion=numero),
+            PasoPruebaRazon(columna=columna, razones=razones, tabla=tabla, iteracion=numero),
+        )
+        return ResultadoIteracion(pasos=pasos_fin, tabla=tabla, fin="no_acotado")
+
+    salida = elegir_variable_sale(razones)
+    fila_pivote = salida.fila
+    pasos: list[PasoMotor] = [
+        PasoPruebaOptimalidad(optimalidad=optimalidad, tabla=tabla, iteracion=numero),
+        PasoVariableEntra(entrada=entrada, tabla=tabla, iteracion=numero),
+        PasoPruebaRazon(columna=columna, razones=razones, tabla=tabla, iteracion=numero),
+        PasoVariableSale(
+            salida=salida,
+            columna=columna,
+            sale=tabla.base[fila_pivote],
+            pivote=tabla.matriz[fila_pivote][columna],
+            tabla=tabla,
+            iteracion=numero,
+        ),
+    ]
+
+    tabla, pasos_pivoteo = pivotear(tabla, fila_pivote, columna, numero, nombres)
+    pasos.extend(pasos_pivoteo)
 
     comprobacion = comprobar_zj(tabla)
     if not comprobacion.coincide:
