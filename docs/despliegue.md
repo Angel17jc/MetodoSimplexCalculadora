@@ -2,6 +2,8 @@
 
 Cómo instalar Simplex Paso a Paso en el servidor de la facultad. Hay dos caminos: **con Docker** (recomendado) y **sin Docker**.
 
+> ¿Solo quieres la app en internet, sin servidor propio? Es más rápido con Vercel y Neon: [despliegue-vercel.md](despliegue-vercel.md).
+
 La base de datos es **opcional**. Sin ella funcionan resolver, el paso a paso, exportar/importar JSON, el PDF, el historial del navegador y los ejemplos; solo se desactiva *Compartir enlace*.
 
 ---
@@ -73,7 +75,7 @@ curl http://localhost/api/v1/health
 # {"estado":"ok"}
 ```
 
-Abrir `http://<servidor>/` en el navegador. En producción Nginx solo publica el frontend y `/api/`; la documentación Swagger (`/docs`) queda disponible únicamente en desarrollo.
+Abrir `http://<servidor>/` en el navegador. La documentación Swagger queda en `http://<servidor>/api/v1/docs`.
 
 ### Actualizar a una nueva versión
 
