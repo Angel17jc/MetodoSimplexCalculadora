@@ -3,9 +3,15 @@ import { useRef } from 'react'
 import { useNavigate } from 'react-router'
 
 import { mensajeError } from '@/features/modelo/mensajeError'
-import { api } from '@/lib/api/cliente'
+import { api, ErrorApi } from '@/lib/api/cliente'
 import { leerJson } from '@/lib/descargar'
 import { useModelo } from '@/stores/modelo'
+
+/** El archivo puede fallar antes de llegar a la API (por ejemplo, si no es JSON). */
+function mensajeImportacion(error: unknown): string {
+  if (error instanceof Error && !(error instanceof ErrorApi)) return error.message
+  return mensajeError(error)
+}
 
 export function ImportarArchivo() {
   const entrada = useRef<HTMLInputElement>(null)
@@ -52,7 +58,7 @@ export function ImportarArchivo() {
       />
       {importacion.isError && (
         <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-red-700">
-          {mensajeError(importacion.error)}
+          {mensajeImportacion(importacion.error)}
         </p>
       )}
     </div>
