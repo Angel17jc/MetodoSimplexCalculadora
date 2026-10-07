@@ -4,6 +4,7 @@ Las fuentes base del PDF (Helvetica) no traen algunos símbolos, así que se ree
 por su equivalente de teclado: ≤ → <=, − → -, Σ → Suma.
 """
 
+import re
 from datetime import datetime
 from fractions import Fraction
 from io import BytesIO
@@ -211,6 +212,67 @@ def _tabla(paso: Paso) -> Table | None:
     return tabla
 
 
+def formula_legible(latex: str) -> str:
+    """Pasa la fórmula de LaTeX a algo que se lea en el PDF: R_{2}' → R2', \\frac{1}{8} → 1/8."""
+    texto = re.sub(r"\\frac\{([^{}]*)\}\{([^{}]*)\}", r"\1/\2", latex)
+    texto = re.sub(r"\\text\{([^{}]*)\}", r"\1", texto)
+    texto = texto.replace(r"\begin{aligned}", "").replace(r"\end{aligned}", "")
+    texto = texto.replace(r"\\", "\n").replace("&", "")
+    texto = texto.replace(r"\le", "<=").replace(r"\ge", ">=")
+    texto = texto.replace(r"\,", " ").replace(r"\;", " ").replace(r"\cdot", "*")
+    texto = re.sub(r"_\{([^{}]*)\}", r"\1", texto)
+    texto = texto.replace("{", "").replace("}", "").replace("\\", "")
+    return re.sub(r"[ \t]+", " ", texto).strip()
+
+
+def _razones(paso: Paso) -> Table | None:
+    """Prueba de razón: una línea por fila, con la menor marcada."""
+    if not paso.razones:
+        return None
+
+    datos = [["Fila", "División", "Resultado", "Nota"]]
+    for razon in paso.razones:
+        datos.append(
+            [
+                texto_pdf(razon.fila),
+                texto_pdf(razon.calculo or "—"),
+                _numero(razon.resultado) if razon.resultado is not None else "—",
+                texto_pdf(razon.motivo or ("menor razón" if razon.menor else "")),
+            ]
+        )
+    estilo = [
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+        ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#D5DEDA")),
+        ("TOPPADDING", (0, 0), (-1, -1), 2),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+    ]
+    for numero, razon in enumerate(paso.razones, start=1):
+        if razon.menor:
+            estilo += [
+                ("BACKGROUND", (0, numero), (-1, numero), colors.HexColor("#FBF3D6")),
+                ("FONTNAME", (0, numero), (-1, numero), "Helvetica-Bold"),
+            ]
+    tabla = Table(datos, hAlign="LEFT")
+    tabla.setStyle(TableStyle(estilo))
+    return tabla
+
+
+def _operacion(paso: Paso) -> list[Flowable]:
+    """La operación de fila, valor por valor: antes, lo que se suma y después."""
+    if paso.operacion is None:
+        return []
+
+    lineas = [f"{paso.operacion.fila}:  {formula_legible(paso.operacion.latex)}"]
+    etiquetas = (("antes   ", paso.operacion.antes), ("suma    ", paso.operacion.suma))
+    for etiqueta, valores in etiquetas:
+        if valores:
+            lineas.append(f"{etiqueta}[ {'  '.join(_numero(valor) for valor in valores)} ]")
+    despues = "  ".join(_numero(valor) for valor in paso.operacion.despues)
+    lineas.append(f"después [ {despues} ]")
+    return [_parrafo("\n".join(lineas), ESTILO_MONO)]
+
+
 def _pasos(solucion: RespuestaResolver) -> list[Flowable]:
     """Un bloque por cada operación del desarrollo."""
     elementos: list[Flowable] = []
@@ -219,6 +281,12 @@ def _pasos(solucion: RespuestaResolver) -> list[Flowable]:
             Paragraph(texto_pdf(_titulo_paso(paso)), ESTILO_SUBTITULO),
             _parrafo(paso.texto),
         ]
+        if paso.latex and paso.operacion is None:
+            bloque.append(_parrafo(formula_legible(paso.latex), ESTILO_MONO))
+        bloque += _operacion(paso)
+        razones = _razones(paso)
+        if razones is not None:
+            bloque += [Spacer(1, 1.5 * mm), razones]
         tabla = _tabla(paso)
         if tabla is not None:
             bloque += [Spacer(1, 2 * mm), tabla]
