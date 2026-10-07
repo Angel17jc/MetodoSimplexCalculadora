@@ -337,8 +337,8 @@ def explicar_variable_entra(paso: PasoVariableEntra, tabla: Tabla, objetivo: str
         empatadas = [tabla.columnas[c] for c in entrada.empatadas]
         texto += (
             f" {lista(empatadas)} empatan con {valor}. Se elige {nombre} por estar primero. "
-            "A mano puedes elegir cualquiera: el valor óptimo de Z es el mismo, aunque las "
-            "tablas intermedias pueden cambiar."
+            f"A mano puedes elegir cualquiera: el valor óptimo de {tabla.nombre_objetivo} es el "
+            "mismo, aunque las tablas intermedias pueden cambiar."
         )
     return Paso(
         indice=0,
