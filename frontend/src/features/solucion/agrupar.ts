@@ -34,3 +34,10 @@ export function agruparPasos(pasos: Paso[]): Grupo[] {
   }
   return grupos
 }
+
+/** Primer paso del grupo siguiente (iteración, fase o resultado), o undefined si no hay. */
+export function inicioDelSiguienteGrupo(pasos: Paso[], indice: number): number | undefined {
+  return agruparPasos(pasos)
+    .map((grupo) => grupo.pasos[0].indice)
+    .find((inicioGrupo) => inicioGrupo > indice)
+}

@@ -173,4 +173,19 @@ describe('Solución', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Inicio' }))
     expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
   })
+
+  it('salta al inicio de la siguiente iteración', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const saltar = screen.getByRole('button', { name: 'Siguiente iteración' })
+
+    await userEvent.click(saltar)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Tabla inicial')
+    await userEvent.click(saltar)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Iteración 1')
+    expect(screen.getByText('Paso 3 de 5')).toBeInTheDocument()
+    await userEvent.click(saltar)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Resultado')
+    expect(saltar).toBeDisabled()
+  })
 })

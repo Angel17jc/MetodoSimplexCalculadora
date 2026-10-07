@@ -1,6 +1,8 @@
-import { ChevronLeft, ChevronRight, SkipBack } from 'lucide-react'
+import { ChevronLeft, ChevronRight, SkipBack, SkipForward } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { inicioDelSiguienteGrupo } from '@/features/solucion/agrupar'
+import type { Paso } from '@/lib/api/cliente'
 import { usePasoAPaso } from '@/stores/pasoAPaso'
 
 const BOTON =
@@ -22,11 +24,12 @@ function Boton({
   )
 }
 
-/** Barra del depurador: inicio, anterior y siguiente, con el número de paso. */
-export function ControlesPaso() {
-  const { indice, total, inicio, anterior, siguiente } = usePasoAPaso()
+/** Barra del depurador: inicio, anterior, siguiente y siguiente iteración. */
+export function ControlesPaso({ pasos }: { pasos: Paso[] }) {
+  const { indice, total, inicio, anterior, siguiente, irA } = usePasoAPaso()
   const alInicio = indice === 0
   const alFinal = indice >= total - 1
+  const proximoGrupo = inicioDelSiguienteGrupo(pasos, indice)
 
   return (
     <nav
@@ -42,6 +45,12 @@ export function ControlesPaso() {
         </Boton>
         <Boton onClick={siguiente} disabled={alFinal}>
           Siguiente <ChevronRight aria-hidden className="size-4" />
+        </Boton>
+        <Boton
+          onClick={() => proximoGrupo !== undefined && irA(proximoGrupo)}
+          disabled={proximoGrupo === undefined}
+        >
+          Siguiente iteración <SkipForward aria-hidden className="size-4" />
         </Boton>
       </div>
       <p aria-live="polite" className="text-sm text-slate-600 tabular-nums">

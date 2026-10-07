@@ -41,7 +41,7 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
         )}
         <PanelOperacion paso={paso} total={pasos.length} />
       </div>
-      <ControlesPaso />
+      <ControlesPaso pasos={pasos} />
     </section>
   )
 }
