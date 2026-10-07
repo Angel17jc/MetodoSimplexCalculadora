@@ -8,6 +8,7 @@ import { aProblema, type ModeloFormulario, tamanoDe } from '@/features/modelo/mo
 import { PasoObjetivo } from '@/features/modelo/PasoObjetivo'
 import { PasoTamano } from '@/features/modelo/PasoTamano'
 import { api } from '@/lib/api/cliente'
+import { registrar } from '@/lib/historial'
 import { useModelo } from '@/stores/modelo'
 
 export function Calculadora() {
@@ -26,6 +27,7 @@ export function Calculadora() {
     mutationFn: api.resolver,
     onSuccess: (respuesta) => {
       guardarRespuesta(respuesta)
+      registrar(respuesta)
       navegar('/solucion')
     },
   })

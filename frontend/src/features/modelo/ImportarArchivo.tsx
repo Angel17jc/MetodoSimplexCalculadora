@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import { mensajeError } from '@/features/modelo/mensajeError'
 import { api, ErrorApi } from '@/lib/api/cliente'
 import { leerJson } from '@/lib/descargar'
+import { registrar } from '@/lib/historial'
 import { useModelo } from '@/stores/modelo'
 
 /** El archivo puede fallar antes de llegar a la API (por ejemplo, si no es JSON). */
@@ -25,6 +26,7 @@ export function ImportarArchivo() {
       // El backend vuelve a resolver: se carga el modelo y se muestra el desarrollo.
       cargarProblema(respuesta.problema)
       guardarRespuesta(respuesta)
+      registrar(respuesta)
       navegar('/solucion')
     },
   })
