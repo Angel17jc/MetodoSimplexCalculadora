@@ -9,10 +9,13 @@ from typing import Any
 import pytest
 from scipy.optimize import linprog
 
+from app.schemas.pasos import TipoPaso
 from app.schemas.problema import Problema
 from app.schemas.solucion import Estado
 from app.simplex.dos_fases import resolver_dos_fases
+from app.simplex.explicador import explicar
 from app.simplex.pasos import PasoCasoEspecial, PasoFilaRedundante
+from app.simplex.simplex_normal import resolver_simplex_normal
 
 ESTADO_INFACTIBLE_SCIPY = 2
 
@@ -173,3 +176,46 @@ def test_caso_11_elimina_la_restriccion_repetida() -> None:
     assert [(p.artificial, p.nombre[:2]) for p in redundantes] == [("A2", "R2")]
     assert desarrollo.resultado is not None
     assert desarrollo.resultado.variables == {"x1": 1, "x2": 1}
+
+
+def test_caso_12_empate_en_entrada_y_en_salida() -> None:
+    """Max 3x1 + 3x2; x1 ≤ 2; x1 + x2 ≤ 2: x1 y x2 empatan al entrar y S1 y S2 al salir."""
+    problema = Problema.model_validate(
+        {
+            "objetivo": "max",
+            "coef_objetivo": ["3", "3"],
+            "restricciones": [
+                restriccion(["1", ""], "<=", "2"),
+                restriccion(["1", "1"], "<=", "2"),
+            ],
+        }
+    )
+
+    respuesta = explicar(resolver_simplex_normal(problema))
+
+    entra = next(p for p in respuesta.pasos if p.tipo == TipoPaso.VARIABLE_ENTRA)
+    sale = next(p for p in respuesta.pasos if p.tipo == TipoPaso.VARIABLE_SALE)
+    assert "x1 y x2 empatan con −3. Se elige x1 por estar primero." in entra.texto
+    assert "el valor óptimo de Z es el mismo" in entra.texto
+    assert "S1 y S2 empatan con razón 2. Se elige la primera fila (S1)." in sale.texto
+    assert respuesta.resultado is not None
+    assert respuesta.resultado.z == 6
+
+
+def test_empate_en_la_fase_1_habla_de_w() -> None:
+    problema = Problema.model_validate(
+        {
+            "objetivo": "min",
+            "coef_objetivo": ["1", "1"],
+            "restricciones": [
+                restriccion(["1", "1"], ">=", "2"),
+                restriccion(["1", "1"], ">=", "2"),
+            ],
+        }
+    )
+
+    respuesta = explicar(resolver_dos_fases(problema))
+
+    entra = next(p for p in respuesta.pasos if p.tipo == TipoPaso.VARIABLE_ENTRA)
+    assert entra.fase == 1
+    assert "el valor óptimo de W es el mismo" in entra.texto
