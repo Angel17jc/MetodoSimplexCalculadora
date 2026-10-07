@@ -1,5 +1,5 @@
-import { mostrarFraccion } from '@/features/modelo/fraccion'
 import { Formula } from '@/features/solucion/Formula'
+import { useMostrarNumero } from '@/features/solucion/numero'
 import type { Paso } from '@/lib/api/cliente'
 
 const ETIQUETA: Record<Paso['tipo'], string> = {
@@ -26,6 +26,7 @@ const ETIQUETA: Record<Paso['tipo'], string> = {
 }
 
 function Vector({ etiqueta, valores }: { etiqueta: string; valores: string[] }) {
+  const mostrar = useMostrarNumero()
   const coeficientes = valores.slice(0, -1)
   const ladoDerecho = valores.at(-1) ?? ''
   return (
@@ -35,11 +36,11 @@ function Vector({ etiqueta, valores }: { etiqueta: string; valores: string[] }) 
       </th>
       {coeficientes.map((valor, indice) => (
         <td key={indice} className="px-2 text-right tabular-nums">
-          {mostrarFraccion(valor)}
+          {mostrar(valor)}
         </td>
       ))}
       <td className="border-l border-slate-300 px-2 text-right tabular-nums">
-        {mostrarFraccion(ladoDerecho)}
+        {mostrar(ladoDerecho)}
       </td>
     </tr>
   )
@@ -47,6 +48,7 @@ function Vector({ etiqueta, valores }: { etiqueta: string; valores: string[] }) 
 
 /** Lo que pasa en un paso: texto, fórmula, prueba de razón y la operación valor por valor. */
 export function PanelOperacion({ paso, total }: { paso: Paso; total?: number }) {
+  const mostrar = useMostrarNumero()
   const { operacion, razones } = paso
 
   return (
@@ -77,7 +79,7 @@ export function PanelOperacion({ paso, total }: { paso: Paso; total?: number }) 
             >
               {razon.fila}: {razon.calculo}
               {razon.participa && razon.resultado
-                ? ` = ${mostrarFraccion(razon.resultado)}`
+                ? ` = ${mostrar(razon.resultado)}`
                 : ` → ${razon.motivo}`}
               {razon.menor && ' ← menor'}
             </li>

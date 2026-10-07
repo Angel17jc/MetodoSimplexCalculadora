@@ -1,5 +1,5 @@
-import { mostrarFraccion } from '@/features/modelo/fraccion'
 import { Variable } from '@/features/solucion/Variable'
+import { useMostrarNumero } from '@/features/solucion/numero'
 import type { RespuestaResolver } from '@/lib/api/cliente'
 
 const ESTADO: Record<RespuestaResolver['estado'], string> = {
@@ -11,6 +11,7 @@ const ESTADO: Record<RespuestaResolver['estado'], string> = {
 
 /** Tipo de método, estado, Z y valores de las variables (sin artificiales). */
 export function ResumenSolucion({ respuesta }: { respuesta: RespuestaResolver }) {
+  const mostrar = useMostrarNumero()
   const { clasificacion, estado, resultado, problema } = respuesta
   const metodo =
     clasificacion.tipo === 'normal' ? 'Simplex normal' : 'Simplex extendido · Dos Fases'
@@ -30,7 +31,7 @@ export function ResumenSolucion({ respuesta }: { respuesta: RespuestaResolver })
         </span>
         {resultado && (
           <span>
-            Z = <strong>{mostrarFraccion(resultado.z)}</strong>
+            Z = <strong>{mostrar(resultado.z)}</strong>
           </span>
         )}
       </p>
@@ -39,7 +40,7 @@ export function ResumenSolucion({ respuesta }: { respuesta: RespuestaResolver })
           {Object.entries({ ...resultado.variables, ...resultado.holguras }).map(
             ([nombre, valor]) => (
               <span key={nombre}>
-                <Variable nombre={nombre} /> = {mostrarFraccion(valor)}
+                <Variable nombre={nombre} /> = {mostrar(valor)}
               </span>
             ),
           )}

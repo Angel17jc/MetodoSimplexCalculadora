@@ -6,6 +6,7 @@ import { VistaCompleta } from '@/features/solucion/VistaCompleta'
 import { VistaPasoAPaso } from '@/features/solucion/VistaPasoAPaso'
 import { useModelo } from '@/stores/modelo'
 import { usePasoAPaso } from '@/stores/pasoAPaso'
+import { useVista } from '@/stores/vista'
 
 type Modo = 'paso' | 'todo'
 
@@ -19,6 +20,7 @@ export function Solucion() {
   const respuesta = useModelo((estado) => estado.respuesta)
   const reiniciar = usePasoAPaso((estado) => estado.reiniciar)
   const [modo, setModo] = useState<Modo>('paso')
+  const { decimales, alternarDecimales } = useVista()
 
   // Cada solución nueva empieza en el primer paso.
   useEffect(() => {
@@ -54,22 +56,32 @@ export function Solucion() {
 
       <ResumenSolucion respuesta={respuesta} />
 
-      <div
-        role="group"
-        aria-label="Modo de vista"
-        className="inline-flex rounded-md border border-slate-300 bg-white p-0.5"
-      >
-        {MODOS.map(({ valor, etiqueta }) => (
-          <button
-            key={valor}
-            type="button"
-            aria-pressed={modo === valor}
-            onClick={() => setModo(valor)}
-            className="rounded px-3 py-1 text-sm font-medium text-slate-600 aria-pressed:bg-slate-900 aria-pressed:text-white"
-          >
-            {etiqueta}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <div
+          role="group"
+          aria-label="Modo de vista"
+          className="inline-flex rounded-md border border-slate-300 bg-white p-0.5"
+        >
+          {MODOS.map(({ valor, etiqueta }) => (
+            <button
+              key={valor}
+              type="button"
+              aria-pressed={modo === valor}
+              onClick={() => setModo(valor)}
+              className="rounded px-3 py-1 text-sm font-medium text-slate-600 aria-pressed:bg-slate-900 aria-pressed:text-white"
+            >
+              {etiqueta}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-pressed={decimales}
+          onClick={alternarDecimales}
+          className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-600 hover:bg-slate-50 aria-pressed:bg-slate-900 aria-pressed:text-white"
+        >
+          Ver decimales
+        </button>
       </div>
 
       {modo === 'paso' ? (

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { Variable } from '@/features/solucion/Variable'
-import { mostrarFraccion } from '@/features/modelo/fraccion'
+import { useMostrarNumero } from '@/features/solucion/numero'
 import type { Resaltado, TablaSimplex as Tabla } from '@/lib/api/cliente'
 
 interface Props {
@@ -90,6 +90,7 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
   const nombreFilaZ = tabla.nombre_objetivo === 'Z' ? 'Zj − Cj' : 'W'
   const resaltado = crearResaltador(resaltar)
   const cambio = crearComparador(tabla, anterior)
+  const mostrar = useMostrarNumero()
   const objetivo = tabla.nombre_objetivo
 
   return (
@@ -103,7 +104,7 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
             </th>
             {tabla.cj.map((cj, columna) => (
               <td key={columna} className={`${CELDA} text-slate-500`}>
-                {mostrarFraccion(cj)}
+                {mostrar(cj)}
               </td>
             ))}
           </tr>
@@ -133,7 +134,7 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
           {tabla.base.map((basica, fila) => (
             <tr key={fila}>
               <Celda tipo={resaltado(basica, null)} cambio={cambio.cb(fila)}>
-                {mostrarFraccion(tabla.cb[fila])}
+                {mostrar(tabla.cb[fila])}
               </Celda>
               <th
                 scope="row"
@@ -147,7 +148,7 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
                 <Variable nombre={basica} />
               </th>
               <Celda tipo={resaltado(basica, 'b')} cambio={cambio.b(fila)}>
-                {mostrarFraccion(tabla.b[fila])}
+                {mostrar(tabla.b[fila])}
               </Celda>
               {tabla.matriz[fila].map((valor, columna) => (
                 <Celda
@@ -155,7 +156,7 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
                   tipo={resaltado(basica, tabla.columnas[columna])}
                   cambio={cambio.celda(fila, columna)}
                 >
-                  {mostrarFraccion(valor)}
+                  {mostrar(valor)}
                 </Celda>
               ))}
             </tr>
@@ -168,7 +169,7 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
               {nombreFilaZ}
             </th>
             <Celda tipo={resaltado(objetivo, 'b')} cambio={cambio.valorZ()}>
-              {mostrarFraccion(tabla.valor_z)}
+              {mostrar(tabla.valor_z)}
             </Celda>
             {tabla.fila_z.map((valor, columna) => (
               <Celda
@@ -176,7 +177,7 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
                 tipo={resaltado(objetivo, tabla.columnas[columna])}
                 cambio={cambio.filaZ(columna)}
               >
-                {mostrarFraccion(valor)}
+                {mostrar(valor)}
               </Celda>
             ))}
           </tr>

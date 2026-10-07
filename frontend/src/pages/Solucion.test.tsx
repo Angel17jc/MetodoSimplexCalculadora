@@ -8,6 +8,7 @@ import type { Paso, RespuestaResolver, TablaSimplex } from '@/lib/api/cliente'
 import { Solucion } from '@/pages/Solucion'
 import { useModelo } from '@/stores/modelo'
 import { MS_POR_PASO, usePasoAPaso } from '@/stores/pasoAPaso'
+import { useVista } from '@/stores/vista'
 
 const TABLA: TablaSimplex = {
   columnas: ['x1', 'S1'],
@@ -105,6 +106,7 @@ describe('agruparPasos', () => {
 describe('Solución', () => {
   beforeEach(() => {
     useModelo.setState({ respuesta: null })
+    useVista.setState({ decimales: false })
   })
 
   it('invita a ir a la calculadora si no hay nada resuelto', () => {
@@ -314,6 +316,24 @@ describe('Solución', () => {
     renderizar()
 
     expect(screen.queryByRole('group', { name: 'Fases' })).not.toBeInTheDocument()
+  })
+
+  it('Ver decimales cambia las fracciones por decimales', async () => {
+    useModelo.setState({
+      respuesta: { ...RESPUESTA, resultado: { variables: { x1: '25/2' }, holguras: {}, z: '1/3' } },
+    })
+    renderizar()
+    const resumen = screen.getByRole('region', { name: 'Resumen de la solución' })
+    expect(resumen).toHaveTextContent('Z = 1/3')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ver decimales' }))
+
+    expect(screen.getByRole('button', { name: 'Ver decimales' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(resumen).toHaveTextContent('Z = 0.3333')
+    expect(resumen).toHaveTextContent('x1 = 12.5')
   })
 
   it('salta al inicio de la siguiente iteración', async () => {
