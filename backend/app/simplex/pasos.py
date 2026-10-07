@@ -180,6 +180,13 @@ class PasoInicioFase2(PasoMotor):
 
 
 @dataclass(frozen=True, kw_only=True)
+class PasoCicloBland(PasoMotor):
+    """La base de `tabla` ya apareció antes: desde aquí se usa la regla de Bland."""
+
+    base: tuple[str, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
 class PasoCasoEspecial(PasoMotor):
     """`columnas` son la que entra (no acotado) o las no básicas con 0 (óptimos múltiples)."""
 

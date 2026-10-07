@@ -11,6 +11,7 @@ from app.simplex.fracciones import a_latex, a_texto
 from app.simplex.pasos import (
     PasoAnularBasica,
     PasoCasoEspecial,
+    PasoCicloBland,
     PasoClasificacion,
     PasoComprobacionZj,
     PasoFilaPivote,
@@ -316,7 +317,19 @@ def explicar_variable_entra(paso: PasoVariableEntra, tabla: Tabla, objetivo: str
     entrada = paso.entrada
     nombre = tabla.columnas[entrada.columna]
     valor = a_texto(entrada.valor)
-    if objetivo == "max":
+    if entrada.bland:
+        signo = "negativo" if objetivo == "max" else "positivo"
+        mas_lejano = min(tabla.fila_z) if objetivo == "max" else max(tabla.fila_z)
+        texto = (
+            f"Entra {nombre} por la regla de Bland: es la primera columna con valor {signo} "
+            f"({valor})"
+        )
+        texto += (
+            f", aunque {a_texto(mas_lejano)} esté más alejado de 0."
+            if mas_lejano != entrada.valor
+            else "."
+        )
+    elif objetivo == "max":
         texto = f"Entra {nombre}: {valor} es el menor negativo (el más alejado de 0)."
     else:
         texto = f"Entra {nombre}: {valor} es el mayor positivo."
@@ -390,7 +403,13 @@ def explicar_variable_sale(paso: PasoVariableSale, tabla: Tabla) -> Paso:
         f"Sale {paso.sale}: tiene la menor razón ({a_texto(salida.razon)}). El pivote es "
         f"{a_texto(paso.pivote)}, el cruce de la fila de {paso.sale} con la columna de {entra}."
     )
-    if salida.hay_empate:
+    if salida.hay_empate and salida.bland:
+        empatadas = [tabla.base[fila] for fila in salida.empatadas]
+        texto += (
+            f" {lista(empatadas)} empatan con razón {a_texto(salida.razon)}. Por la regla de "
+            f"Bland sale la variable básica de menor índice: {paso.sale}."
+        )
+    elif salida.hay_empate:
         empatadas = [tabla.base[fila] for fila in salida.empatadas]
         texto += (
             f" {lista(empatadas)} empatan con razón {a_texto(salida.razon)}. Se elige la "
@@ -636,6 +655,23 @@ def explicar_caso_especial(paso: PasoCasoEspecial, tabla: Tabla) -> Paso:
     )
 
 
+def explicar_ciclo_bland(paso: PasoCicloBland, tabla: Tabla) -> Paso:
+    return Paso(
+        indice=0,
+        tipo=TipoPaso.CASO_ESPECIAL,
+        titulo="Ciclo detectado: regla de Bland",
+        texto=(
+            f"La base {lista(paso.base)} ya apareció en una tabla anterior: con soluciones "
+            "degeneradas el método puede dar vueltas sin mejorar "
+            f"{tabla.nombre_objetivo}. Desde aquí se usa la regla de Bland: entra la primera "
+            "columna (de menor índice) que mejora el objetivo y, si hay empate en la prueba de "
+            "razón, sale la variable básica de menor índice. Con esta regla el método siempre "
+            "termina."
+        ),
+        resaltar=Resaltado(columnas=list(paso.base)),
+    )
+
+
 def explicar_sacar_artificial(paso: PasoSacarArtificial, tabla: Tabla) -> Paso:
     entra = tabla.columnas[paso.columna]
     fila = tabla.base[paso.fila]
@@ -757,6 +793,8 @@ def explicar_con_tabla(paso: PasoMotor, tabla: Tabla, problema: Problema) -> Pas
         return explicar_lectura(paso, tabla)
     if isinstance(paso, PasoCasoEspecial):
         return explicar_caso_especial(paso, tabla)
+    if isinstance(paso, PasoCicloBland):
+        return explicar_ciclo_bland(paso, tabla)
     if isinstance(paso, PasoSacarArtificial):
         return explicar_sacar_artificial(paso, tabla)
     if isinstance(paso, PasoFilaRedundante):

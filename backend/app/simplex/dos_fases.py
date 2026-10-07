@@ -10,13 +10,19 @@ from app.schemas.solucion import Estado
 from app.simplex.clasificacion import clasificar
 from app.simplex.comprobacion import comprobar_zj
 from app.simplex.forma_extendida import FormaExtendida, construir_forma_extendida
-from app.simplex.iteracion import LIMITE_ITERACIONES, ejecutar_iteracion, pivotear
+from app.simplex.iteracion import (
+    LIMITE_ITERACIONES,
+    DetectorCiclos,
+    ejecutar_iteracion,
+    pivotear,
+)
 from app.simplex.normalizacion import normalizar
 from app.simplex.operaciones import Operacion, aplicar_operacion_fila_z
 from app.simplex.pasos import (
     NombresFilas,
     PasoAnularBasica,
     PasoCasoEspecial,
+    PasoCicloBland,
     PasoClasificacion,
     PasoFilaRedundante,
     PasoFilaZInicial,
@@ -151,8 +157,12 @@ def iterar_fase_1(tabla: Tabla, nombres: NombresFilas) -> ResultadoFase1:
     W = 0 significa que hay solución factible y se pasa a la Fase 2.
     """
     pasos: list[PasoMotor] = []
+    detector, bland = DetectorCiclos(), False
     for numero in range(1, LIMITE_ITERACIONES + 1):
-        iteracion = ejecutar_iteracion(tabla, "max", numero, nombres)
+        if not bland and detector.repite(tabla):
+            bland = True
+            pasos.append(PasoCicloBland(base=tabla.base, tabla=tabla, iteracion=numero))
+        iteracion = ejecutar_iteracion(tabla, "max", numero, nombres, bland)
         pasos.extend(iteracion.pasos)
         tabla = iteracion.tabla
         if iteracion.fin == "optimo":

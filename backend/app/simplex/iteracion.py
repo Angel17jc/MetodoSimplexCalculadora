@@ -127,16 +127,33 @@ def pivotear(
     return tabla, pasos
 
 
+class DetectorCiclos:
+    """Recuerda las bases visitadas. Si una se repite, el método está dando vueltas (ciclo)."""
+
+    def __init__(self) -> None:
+        self.vistas: set[frozenset[str]] = set()
+
+    def repite(self, tabla: Tabla) -> bool:
+        base = frozenset(tabla.base)
+        if base in self.vistas:
+            return True
+        self.vistas.add(base)
+        return False
+
+
 def ejecutar_iteracion(
-    tabla: Tabla, objetivo: Objetivo, numero: int, nombres: NombresFilas
+    tabla: Tabla, objetivo: Objetivo, numero: int, nombres: NombresFilas, bland: bool = False
 ) -> ResultadoIteracion:
-    """Optimalidad, entra, razón, sale, fila pivote, demás filas, fila Z y comprobación."""
+    """Optimalidad, entra, razón, sale, fila pivote, demás filas, fila Z y comprobación.
+
+    Con `bland` se elige qué entra y qué sale con la regla de Bland (menor índice).
+    """
     optimalidad = prueba_optimalidad(tabla, objetivo)
     if optimalidad.termina:
         paso = PasoPruebaOptimalidad(optimalidad=optimalidad, tabla=tabla)
         return ResultadoIteracion(pasos=(paso,), tabla=tabla, fin="optimo")
 
-    entrada = elegir_variable_entra(tabla, optimalidad)
+    entrada = elegir_variable_entra(tabla, optimalidad, bland)
     columna = entrada.columna
     razones = prueba_razon(tabla, columna)
     if es_no_acotado(razones):
@@ -147,7 +164,8 @@ def ejecutar_iteracion(
         )
         return ResultadoIteracion(pasos=pasos_fin, tabla=tabla, fin="no_acotado")
 
-    salida = elegir_variable_sale(razones)
+    indices_base = [tabla.columnas.index(basica) for basica in tabla.base] if bland else None
+    salida = elegir_variable_sale(razones, indices_base)
     fila_pivote = salida.fila
     pasos: list[PasoMotor] = [
         PasoPruebaOptimalidad(optimalidad=optimalidad, tabla=tabla, iteracion=numero),

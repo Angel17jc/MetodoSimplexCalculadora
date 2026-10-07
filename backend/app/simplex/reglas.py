@@ -1,5 +1,6 @@
 """Reglas del simplex sobre la fila Z (Zj − Cj): cuándo termina, qué entra y qué sale."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Literal
@@ -39,25 +40,33 @@ class Entrada:
     """Variable que entra a la base.
 
     `empatadas` son todas las columnas con el mismo valor, incluida la elegida; si hay más de
-    una, se eligió la primera de izquierda a derecha.
+    una, se eligió la primera de izquierda a derecha. Con `bland` se eligió la primera columna
+    que mejora el objetivo, aunque no sea la del valor más alejado de 0.
     """
 
     columna: int
     valor: Fraction
     empatadas: tuple[int, ...]
+    bland: bool = False
 
     @property
     def hay_empate(self) -> bool:
         return len(self.empatadas) > 1
 
 
-def elegir_variable_entra(tabla: Tabla, optimalidad: Optimalidad) -> Entrada:
+def elegir_variable_entra(tabla: Tabla, optimalidad: Optimalidad, bland: bool = False) -> Entrada:
     """Max: el menor negativo (el más alejado de 0). Min: el mayor positivo.
 
-    Empate: la primera columna de izquierda a derecha.
+    Empate: la primera columna de izquierda a derecha. Con la regla de Bland entra la primera
+    columna (menor índice) que mejora el objetivo.
     """
     if optimalidad.termina:
         raise ValueError("La tabla ya es óptima: no entra ninguna variable")
+    if bland:
+        columna = optimalidad.candidatas[0]
+        return Entrada(
+            columna=columna, valor=tabla.fila_z[columna], empatadas=(columna,), bland=True
+        )
 
     valores = [tabla.fila_z[columna] for columna in optimalidad.candidatas]
     elegido = min(valores) if optimalidad.objetivo == "max" else max(valores)
@@ -93,12 +102,14 @@ class Salida:
     """Variable que sale: la fila con la menor razón.
 
     `empatadas` son todas las filas con esa misma razón, incluida la elegida; si hay más de una,
-    se eligió la primera de arriba hacia abajo.
+    se eligió la primera de arriba hacia abajo, o con `bland` la fila cuya variable básica tiene
+    el menor índice.
     """
 
     fila: int
     razon: Fraction
     empatadas: tuple[int, ...]
+    bland: bool = False
 
     @property
     def hay_empate(self) -> bool:
@@ -122,8 +133,14 @@ def es_no_acotado(razones: tuple[Razon, ...]) -> bool:
     return not any(razon.participa for razon in razones)
 
 
-def elegir_variable_sale(razones: tuple[Razon, ...]) -> Salida:
-    """La menor razón; en empate, la primera fila de arriba hacia abajo."""
+def elegir_variable_sale(
+    razones: tuple[Razon, ...], indices_base: Sequence[int] | None = None
+) -> Salida:
+    """La menor razón; en empate, la primera fila de arriba hacia abajo.
+
+    Con la regla de Bland (`indices_base`: la columna de la básica de cada fila), en empate
+    sale la variable básica de menor índice.
+    """
     if es_no_acotado(razones):
         raise ValueError("Ninguna fila participa en la prueba de razón: el problema no es acotado")
 
@@ -131,6 +148,9 @@ def elegir_variable_sale(razones: tuple[Razon, ...]) -> Salida:
 
     menor = min(resultados)
     empatadas = tuple(razon.fila for razon in razones if razon.resultado == menor)
+    if indices_base is not None:
+        fila = min(empatadas, key=lambda fila: indices_base[fila])
+        return Salida(fila=fila, razon=menor, empatadas=empatadas, bland=True)
     return Salida(fila=empatadas[0], razon=menor, empatadas=empatadas)
 
 

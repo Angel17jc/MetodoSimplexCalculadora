@@ -6,11 +6,12 @@ from app.schemas.problema import Objetivo, Problema
 from app.schemas.solucion import Clasificacion, Estado, ResultadoFinal
 from app.simplex.clasificacion import clasificar
 from app.simplex.forma_extendida import construir_forma_extendida
-from app.simplex.iteracion import LIMITE_ITERACIONES, ejecutar_iteracion
+from app.simplex.iteracion import LIMITE_ITERACIONES, DetectorCiclos, ejecutar_iteracion
 from app.simplex.normalizacion import normalizar
 from app.simplex.pasos import (
     NombresFilas,
     PasoCasoEspecial,
+    PasoCicloBland,
     PasoClasificacion,
     PasoFilaZInicial,
     PasoFormaExtendida,
@@ -64,8 +65,12 @@ def iterar_hasta_el_fin(tabla: Tabla, objetivo: Objetivo, nombres: NombresFilas)
     Si hay óptimos múltiples se agrega el caso especial después de la lectura.
     """
     pasos: list[PasoMotor] = []
+    detector, bland = DetectorCiclos(), False
     for numero in range(1, LIMITE_ITERACIONES + 1):
-        iteracion = ejecutar_iteracion(tabla, objetivo, numero, nombres)
+        if not bland and detector.repite(tabla):
+            bland = True
+            pasos.append(PasoCicloBland(base=tabla.base, tabla=tabla, iteracion=numero))
+        iteracion = ejecutar_iteracion(tabla, objetivo, numero, nombres, bland)
         pasos.extend(iteracion.pasos)
         tabla = iteracion.tabla
         if iteracion.fin == "optimo":
