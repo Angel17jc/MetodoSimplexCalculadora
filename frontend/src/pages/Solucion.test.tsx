@@ -283,6 +283,39 @@ describe('Solución', () => {
     expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
   })
 
+  it('con Dos Fases muestra pestañas que llevan al inicio de cada fase', async () => {
+    const conFase = (p: Paso, fase: 1 | 2 | null): Paso => ({ ...p, fase })
+    useModelo.setState({
+      respuesta: {
+        ...RESPUESTA,
+        pasos: [
+          conFase(paso(0, null, 'Modelo original', false), null),
+          conFase(paso(1, 0, 'Tabla inicial de la Fase 1'), 1),
+          conFase(paso(2, 1, 'Entra x2'), 1),
+          conFase(paso(3, 0, 'Inicio de la Fase 2'), 2),
+          conFase(paso(4, null, 'Lectura del resultado'), 2),
+        ],
+      },
+    })
+    renderizar()
+    const fases = screen.getByRole('group', { name: 'Fases' })
+    const [fase1, fase2] = within(fases).getAllByRole('button')
+
+    expect(fase1).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(fase2)
+    expect(tituloDelPaso()).toHaveTextContent('Inicio de la Fase 2')
+    expect(fase2).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(fase1)
+    expect(tituloDelPaso()).toHaveTextContent('Tabla inicial de la Fase 1')
+  })
+
+  it('sin Dos Fases no muestra pestañas de fase', () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+
+    expect(screen.queryByRole('group', { name: 'Fases' })).not.toBeInTheDocument()
+  })
+
   it('salta al inicio de la siguiente iteración', async () => {
     useModelo.setState({ respuesta: RESPUESTA })
     renderizar()

@@ -2,6 +2,7 @@ import { ControlesPaso } from '@/features/solucion/ControlesPaso'
 import { agruparPasos } from '@/features/solucion/agrupar'
 import { GrupoPlegado } from '@/features/solucion/GrupoPlegado'
 import { PanelOperacion } from '@/features/solucion/PanelOperacion'
+import { PestanasFase } from '@/features/solucion/PestanasFase'
 import { RegistroIteracion } from '@/features/solucion/RegistroIteracion'
 import { TablaSimplex } from '@/features/solucion/TablaSimplex'
 import type { Paso } from '@/lib/api/cliente'
@@ -28,6 +29,7 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
 
   return (
     <section aria-label="Paso a paso" className="space-y-4">
+      <PestanasFase pasos={pasos} />
       {grupos.slice(0, actual).map((anterior) => (
         <GrupoPlegado key={anterior.pasos[0].indice} grupo={anterior} />
       ))}
