@@ -49,3 +49,21 @@ export function tieneDatos(modelo: ModeloFormulario): boolean {
 export function aProblema(objetivo: Objetivo, modelo: ModeloFormulario): Problema {
   return { objetivo, ...modelo }
 }
+
+/** Aviso según cómo quedará la restricción: con b < 0 el motor la multiplica por −1 (≤ ↔ ≥). */
+export function avisoRestriccion(signo: Signo, ladoDerecho: string): string | null {
+  const negativo = /^s*-/.test(ladoDerecho) && /[1-9]/.test(ladoDerecho)
+  if (negativo && signo === '<=') {
+    return (
+      'Su lado derecho es negativo: se multiplicará por −1, pasará a ≥ y usará variable ' +
+      'artificial (Dos Fases).'
+    )
+  }
+  if (negativo && signo === '>=') {
+    return 'Su lado derecho es negativo: se multiplicará por −1 y pasará a ≤ (sin variable artificial).'
+  }
+  if (signo === '>=' || signo === '=') {
+    return 'Esta restricción usará variable artificial (Dos Fases).'
+  }
+  return null
+}

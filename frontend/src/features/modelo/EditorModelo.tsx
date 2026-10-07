@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
-import { Controller, useForm, type Control, type FieldPath } from 'react-hook-form'
+import { Controller, useForm, useWatch, type Control, type FieldPath } from 'react-hook-form'
 
 import { CampoFraccion } from '@/features/modelo/CampoFraccion'
 import { esquemaModelo } from '@/features/modelo/esquema'
 import {
+  avisoRestriccion,
   crearModelo,
   type ModeloFormulario,
   type Signo,
@@ -56,6 +57,21 @@ function Termino({ control, nombre, columna, ultima, etiqueta }: PropsTermino) {
         {!ultima && ' +'}
       </span>
     </span>
+  )
+}
+
+function AvisoArtificial({ control, fila }: { control: Control<ModeloFormulario>; fila: number }) {
+  const [signo, ladoDerecho] = useWatch({
+    control,
+    name: [`restricciones.${fila}.signo`, `restricciones.${fila}.lado_derecho`],
+  })
+  const aviso = avisoRestriccion(signo, String(ladoDerecho ?? ''))
+  if (!aviso) return null
+  return (
+    <p className="mt-1 text-sm text-sky-700">
+      <span aria-hidden>ⓘ </span>
+      {aviso}
+    </p>
   )
 }
 
@@ -161,6 +177,7 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
                     />
                   </span>
                 </div>
+                <AvisoArtificial control={control} fila={fila} />
               </fieldset>
             </li>
           ))}

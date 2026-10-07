@@ -120,6 +120,23 @@ describe('Calculadora', () => {
     expect(screen.getAllByRole('combobox', { name: /Signo de la restricción/ })).toHaveLength(6)
   })
 
+  it('avisa la variable artificial al elegir ≥ o =', async () => {
+    renderizar()
+    await userEvent.click(await screen.findByRole('button', { name: 'Generar Modelo' }))
+    const aviso = 'Esta restricción usará variable artificial (Dos Fases).'
+    expect(screen.queryByText(aviso)).not.toBeInTheDocument()
+
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Signo de la restricción 2' }),
+      '>=',
+    )
+    expect(screen.getByText(aviso)).toBeInTheDocument()
+
+    await userEvent.type(campo('Lado derecho de la restricción 2'), '-5')
+    expect(screen.queryByText(aviso)).not.toBeInTheDocument()
+    expect(screen.getByText(/pasará a ≤ \(sin variable artificial\)/)).toBeInTheDocument()
+  })
+
   it('conserva los valores al volver a generar con otro tamaño', async () => {
     renderizar()
     await userEvent.click(await screen.findByRole('button', { name: 'Generar Modelo' }))
