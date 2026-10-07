@@ -95,7 +95,7 @@ docker compose up --build
 | Servicio | Dirección |
 |---|---|
 | Aplicación | <http://localhost:5173> |
-| API (Swagger) | <http://localhost:8000/docs> |
+| API (Swagger) | <http://localhost:8000/api/v1/docs> |
 
 Los cambios en `frontend/src` y `backend/app` se recargan solos. Para detener: `docker compose down`.
 
@@ -179,4 +179,5 @@ Si cambias la API: regenera `openapi.json` y después los tipos del frontend. La
 - [PLAN.md](PLAN.md): alcance, algoritmo, arquitectura, sprints y plan de commits.
 - [CONTRIBUTING.md](CONTRIBUTING.md): ramas, convención de commits y revisiones.
 - [docs/wireframes.md](docs/wireframes.md): bocetos de las pantallas.
-- [docs/despliegue.md](docs/despliegue.md): instalación en el servidor de la facultad.
+- [docs/despliegue-vercel.md](docs/despliegue-vercel.md): publicar la app en internet con Vercel y Neon (gratis).
+- [docs/despliegue.md](docs/despliegue.md): instalación con Docker en el servidor de la facultad.
