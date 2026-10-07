@@ -52,3 +52,8 @@ plugins = ["pydantic.mypy"]
 [[tool.mypy.overrides]]
 module = ["scipy", "scipy.*"]
 ignore_missing_imports = true
+
+# ReportLab tampoco trae tipos; se usa para generar el PDF.
+[[tool.mypy.overrides]]
+module = ["reportlab", "reportlab.*"]
+ignore_missing_imports = true
