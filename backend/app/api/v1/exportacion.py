@@ -1,19 +1,17 @@
-from typing import Any
+from fastapi import APIRouter, Response, status
 
-from fastapi import APIRouter, HTTPException, Response, status
-
-from app.exportacion.archivo import construir_archivo, nombre_archivo
+from app.exportacion.archivo import EXTENSION, construir_archivo, nombre_archivo
+from app.exportacion.pdf import construir_pdf
 from app.schemas.archivo import ArchivoSimplex
 from app.schemas.exportacion import PeticionExportar
-from app.schemas.problema import Problema
 from app.schemas.solucion import RespuestaResolver
 from app.services.resolucion import resolver_problema
 
 router = APIRouter(tags=["exportar e importar"])
 
-PENDIENTE: dict[int | str, dict[str, Any]] = {
-    status.HTTP_501_NOT_IMPLEMENTED: {"description": "Pendiente (Sprint 3)"}
-}
+
+def _adjunto(nombre: str) -> dict[str, str]:
+    return {"Content-Disposition": f'attachment; filename="{nombre}"'}
 
 
 @router.post(
@@ -30,8 +28,7 @@ def exportar_json(peticion: PeticionExportar, respuesta: Response) -> ArchivoSim
         resolver_problema(peticion.problema),
         titulo=peticion.titulo,
     )
-    nombre = nombre_archivo(archivo.titulo)
-    respuesta.headers["Content-Disposition"] = f'attachment; filename="{nombre}"'
+    respuesta.headers.update(_adjunto(nombre_archivo(archivo.titulo)))
     return archivo
 
 
@@ -50,14 +47,24 @@ def importar(archivo: ArchivoSimplex) -> RespuestaResolver:
 @router.post(
     "/exportar/pdf",
     summary="Exportar el desarrollo completo a PDF",
+    description=(
+        "Devuelve un PDF con el planteamiento, cada tabla con su pivote marcado y todas "
+        "las operaciones, igual que la vista «Ver todo»."
+    ),
     response_class=Response,
     responses={
-        status.HTTP_200_OK: {"content": {"application/pdf": {}}, "description": "Archivo PDF"},
-        **PENDIENTE,
+        status.HTTP_200_OK: {"content": {"application/pdf": {}}, "description": "Archivo PDF"}
     },
 )
-def exportar_pdf(problema: Problema) -> Response:
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Exportar a PDF se implementa en el Sprint 3",
+def exportar_pdf(peticion: PeticionExportar) -> Response:
+    archivo = construir_archivo(
+        peticion.problema,
+        resolver_problema(peticion.problema),
+        titulo=peticion.titulo,
+    )
+    nombre = f"{nombre_archivo(archivo.titulo).removesuffix(EXTENSION)}.pdf"
+    return Response(
+        content=construir_pdf(archivo),
+        media_type="application/pdf",
+        headers=_adjunto(nombre),
     )

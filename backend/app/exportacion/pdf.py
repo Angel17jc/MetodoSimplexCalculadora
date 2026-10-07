@@ -71,11 +71,16 @@ ESTILO_MONO = ParagraphStyle(
 )
 
 
-def texto_pdf(texto: str) -> str:
-    """Cambia los símbolos que la fuente del PDF no tiene y escapa el XML de Paragraph."""
+def sustituir_simbolos(texto: str) -> str:
+    """Cambia los símbolos que la fuente del PDF no tiene: ≤ → <=, − → -, Σ → Suma."""
     for original, reemplazo in SUSTITUCIONES.items():
         texto = texto.replace(original, reemplazo)
-    return escape(texto)
+    return texto
+
+
+def texto_pdf(texto: str) -> str:
+    """Texto listo para un Paragraph: sin símbolos raros y con el XML escapado."""
+    return escape(sustituir_simbolos(texto))
 
 
 def _parrafo(texto: str, estilo: ParagraphStyle = ESTILO_TEXTO) -> Paragraph:
@@ -337,10 +342,24 @@ def tamano_de_pagina(solucion: RespuestaResolver) -> tuple[float, float]:
     return pagina
 
 
-def construir_pdf(archivo: ArchivoSimplex) -> bytes:
-    """Arma el PDF completo a partir de un archivo con su solución."""
+def elementos_del_pdf(archivo: ArchivoSimplex) -> list[Flowable]:
+    """Todo lo que lleva el PDF, en orden. Separado para poder revisarlo en las pruebas."""
     if archivo.solucion is None:
         raise ValueError("El archivo no trae la solución: resuelve el problema antes de exportar")
+
+    return [
+        *_resumen(archivo, archivo.solucion),
+        *_modelo(archivo.solucion),
+        PageBreak(),
+        *_pasos(archivo.solucion),
+    ]
+
+
+def construir_pdf(archivo: ArchivoSimplex) -> bytes:
+    """Arma el PDF completo a partir de un archivo con su solución."""
+    elementos = elementos_del_pdf(archivo)
+    if archivo.solucion is None:  # pragma: no cover - elementos_del_pdf ya avisó
+        raise ValueError("El archivo no trae la solución")
 
     memoria = BytesIO()
     documento = SimpleDocTemplate(
@@ -354,11 +373,5 @@ def construir_pdf(archivo: ArchivoSimplex) -> bytes:
         topMargin=15 * mm,
         bottomMargin=18 * mm,
     )
-    elementos: list[Flowable] = [
-        *_resumen(archivo, archivo.solucion),
-        *_modelo(archivo.solucion),
-        PageBreak(),
-        *_pasos(archivo.solucion),
-    ]
     documento.build(elementos, onFirstPage=_pie_de_pagina, onLaterPages=_pie_de_pagina)
     return memoria.getvalue()
