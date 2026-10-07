@@ -17,7 +17,9 @@ def obtener_motor() -> Engine | None:
     url = obtener_configuracion().database_url
     if url is None:
         return None
-    return create_engine(url, pool_pre_ping=True)
+    # pool_recycle: en servidores sin estado (Vercel) y con Neon, las conexiones
+    # inactivas se cierran solas; se renuevan cada 5 minutos para no usar una caída.
+    return create_engine(url, pool_pre_ping=True, pool_recycle=300)
 
 
 def hay_base_de_datos() -> bool:
