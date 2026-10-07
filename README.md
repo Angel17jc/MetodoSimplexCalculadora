@@ -10,47 +10,58 @@ Calculadora web del **método simplex** (simplex normal y **Dos Fases**) para **
 |---|---|
 | 0 · Base | ✅ Completado |
 | 1 · Simplex normal | ✅ Completado |
-| 2 · Dos Fases | ⏳ Siguiente |
-| 3 · Exportar e importar | Pendiente |
+| 2 · Dos Fases | 🔄 Casi completo (falta comparar con la calculadora de referencia) |
+| 3 · Exportar e importar | ⏳ Siguiente |
 | 4 · Entrega | Pendiente |
 
-El detalle de qué está hecho, quién lo hizo y cuál es el siguiente paso está en **[docs/avance.md](docs/avance.md)**.
+¿Vas a continuar el proyecto? Empieza por **[docs/guia-para-continuar.md](docs/guia-para-continuar.md)**. El detalle de cada paso, quién lo hizo y su commit está en **[docs/avance.md](docs/avance.md)**.
 
 ## Avance del proyecto
 
-*Actualizado el 2026-09-30.*
+*Actualizado el 2026-10-07.*
 
 ### Qué funciona hoy
 
-1. En **Calculadora** se escribe el problema igual que en la calculadora de referencia: tamaño del modelo, Maximizar o Minimizar, función objetivo y restricciones. Cada celda acepta blanco (= 0), enteros, decimales (`0.5`) y fracciones (`3/4`), y se marca en rojo si el valor no sirve.
+1. En **Calculadora** se escribe el problema igual que en la calculadora de referencia: tamaño del modelo (hasta 6 variables y 6 restricciones), Maximizar o Minimizar, función objetivo y restricciones con ≤, ≥ o =.
+   - Cada celda acepta blanco (= 0), enteros, decimales (`0.5`) y fracciones (`3/4`), y se marca en rojo si el valor no sirve.
+   - Avisa qué restricciones usarán variable artificial.
 2. **Resolver** envía el modelo a `POST /api/v1/resolver` y abre la página **Solución**.
-3. La Solución muestra un resumen (método, estado, Z y valores) y **todas las operaciones**, agrupadas en Planteamiento, Tabla inicial, Iteración 1, 2… y Resultado. Cada paso trae la tabla con la columna que entra, la fila que sale y el pivote resaltados, y un panel con la explicación, la fórmula y los valores antes, suma y después.
+3. La Solución muestra un resumen (método, estado, Z y valores) y el desarrollo en dos modos:
+   - **Paso a paso** (por defecto): una operación a la vez, con la tabla resaltada y su explicación.
+     - Controles: Inicio, Anterior, Siguiente, Siguiente iteración, Reproducir con velocidad, y teclas ← →.
+     - Registro de la iteración, grupos plegados y pestañas Fase 1 / Fase 2.
+   - **Ver todo:** todas las operaciones seguidas, agrupadas por fase e iteración.
+   - **Ver decimales** cambia la vista; los cálculos siempre usan fracciones exactas.
 
-Se resuelve con **simplex normal**: Maximizar con restricciones ≤, y Minimizar con solo ≤ (sin Fase 1). Los cálculos usan fracciones exactas y se detectan los casos **no acotado** y **óptimos múltiples**.
+**Métodos:**
 
-**Todavía no:** los problemas con restricciones ≥ o = necesitan Dos Fases; la API responde 501 con el motivo hasta el Sprint 2.
+- **Simplex normal:** si todas las restricciones son ≤.
+- **Dos Fases:** si hay alguna ≥ o = (Fase 1 con `Max W = −ΣA`).
+
+**Casos que detecta y explica:** óptimo, óptimos múltiples, no acotado, infactible, restricción redundante, artificial básica en 0, solución degenerada y ciclos (regla de Bland).
 
 ### Por sprint
 
 | Sprint | Qué quedó hecho | Qué falta |
 |---|---|---|
 | **0 · Base** ✅ | Repositorio, Docker, CI, contrato de la API (OpenAPI), `GET /ejemplos` con 7 ejemplos (incluido el del profesor), BD opcional con migraciones, proyecto React con las 4 páginas, wireframes y guía de despliegue | — |
-| **1 · Simplex normal** ✅ | **Motor** (`backend/app/simplex/`): tabla inicial con Cj, Cb y base; fila Z como `0 − Z`; optimalidad para Max y Min; variable que entra con desempate por posición; prueba de razón sin ceros ni negativos; Gauss-Jordan `(1/pivote)·Rp` y `(−v)·Rp' + Ri`, también en la fila Z; comprobación `Zj − Cj`; lectura del resultado desde la matriz identidad; no acotado y óptimos múltiples. **Explicador** con textos en español y LaTeX. **API** `POST /resolver` conectada. **Frontend:** asistente de 3 pasos, `TablaSimplex` con resaltado y `PanelOperacion` con KaTeX | — |
-| **2 · Dos Fases** ⏳ | — | Excesos y artificiales, Fase 1 (`Max W = −ΣA`), infactibilidad, restricciones redundantes, Fase 2, avisos de empate y degeneración, regla de Bland. En la interfaz: controles paso a paso (puntero), acordeón de iteraciones, pestañas de fase, *Ver decimales* |
+| **1 · Simplex normal** ✅ | **Motor** (`backend/app/simplex/`): tabla inicial, fila Z `0 − Z`, optimalidad Max/Min, prueba de razón, Gauss-Jordan `(1/pivote)·Rp` y `(−v)·Rp' + Ri`, comprobación `Zj − Cj`, lectura del resultado, no acotado y óptimos múltiples. **Explicador** en español con LaTeX. **API** `POST /resolver`. **Frontend:** asistente de 3 pasos, `TablaSimplex` y `PanelOperacion` | — |
+| **2 · Dos Fases** 🔄 | **Motor:** excesos y artificiales, Fase 1, infactibilidad, artificiales en 0, restricciones redundantes, Fase 2, avisos (tabla inicial óptima, empates, degeneración) y regla de Bland. `/resolver` resuelve Dos Fases. **Frontend:** modo paso a paso completo, acordeón, pestañas de fase, *Ver decimales*, aviso de artificiales | Comparar el ejemplo del profesor tabla por tabla con la calculadora de referencia |
 | **3 · Exportar e importar** | — | Exportar e importar `.simplex.json`, PDF con todo el desarrollo, historial local, página de ejemplos y enlaces para compartir |
-| **4 · Entrega** | — | Versión móvil, accesibilidad, rendimiento con 6 × 6, despliegue en el servidor de la facultad, manual y demo |
+| **4 · Entrega** | — | Versión móvil, accesibilidad, despliegue en el servidor de la facultad, manual y demo |
 
 ### Pruebas
 
 | Dónde | Cantidad | Qué cubren |
 |---|---|---|
-| Backend (`pytest`) | 151 | Esquemas, API y motor; los casos 3, 5, 7 y 8 de [PLAN.md §16](PLAN.md#16-pruebas) se comparan con SciPy y las dos iteraciones del ejemplo del profesor con los valores de §10 |
-| Frontend (`npm run test`) | 47 | Campos de fracción, formulario, tabla con resaltado, panel de operación y página Solución |
-| Punta a punta (`npm run test:e2e`) | 1 | Resuelve el caso 3 desde la interfaz con la API real (x1 = 2, x2 = 6, Z = 36) |
+| Backend (`pytest`) | 245 | Esquemas, API, motor y explicador. Los casos 1–12 de [PLAN.md §16](PLAN.md#16-pruebas) se comparan con SciPy, más 40 problemas aleatorios de 5 × 5 y 6 × 6 (cada uno en menos de 1 s) y el ejemplo de Beale (ciclos) |
+| Frontend (`npm run test`) | 74 | Formulario y avisos, tabla, panel, modo paso a paso (controles, reproducción, teclado, registro, acordeón, pestañas, decimales) |
+| Punta a punta (`npm run test:e2e`) | 2 | Caso 3 y el ejemplo del profesor paso a paso, desde la interfaz con la API real |
 
 ### Siguiente paso
 
-Empezar el Sprint 2 con `feat(simplex): agregar excesos y artificiales en la forma extendida` (lista completa en [PLAN.md](PLAN.md#sprint-2--dos-fases)).
+1. Copiar las tablas de la calculadora de referencia para el ejemplo del profesor y cerrar el Sprint 2.
+2. Empezar el Sprint 3. La lista de commits está en [PLAN.md](PLAN.md#sprint-3--exportar-e-importar) y lo que ya existe, en la [guía](docs/guia-para-continuar.md#62-sprint-3--exportar-e-importar).
 
 ## Tecnologías
 
@@ -150,7 +161,7 @@ Si cambias la API: regenera `openapi.json` y después los tipos del frontend. La
 │   ├── e2e/            pruebas de punta a punta (Playwright)
 │   └── src/
 │       ├── pages/      Calculadora, Solución, Historial, Ejemplos
-│       ├── features/   modelo/ (asistente de 3 pasos) y solucion/ (tabla y panel)
+│       ├── features/   modelo/ (asistente de 3 pasos) y solucion/ (paso a paso, tabla y panel)
 │       ├── stores/     estado con Zustand
 │       ├── components/
 │       └── lib/api/    cliente y tipos generados
@@ -161,6 +172,8 @@ Si cambias la API: regenera `openapi.json` y después los tipos del frontend. La
 
 ## Documentación
 
+- [docs/guia-para-continuar.md](docs/guia-para-continuar.md): **para retomar el proyecto**: estado, arquitectura, decisiones y lo que falta.
+- [AGENTS.md](AGENTS.md): reglas del repositorio para asistentes de IA (Claude Code lo lee desde `CLAUDE.md`).
 - [docs/avance.md](docs/avance.md): estado de cada paso del plan, quién lo hizo y su commit.
 - [docs/algoritmo.md](docs/algoritmo.md): de dónde sale el algoritmo y en qué archivo está cada regla.
 - [PLAN.md](PLAN.md): alcance, algoritmo, arquitectura, sprints y plan de commits.
