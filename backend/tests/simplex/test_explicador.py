@@ -236,3 +236,28 @@ def test_la_tabla_optima_con_variables_de_decision_no_lleva_ese_aviso() -> None:
     optimalidad = [p for p in caso_3().pasos if p.tipo == TipoPaso.PRUEBA_OPTIMALIDAD][-1]
 
     assert optimalidad.texto.endswith("Se cumple: la tabla es óptima.")
+
+
+def test_avisa_la_solucion_degenerada() -> None:
+    """Max 2x1 + x2; x1 + x2 ≤ 4; x1 ≤ 4: S1 y S2 empatan y S2 queda básica en 0."""
+    respuesta = resolver(
+        "max",
+        ["2", "1"],
+        [
+            {"coeficientes": ["1", "1"], "signo": "<=", "lado_derecho": "4"},
+            {"coeficientes": ["1", ""], "signo": "<=", "lado_derecho": "4"},
+        ],
+    )
+
+    actual = primero(respuesta, TipoPaso.SOLUCION_ACTUAL)
+    lectura = primero(respuesta, TipoPaso.LECTURA_RESULTADO)
+    assert "Solución degenerada: S2 es básica y vale 0." in actual.texto
+    assert "puede repetir tablas (ciclo)" in actual.texto
+    assert lectura.texto.endswith(
+        "Solución degenerada: S2 es básica y vale 0. La solución es válida: solo indica que en "
+        "ese punto se cruzan más restricciones de las necesarias."
+    )
+
+
+def test_sin_basicas_en_cero_no_hay_aviso_de_degeneracion() -> None:
+    assert all("degenerada" not in paso.texto for paso in caso_3().pasos)

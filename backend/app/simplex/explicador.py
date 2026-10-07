@@ -547,6 +547,24 @@ def valores_texto(valores: dict[str, Fraction]) -> str:
     return ", ".join(f"{nombre} = {a_texto(valor)}" for nombre, valor in valores.items())
 
 
+def aviso_degenerada(tabla: Tabla, final: bool = False) -> str:
+    """Texto que se agrega si alguna variable básica vale 0; vacío si no."""
+    en_cero = [basica for basica, b in zip(tabla.base, tabla.b, strict=True) if b == 0]
+    if not en_cero:
+        return ""
+    verbo = "es básica y vale" if len(en_cero) == 1 else "son básicas y valen"
+    aviso = f" Solución degenerada: {lista(en_cero)} {verbo} 0."
+    if final:
+        return aviso + (
+            " La solución es válida: solo indica que en ese punto se cruzan más restricciones de "
+            "las necesarias."
+        )
+    return aviso + (
+        " Es válida, pero en la siguiente prueba de razón puede haber razones iguales a 0 y, en "
+        "casos raros, el método puede repetir tablas (ciclo)."
+    )
+
+
 def explicar_solucion_actual(paso: PasoSolucionActual, tabla: Tabla) -> Paso:
     return Paso(
         indice=0,
@@ -554,7 +572,7 @@ def explicar_solucion_actual(paso: PasoSolucionActual, tabla: Tabla) -> Paso:
         titulo=f"Solución al final de la iteración {paso.iteracion}",
         texto=(
             f"Básicas: {valores_texto(paso.valores)}. Las no básicas valen 0. "
-            f"{tabla.nombre_objetivo} = {a_texto(paso.valor_z)}."
+            f"{tabla.nombre_objetivo} = {a_texto(paso.valor_z)}.{aviso_degenerada(tabla)}"
         ),
         resaltar=Resaltado(columnas=["b"]),
     )
@@ -569,6 +587,7 @@ def explicar_lectura(paso: PasoLecturaResultado, tabla: Tabla) -> Paso:
             "Cada variable básica toma el valor del lado derecho de la fila donde tiene el 1 de "
             "la matriz identidad; las no básicas valen 0.\n"
             f"{valores_texto(paso.valores)}.\nZ = {a_texto(paso.valor_z)}."
+            f"{aviso_degenerada(tabla, final=True)}"
         ),
         resaltar=Resaltado(columnas=["b", *tabla.base]),
     )
