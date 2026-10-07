@@ -56,6 +56,21 @@ export function ControlesPaso({ pasos }: { pasos: Paso[] }) {
     return () => clearTimeout(temporizador)
   }, [reproduciendo, alFinal, indice, velocidad, siguiente, detener])
 
+  // Atajos: → siguiente, ← anterior (salvo mientras se escribe en un campo).
+  useEffect(() => {
+    function alPulsar(evento: KeyboardEvent) {
+      if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.shiftKey) return
+      const destino = evento.target
+      if (destino instanceof HTMLElement && destino.closest('input, select, textarea')) return
+      if (evento.key === 'ArrowRight') siguiente()
+      else if (evento.key === 'ArrowLeft') anterior()
+      else return
+      evento.preventDefault()
+    }
+    window.addEventListener('keydown', alPulsar)
+    return () => window.removeEventListener('keydown', alPulsar)
+  }, [siguiente, anterior])
+
   return (
     <nav
       aria-label="Controles del paso a paso"
@@ -103,9 +118,15 @@ export function ControlesPaso({ pasos }: { pasos: Paso[] }) {
           </select>
         </label>
       </div>
-      <p aria-live="polite" className="text-sm text-slate-600 tabular-nums">
-        Paso {indice + 1} de {total}
-      </p>
+      <div className="flex items-center gap-4 text-sm text-slate-600">
+        <p className="hidden sm:block">
+          Atajos: <kbd className="rounded border border-slate-300 px-1">←</kbd>{' '}
+          <kbd className="rounded border border-slate-300 px-1">→</kbd>
+        </p>
+        <p aria-live="polite" className="tabular-nums">
+          Paso {indice + 1} de {total}
+        </p>
+      </div>
     </nav>
   )
 }

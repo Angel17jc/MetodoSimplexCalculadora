@@ -218,6 +218,26 @@ describe('Solución', () => {
     })
   })
 
+  it('avanza y retrocede con las flechas del teclado', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}')
+    expect(screen.getByText('Paso 3 de 5')).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByText('Paso 2 de 5')).toBeInTheDocument()
+  })
+
+  it('las flechas no mueven el paso mientras se usa el selector de velocidad', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+
+    screen.getByRole('combobox', { name: 'Velocidad' }).focus()
+    await userEvent.keyboard('{ArrowRight}')
+
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+  })
+
   it('salta al inicio de la siguiente iteración', async () => {
     useModelo.setState({ respuesta: RESPUESTA })
     renderizar()
