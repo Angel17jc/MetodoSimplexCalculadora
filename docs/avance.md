@@ -13,12 +13,12 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 0 · Base | ✅ Completado (2026-09-13) | `main` |
 | 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | `develop` y `main` |
 | 2 · Dos Fases | 🔄 Casi completo: motor 18 de 19 (falta comparar con la referencia), frontend 13 de 13 | `develop` y `main` (llevado a `main` el 2026-10-07) |
-| 3 · Exportar e importar | 🔄 En curso: JSON y PDF listos (12 de 20) | `feature/sprint-3-exportar-importar` |
+| 3 · Exportar e importar | 🔄 En curso: 16 de 20 (falta guardar y compartir por enlace) | `feature/sprint-3-exportar-importar` |
 | 4 · Entrega | ⬜ Pendiente | — |
 
-**Pruebas:** backend 274 ✅ · frontend 80 ✅ · punta a punta (Playwright) 2 ✅
+**Pruebas:** backend 274 ✅ · frontend 100 ✅ · punta a punta (Playwright) 2 ✅
 
-**Siguiente paso:** guardar y compartir por enlace (base de datos), historial en el navegador, página Ejemplos, vista de impresión y la prueba Playwright de exportar e importar
+**Siguiente paso:** guardar y compartir por enlace (base de datos) y la prueba Playwright de exportar e importar; con eso se cierra el Sprint 3
 
 ---
 
@@ -262,8 +262,11 @@ Rama `feature/sprint-3-exportar-importar`, creada desde `develop`.
 | 13 | `feat(frontend): agregar botón Exportar JSON` | ✅ | Angel17jc |
 | 14 | `feat(frontend): agregar Importar JSON` | ✅ | Angel17jc |
 | 15 | `feat(frontend): agregar botón Exportar PDF` | ✅ | Angel17jc |
+| 16 | `feat(frontend): guardar historial en el navegador` + `feat(frontend): mostrar el historial con abrir y quitar` | ✅ | Angel17jc |
+| 17 | `feat(frontend): agregar página Ejemplos` | ✅ | Angel17jc |
+| 19 | `feat(frontend): agregar vista de impresión` | ✅ | Angel17jc |
 | — | `build(frontend): regenerar los tipos de la API` y `feat(frontend): agregar exportar e importar al cliente de la API` | ✅ | Angel17jc |
-| — | `test(frontend): probar exportar e importar` | ✅ | Angel17jc |
+| — | `test(frontend): probar exportar e importar`, `probar el historial del navegador`, `probar la página Historial` y `probar la página Ejemplos` | ✅ | Angel17jc |
 
 ### Falta
 
@@ -272,10 +275,7 @@ Rama `feature/sprint-3-exportar-importar`, creada desde `develop`.
 | 10 | `feat(db): agregar repositorio de problemas` |
 | 11 | `feat(api): conectar POST /problemas y GET /problemas/{slug}` |
 | 12 | `test(api): probar guardar y abrir problema por enlace` |
-| 16 | `feat(frontend): guardar historial en el navegador` |
-| 17 | `feat(frontend): agregar página Ejemplos` |
 | 18 | `feat(frontend): agregar Compartir enlace cuando hay BD` |
-| 19 | `feat(frontend): agregar vista de impresión` |
 | 20 | `test(frontend): exportar e importar con Playwright` |
 
 Qué hay en el código:
@@ -288,6 +288,9 @@ Qué hay en el código:
 | `frontend/src/lib/descargar.ts` | Guarda el archivo que devuelve la API y lee el JSON que elige el usuario |
 | `frontend/src/features/solucion/BotonesExportar.tsx` | Botones *Exportar JSON* y *Exportar PDF* en la vista Solución |
 | `frontend/src/features/modelo/ImportarArchivo.tsx` | *Importar JSON* en la calculadora: carga el modelo en el formulario y abre la solución |
+| `frontend/src/lib/historial.ts` | Historial en el navegador (`localStorage`): hasta 20 problemas, sin repetir, el más reciente primero |
+| `frontend/src/pages/Historial.tsx` | Lista los problemas guardados con su estado y Z; *Abrir* los vuelve a resolver y *Quitar* los borra |
+| `frontend/src/pages/Ejemplos.tsx` | Los 7 ejemplos de la API; *Resolver* abre la solución y *Editar datos* los lleva a la calculadora |
 
 Decisiones:
 
@@ -301,6 +304,7 @@ Decisiones:
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-07 | Angel17jc | Sprint 3: historial en el navegador, página Ejemplos y vista de impresión (frontend 100 pruebas) |
 | 2026-10-07 | Angel17jc | Sprint 3 iniciado: `.simplex.json` (exportar e importar), PDF completo con ReportLab y los botones en el frontend |
 | 2026-10-07 | Angel17jc | Despliegue: `develop` llevado a `main` con los Sprints 1 y 2 (245 pruebas del backend y 74 del frontend en verde) |
 | 2026-10-07 | AntonioMedranda10 | Documentación para continuar: [guía](guia-para-continuar.md), `AGENTS.md`/`CLAUDE.md` para asistentes de IA, README y `algoritmo.md` al día |
