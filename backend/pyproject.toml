@@ -14,6 +14,9 @@ dependencies = [
   "pydantic-settings>=2.3",
   # Genera el PDF del desarrollo; es Python puro, sin dependencias del sistema.
   "reportlab>=4.2",
+  # Modelos y sesión de la base de datos. La BD sigue siendo opcional: sin DATABASE_URL
+  # la app funciona igual, pero el código que la usa se importa siempre.
+  "sqlalchemy>=2.0.30",
 ]
 
 [project.optional-dependencies]
@@ -25,7 +28,6 @@ dev = [
   "scipy>=1.13",
 ]
 db = [
-  "sqlalchemy>=2.0.30",
   "alembic>=1.13",
   "psycopg[binary]>=3.2",
 ]
