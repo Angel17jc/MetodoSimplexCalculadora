@@ -2,6 +2,8 @@ import type { components } from '@/lib/api/esquema'
 
 export type Problema = components['schemas']['Problema']
 export type RespuestaResolver = components['schemas']['RespuestaResolver']
+export type EstadoServicio = components['schemas']['EstadoServicio']
+export type ProblemaGuardado = components['schemas']['ProblemaGuardado']
 export type Ejemplo = components['schemas']['Ejemplo']
 export type Paso = components['schemas']['Paso']
 export type TablaSimplex = components['schemas']['TablaSimplex']
@@ -65,7 +67,13 @@ async function descargar(ruta: string, cuerpo: unknown, porDefecto: string): Pro
 }
 
 export const api = {
-  health: () => solicitar<{ estado: string }>('/health'),
+  health: () => solicitar<EstadoServicio>('/health'),
+  guardar: (problema: Problema, titulo?: string) =>
+    solicitar<ProblemaGuardado>('/problemas', {
+      method: 'POST',
+      body: JSON.stringify({ problema, titulo }),
+    }),
+  abrirGuardado: (slug: string) => solicitar<ProblemaGuardado>(`/problemas/${slug}`),
   ejemplos: () => solicitar<Ejemplo[]>('/ejemplos'),
   resolver: (problema: Problema) =>
     solicitar<RespuestaResolver>('/resolver', {

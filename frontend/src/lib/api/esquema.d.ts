@@ -110,7 +110,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Guardar un problema y obtener su enlace */
+        /**
+         * Guardar un problema y obtener su enlace
+         * @description Resuelve el problema, lo guarda y devuelve el slug para compartirlo.
+         */
         post: operations["guardar_problema_api_v1_problemas_post"];
         delete?: never;
         options?: never;
@@ -218,6 +221,23 @@ export interface components {
          * @enum {string}
          */
         Estado: "optimo" | "multiples_optimos" | "no_acotado" | "infactible";
+        /**
+         * EstadoServicio
+         * @description Lo que responde /health.
+         */
+        EstadoServicio: {
+            /**
+             * Estado
+             * @default ok
+             * @constant
+             */
+            estado: "ok";
+            /**
+             * Base De Datos
+             * @description Hay DATABASE_URL configurada: se pueden guardar y compartir problemas
+             */
+            base_de_datos: boolean;
+        };
         /** GuardarProblema */
         GuardarProblema: {
             /**
@@ -562,9 +582,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
+                    "application/json": components["schemas"]["EstadoServicio"];
                 };
             };
         };
@@ -732,13 +750,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Pendiente (Sprint 3) */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description No hay base de datos configurada */
             503: {
                 headers: {
@@ -768,6 +779,13 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemaGuardado"];
                 };
             };
+            /** @description No existe un problema con ese enlace */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -776,13 +794,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-            /** @description Pendiente (Sprint 3) */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description No hay base de datos configurada */
             503: {
