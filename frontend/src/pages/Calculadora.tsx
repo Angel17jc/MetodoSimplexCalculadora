@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 
 import { EditorModelo } from '@/features/modelo/EditorModelo'
+import { ImportarArchivo } from '@/features/modelo/ImportarArchivo'
 import { mensajeError } from '@/features/modelo/mensajeError'
 import { aProblema, type ModeloFormulario, tamanoDe } from '@/features/modelo/modelo'
 import { PasoObjetivo } from '@/features/modelo/PasoObjetivo'
@@ -43,6 +44,7 @@ export function Calculadora() {
   return (
     <section className="space-y-6">
       <h1 className="text-2xl font-semibold">Calculadora</h1>
+      <ImportarArchivo />
       <PasoTamano
         key={`tamano-${version}`}
         tamano={modelo && tamanoDe(modelo)}
