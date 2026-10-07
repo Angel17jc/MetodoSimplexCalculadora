@@ -19,11 +19,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object",
-                  "title": "Response Health Api V1 Health Get"
+                  "$ref": "#/components/schemas/EstadoServicio"
                 }
               }
             }
@@ -201,6 +197,7 @@
           "problemas guardados"
         ],
         "summary": "Guardar un problema y obtener su enlace",
+        "description": "Resuelve el problema, lo guarda y devuelve el slug para compartirlo.",
         "operationId": "guardar_problema_api_v1_problemas_post",
         "requestBody": {
           "content": {
@@ -222,9 +219,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Pendiente (Sprint 3)"
           },
           "503": {
             "description": "No hay base de datos configurada"
@@ -271,8 +265,8 @@
               }
             }
           },
-          "501": {
-            "description": "Pendiente (Sprint 3)"
+          "404": {
+            "description": "No existe un problema con ese enlace"
           },
           "503": {
             "description": "No hay base de datos configurada"
@@ -454,6 +448,27 @@
           "infactible"
         ],
         "title": "Estado"
+      },
+      "EstadoServicio": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "const": "ok",
+            "title": "Estado",
+            "default": "ok"
+          },
+          "base_de_datos": {
+            "type": "boolean",
+            "title": "Base De Datos",
+            "description": "Hay DATABASE_URL configurada: se pueden guardar y compartir problemas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "base_de_datos"
+        ],
+        "title": "EstadoServicio",
+        "description": "Lo que responde /health."
       },
       "GuardarProblema": {
         "properties": {
