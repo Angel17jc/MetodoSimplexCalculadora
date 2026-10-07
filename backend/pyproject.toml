@@ -12,6 +12,8 @@ dependencies = [
   "uvicorn[standard]>=0.30",
   "pydantic>=2.7",
   "pydantic-settings>=2.3",
+  # Genera el PDF del desarrollo; es Python puro, sin dependencias del sistema.
+  "reportlab>=4.2",
 ]
 
 [project.optional-dependencies]
