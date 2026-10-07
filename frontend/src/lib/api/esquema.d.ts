@@ -32,7 +32,7 @@ export interface paths {
         put?: never;
         /**
          * Resolver un problema paso a paso
-         * @description Devuelve todas las operaciones del desarrollo y el resultado. No guarda nada.
+         * @description Devuelve todas las operaciones del desarrollo y el resultado. Usa simplex normal si todas las restricciones son ≤ y Dos Fases si hay alguna ≥ o =. No guarda nada.
          */
         post: operations["resolver_api_v1_resolver_post"];
         delete?: never;
@@ -563,13 +563,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-            /** @description Motor pendiente (Sprint 1) */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

@@ -1,0 +1,27 @@
+import { z } from 'zod'
+
+import { esFraccionValida, MENSAJE_FRACCION } from '@/features/modelo/fraccion'
+import { MAX_RESTRICCIONES, MAX_VARIABLES } from '@/features/modelo/modelo'
+
+const campoFraccion = z.string().refine(esFraccionValida, MENSAJE_FRACCION)
+
+/** Las mismas reglas que valida el backend (schemas/problema.py), antes de enviar. */
+export const esquemaModelo = z
+  .object({
+    coef_objetivo: z.array(campoFraccion).min(1).max(MAX_VARIABLES),
+    restricciones: z
+      .array(
+        z.object({
+          coeficientes: z.array(campoFraccion).min(1).max(MAX_VARIABLES),
+          signo: z.enum(['<=', '>=', '=']),
+          lado_derecho: campoFraccion,
+        }),
+      )
+      .min(1)
+      .max(MAX_RESTRICCIONES),
+  })
+  .refine(
+    (modelo) =>
+      modelo.restricciones.every((r) => r.coeficientes.length === modelo.coef_objetivo.length),
+    { message: 'Cada restricción debe tener un coeficiente por variable' },
+  )

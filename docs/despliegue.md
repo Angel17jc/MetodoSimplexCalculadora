@@ -35,6 +35,8 @@ git switch main
 cp .env.example .env
 ```
 
+> El `git switch main` es necesario: la rama por defecto del repositorio es `develop`, donde se trabaja a diario. **Al servidor solo se sube `main`.**
+
 Editar `.env`:
 
 ```dotenv

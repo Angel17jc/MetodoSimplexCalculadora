@@ -36,7 +36,6 @@ def test_resolver_documenta_la_respuesta_paso_a_paso() -> None:
 
 
 def test_endpoints_pendientes_responden_501() -> None:
-    assert cliente.post("/api/v1/resolver", json=PROBLEMA).status_code == 501
     assert cliente.post("/api/v1/exportar/pdf", json=PROBLEMA).status_code == 501
     assert cliente.get("/api/v1/problemas/abc123").status_code == 501
 

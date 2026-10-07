@@ -101,7 +101,7 @@ La calculadora de referencia muestra las tablas y dice qué variable entra y cu�
 | Nombres de variables | `S1, S2…` para holgura y exceso (el exceso con signo −), `A1, A2…` para artificiales, numeradas en orden de aparición | Profesor + referencia |
 | Coeficiente en blanco | Vale 0 | Profesor |
 | Números | Cálculo **siempre con fracciones exactas**; se muestran fracciones (`25/2`) y un botón *Ver decimales* cambia solo la vista | Documentación + profesor |
-| Tamaño | Hasta 20 variables y 50 restricciones como la referencia; interfaz pensada para **2–5 variables** | Profesor + referencia |
+| Tamaño | Hasta **6 variables y 6 restricciones** (decisión del equipo del 2026-10-06; la referencia permite 20 × 50); interfaz pensada para **2–5 variables** | Profesor + referencia |
 | Max y Min | Todo el sistema (motor, paso a paso, PDF, pruebas) debe funcionar **igual de completo para Maximizar y Minimizar** | Equipo |
 | Pantalla de entrada | Misma distribución que la página de referencia (sección 14) | Profesor + capturas |
 | Exportar / importar | **JSON** (exportar e importar) y **PDF** (exportar) | Profesor |
@@ -631,8 +631,8 @@ Se copia la **distribución** de la calculadora de referencia, que los estudiant
 **Paso 1 — Tamaño del modelo**
 
 ```
-Cantidad de Variables:      [   ]  Máx. 20
-Cantidad de Restricciones:  [   ]  Máx. 50
+Cantidad de Variables:      [   ]  Máx. 6
+Cantidad de Restricciones:  [   ]  Máx. 6
                     [ Generar Modelo ]  [ Limpiar ]
 ```
 
@@ -795,7 +795,7 @@ SimplexCalculadora/
 | 13 | Exportar → importar | Archivo | Mismos pasos y resultado |
 | 13b | Exportar PDF (casos 1 y 2) | PDF completo | Mismo número de pasos que `/resolver`, en Max y en Min |
 | 14 | 5 variables × 5 restricciones | Caso grande de clase | Coincide con SciPy; < 1 s |
-| 15 | 20 variables × 50 restricciones | No se cuelga | Coincide con SciPy; < 3 s |
+| 15 | 6 variables × 6 restricciones (el máximo) | No se cuelga | Coincide con SciPy; < 1 s |
 
 Los casos 1–8 comparan con `scipy.optimize.linprog`. Los casos 1 y 3 comparan además cada tabla con la calculadora de referencia.
 
@@ -828,7 +828,7 @@ Cada sprint dura 1–2 semanas según el calendario del curso.
 | Sprint | Backend | Frontend | Listo cuando |
 |---|---|---|---|
 | **0 · Base** | Repo, Docker, CI, esquemas Pydantic, tipos de paso, contrato OpenAPI, `docs/despliegue.md`. Meter el ejemplo del profesor en la referencia y guardar sus tablas. | Wireframes del modo paso a paso; proyecto Vite + Tailwind + shadcn | `docker compose up` levanta todo; `/docs` muestra el contrato. ✅ **Completado el 2026-09-13** |
-| **1 · Simplex normal** | Fracciones, forma extendida, operaciones de fila, reglas Max/Min, explicador | Asistente 3 pasos; `TablaSimplex`; `PanelOperacion` | Caso 3 se ve operación por operación |
+| **1 · Simplex normal** | Fracciones, forma extendida, operaciones de fila, reglas Max/Min, explicador | Asistente 3 pasos; `TablaSimplex`; `PanelOperacion` | Caso 3 se ve operación por operación. ✅ **Completado el 2026-09-30** |
 | **2 · Dos Fases** | Fase 1 (W = −ΣA), transición, Fase 2, casos especiales, empates | `ControlesPaso`, acordeón, reproducción automática | Casos 1–12 pasan; el ejemplo del profesor coincide con la referencia |
 | **3 · Exportar e importar** | JSON, `/importar`, PDF con ReportLab; BD y enlaces | Botones exportar/importar, historial local, ejemplos | Caso 13 pasa; PDF revisado por el profesor |
 | **4 · Entrega** | Pruebas de rendimiento; despliegue en hosting de la facultad | Accesibilidad, móvil, Playwright | Funciona en el servidor de la facultad; manual y demo |
@@ -1046,6 +1046,15 @@ Rama `feature/sprint-1-simplex-normal`.
 | `feat(frontend): mostrar todos los pasos en la vista Solución` |
 | `test(frontend): resolver caso 3 desde la interfaz con Playwright` |
 
+**Notas de la ejecución del Sprint 1 (2026-09-30)**
+
+- **Archivos del motor:** además de los de la sección 15 se agregaron `tabla_inicial.py`, `comprobacion.py`, `iteracion.py`, `simplex_normal.py` y `resultado.py`. `pasos.py` guarda cada operación como datos y `explicador.py` la convierte en el `Paso` de la API.
+- **Nombres de las filas:** cada fila lleva una prima por cada vez que cambia (`R2 → R2' → R2''`), igual que en la sección 10.
+- **Número de iteración de cada paso:** `null` en el planteamiento y en el resultado, `0` en la tabla inicial y `1, 2…` en cada iteración. La prueba de optimalidad que termina va en el resultado.
+- **`/resolver` con Dos Fases:** responde 501 con el motivo hasta el Sprint 2.
+- **Commits extra:** `style(frontend): formatear CampoFraccion y paso 1` y `build(frontend): agregar KaTeX para las fórmulas`. La configuración de mypy para SciPy (no trae tipos) va dentro de `test(simplex): comparar casos 3, 5, 7 y 8 con SciPy`.
+- **Playwright:** `npm run test:e2e` levanta la API y Vite; todavía no corre en GitHub Actions.
+
 #### Sprint 2 · Dos Fases
 
 Rama `feature/sprint-2-dos-fases`.
@@ -1071,7 +1080,7 @@ Rama `feature/sprint-2-dos-fases`.
 | `test(simplex): comparar ejemplo del profesor Max con la referencia` |
 | `test(simplex): probar ejemplo del profesor Min y variante 2b` |
 | `test(simplex): probar casos 4, 6, 9, 10, 11 y 12` |
-| `test(simplex): medir rendimiento con 5 × 5 y 20 × 50` |
+| `test(simplex): medir rendimiento con 5 × 5 y 6 × 6` |
 | `feat(explicador): agregar textos de Fase 1, transición y casos especiales` |
 
 **Frontend**
@@ -1129,7 +1138,7 @@ Rama `feature/sprint-4-entrega`.
 | `feat(frontend): adaptar paso a paso a móvil` |
 | `fix(frontend): mejorar etiquetas, foco y contraste` |
 | `test(frontend): probar flujo completo en móvil con Playwright` |
-| `perf(simplex): reducir tamaño de respuesta para 20 × 50` |
+| `perf(simplex): reducir tamaño de respuesta para 6 × 6` |
 | `docs: agregar manual de usuario` |
 | `docs: agregar guion de demo` |
 | `build: ajustar docker-compose.prod.yml al servidor de la facultad` |

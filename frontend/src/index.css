@@ -128,3 +128,13 @@
     @apply font-sans;
     }
 }
+/* Destello de una celda de la tabla que cambió respecto al paso anterior. */
+@keyframes destello-cambio {
+  from {
+    background-color: var(--color-emerald-200);
+  }
+}
+
+@utility animate-cambio {
+  animation: destello-cambio 1.2s ease-out;
+}

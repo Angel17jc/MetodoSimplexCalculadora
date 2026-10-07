@@ -1,0 +1,353 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { agruparPasos } from '@/features/solucion/agrupar'
+import type { Paso, RespuestaResolver, TablaSimplex } from '@/lib/api/cliente'
+import { Solucion } from '@/pages/Solucion'
+import { useModelo } from '@/stores/modelo'
+import { MS_POR_PASO, usePasoAPaso } from '@/stores/pasoAPaso'
+import { useVista } from '@/stores/vista'
+
+const TABLA: TablaSimplex = {
+  columnas: ['x1', 'S1'],
+  cj: ['1', '0'],
+  base: ['S1'],
+  cb: ['0'],
+  b: ['4'],
+  matriz: [['1', '1']],
+  nombre_objetivo: 'Z',
+  fila_z: ['-1', '0'],
+  valor_z: '0',
+}
+
+function paso(indice: number, iteracion: number | null, titulo: string, conTabla = true): Paso {
+  return {
+    indice,
+    iteracion,
+    tipo: 'prueba_optimalidad',
+    titulo,
+    texto: `Texto de ${titulo}`,
+    tabla: conTabla ? TABLA : null,
+  }
+}
+
+const PASOS = [
+  paso(0, null, 'Modelo original', false),
+  paso(1, 0, 'Tabla inicial'),
+  paso(2, 1, 'Entra x1'),
+  paso(3, 1, 'Sale S1'),
+  paso(4, null, 'Lectura del resultado'),
+]
+
+const RESPUESTA: RespuestaResolver = {
+  version_formato: 1,
+  problema: {
+    objetivo: 'max',
+    coef_objetivo: ['1'],
+    restricciones: [{ coeficientes: ['1'], signo: '<=', lado_derecho: '4' }],
+  },
+  clasificacion: { tipo: 'normal', motivo: 'Solo restricciones ≤' },
+  estado: 'optimo',
+  pasos: PASOS,
+  resultado: { variables: { x1: '4' }, holguras: { S1: '0' }, z: '4' },
+}
+
+/** Título del panel del paso actual (el registro también tiene encabezados). */
+function tituloDelPaso() {
+  return within(screen.getByRole('article')).getByRole('heading')
+}
+
+function renderizar() {
+  const router = createMemoryRouter([{ path: '/solucion', element: <Solucion /> }], {
+    initialEntries: ['/solucion'],
+  })
+  render(<RouterProvider router={router} />)
+}
+
+describe('agruparPasos', () => {
+  it('separa planteamiento, tabla inicial, iteraciones y resultado', () => {
+    const grupos = agruparPasos(PASOS)
+
+    expect(grupos.map((grupo) => [grupo.titulo, grupo.pasos.length])).toEqual([
+      ['Planteamiento', 1],
+      ['Tabla inicial', 1],
+      ['Iteración 1', 2],
+      ['Resultado', 1],
+    ])
+  })
+
+  it('pone la fase en el título de cada grupo con Dos Fases', () => {
+    const conFase = (p: Paso, fase: 1 | 2 | null): Paso => ({ ...p, fase })
+    const pasos = [
+      conFase(paso(0, null, 'Modelo original', false), null),
+      conFase(paso(1, 0, 'Tabla inicial de la Fase 1'), 1),
+      conFase(paso(2, 1, 'Entra x2'), 1),
+      conFase(paso(3, null, 'Prueba de optimalidad'), 1),
+      conFase(paso(4, null, 'Fin de la Fase 1'), 1),
+      conFase(paso(5, 0, 'Inicio de la Fase 2'), 2),
+      conFase(paso(6, 1, 'Entra S2'), 2),
+      conFase(paso(7, null, 'Lectura del resultado'), 2),
+    ]
+
+    expect(agruparPasos(pasos).map((grupo) => [grupo.titulo, grupo.pasos.length])).toEqual([
+      ['Planteamiento', 1],
+      ['Fase 1 · Tabla inicial', 1],
+      ['Fase 1 · Iteración 1', 1],
+      ['Fase 1 · Conclusión', 2],
+      ['Fase 2 · Tabla inicial', 1],
+      ['Fase 2 · Iteración 1', 1],
+      ['Resultado', 1],
+    ])
+  })
+})
+
+describe('Solución', () => {
+  beforeEach(() => {
+    useModelo.setState({ respuesta: null })
+    useVista.setState({ decimales: false })
+  })
+
+  it('invita a ir a la calculadora si no hay nada resuelto', () => {
+    renderizar()
+
+    expect(screen.getByText(/Todavía no hay un problema resuelto/)).toBeInTheDocument()
+  })
+
+  it('muestra el resumen con el estado, Z y los valores', () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+
+    const resumen = screen.getByRole('region', { name: 'Resumen de la solución' })
+    expect(resumen).toHaveTextContent('Maximizar · Simplex normal')
+    expect(resumen).toHaveTextContent('Estado: Óptimo')
+    expect(resumen).toHaveTextContent('Z = 4')
+    expect(resumen).toHaveTextContent('x1 = 4')
+  })
+
+  it('muestra todos los pasos agrupados, cada uno con su tabla', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver todo' }))
+
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent),
+    ).toEqual(['Planteamiento', 'Tabla inicial', 'Iteración 1', 'Resultado'])
+    expect(screen.getAllByRole('article')).toHaveLength(5)
+    expect(screen.getAllByRole('table', { name: /Tabla del paso/ })).toHaveLength(4)
+    const ultimo = screen.getAllByRole('article').at(-1)!
+    expect(within(ultimo).getByText('Paso 5 de 5 · Prueba de optimalidad')).toBeInTheDocument()
+  })
+
+  it('empieza en el modo paso a paso con el primer paso', () => {
+    usePasoAPaso.setState({ indice: 3, total: 9 })
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+
+    expect(screen.getByRole('button', { name: 'Paso a paso' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    expect(screen.getByRole('heading', { name: 'Modelo original' })).toBeInTheDocument()
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Inicio' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled()
+    expect(screen.queryByRole('table', { name: /Tabla del paso/ })).not.toBeInTheDocument()
+  })
+
+  it('avanza, retrocede y vuelve al inicio con los controles', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const siguiente = screen.getByRole('button', { name: 'Siguiente' })
+
+    await userEvent.click(siguiente)
+    await userEvent.click(siguiente)
+    expect(tituloDelPaso()).toHaveTextContent('Entra x1')
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Iteración 1')
+    expect(screen.getByRole('table', { name: 'Tabla del paso 3' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Anterior' }))
+    expect(tituloDelPaso()).toHaveTextContent('Tabla inicial')
+
+    await userEvent.click(siguiente)
+    await userEvent.click(siguiente)
+    await userEvent.click(siguiente)
+    expect(screen.getByText('Paso 5 de 5')).toBeInTheDocument()
+    expect(siguiente).toBeDisabled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Inicio' }))
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+  })
+
+  describe('reproducción automática', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    function esperar(ms: number) {
+      act(() => {
+        vi.advanceTimersByTime(ms)
+      })
+    }
+
+    it('avanza sola, se detiene en el último paso y respeta la velocidad', () => {
+      useModelo.setState({ respuesta: RESPUESTA })
+      renderizar()
+
+      fireEvent.change(screen.getByRole('combobox', { name: 'Velocidad' }), {
+        target: { value: '2' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Reproducir' }))
+      expect(screen.getByRole('button', { name: 'Pausar' })).toBeInTheDocument()
+
+      esperar(MS_POR_PASO / 2)
+      expect(screen.getByText('Paso 2 de 5')).toBeInTheDocument()
+
+      for (let i = 0; i < 10; i++) esperar(MS_POR_PASO)
+      expect(screen.getByText('Paso 5 de 5')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Reproducir' })).toBeInTheDocument()
+    })
+
+    it('se puede pausar', () => {
+      useModelo.setState({ respuesta: RESPUESTA })
+      renderizar()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Reproducir' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Pausar' }))
+      esperar(MS_POR_PASO * 3)
+
+      expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+    })
+  })
+
+  it('avanza y retrocede con las flechas del teclado', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}')
+    expect(screen.getByText('Paso 3 de 5')).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByText('Paso 2 de 5')).toBeInTheDocument()
+  })
+
+  it('las flechas no mueven el paso mientras se usa el selector de velocidad', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+
+    screen.getByRole('combobox', { name: 'Velocidad' }).focus()
+    await userEvent.keyboard('{ArrowRight}')
+
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+  })
+
+  it('muestra el registro de la iteración y permite volver a un paso', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const saltar = screen.getByRole('button', { name: 'Siguiente iteración' })
+    await userEvent.click(saltar)
+    await userEvent.click(saltar)
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+
+    const registro = screen.getByRole('region', { name: 'Registro de Iteración 1' })
+    const lineas = within(registro).getAllByRole('button')
+    expect(lineas.map((linea) => linea.textContent)).toEqual(['✓Entra x1', '●Sale S1'])
+    expect(lineas[1]).toHaveAttribute('aria-current', 'step')
+
+    await userEvent.click(lineas[0])
+    expect(screen.getByText('Paso 3 de 5')).toBeInTheDocument()
+  })
+
+  it('pliega los otros grupos y deja abierto solo el actual', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const saltar = screen.getByRole('button', { name: 'Siguiente iteración' })
+    await userEvent.click(saltar)
+    await userEvent.click(saltar)
+
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Iteración 1')
+    const plegados = screen
+      .getAllByRole('group')
+      .filter((grupo) => grupo.tagName === 'DETAILS')
+    expect(plegados.map((grupo) => grupo.querySelector('summary')?.textContent)).toEqual([
+      'Planteamiento(1 paso)',
+      'Tabla inicial(1 paso)',
+      'Resultado(1 paso)',
+    ])
+    expect(plegados.every((grupo) => !grupo.hasAttribute('open'))).toBe(true)
+
+    await userEvent.click(within(plegados[0]).getByText('Planteamiento'))
+    await userEvent.click(within(plegados[0]).getByRole('button', { name: '1. Modelo original' }))
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+  })
+
+  it('con Dos Fases muestra pestañas que llevan al inicio de cada fase', async () => {
+    const conFase = (p: Paso, fase: 1 | 2 | null): Paso => ({ ...p, fase })
+    useModelo.setState({
+      respuesta: {
+        ...RESPUESTA,
+        pasos: [
+          conFase(paso(0, null, 'Modelo original', false), null),
+          conFase(paso(1, 0, 'Tabla inicial de la Fase 1'), 1),
+          conFase(paso(2, 1, 'Entra x2'), 1),
+          conFase(paso(3, 0, 'Inicio de la Fase 2'), 2),
+          conFase(paso(4, null, 'Lectura del resultado'), 2),
+        ],
+      },
+    })
+    renderizar()
+    const fases = screen.getByRole('group', { name: 'Fases' })
+    const [fase1, fase2] = within(fases).getAllByRole('button')
+
+    expect(fase1).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(fase2)
+    expect(tituloDelPaso()).toHaveTextContent('Inicio de la Fase 2')
+    expect(fase2).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(fase1)
+    expect(tituloDelPaso()).toHaveTextContent('Tabla inicial de la Fase 1')
+  })
+
+  it('sin Dos Fases no muestra pestañas de fase', () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+
+    expect(screen.queryByRole('group', { name: 'Fases' })).not.toBeInTheDocument()
+  })
+
+  it('Ver decimales cambia las fracciones por decimales', async () => {
+    useModelo.setState({
+      respuesta: { ...RESPUESTA, resultado: { variables: { x1: '25/2' }, holguras: {}, z: '1/3' } },
+    })
+    renderizar()
+    const resumen = screen.getByRole('region', { name: 'Resumen de la solución' })
+    expect(resumen).toHaveTextContent('Z = 1/3')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ver decimales' }))
+
+    expect(screen.getByRole('button', { name: 'Ver decimales' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(resumen).toHaveTextContent('Z = 0.3333')
+    expect(resumen).toHaveTextContent('x1 = 12.5')
+  })
+
+  it('salta al inicio de la siguiente iteración', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const saltar = screen.getByRole('button', { name: 'Siguiente iteración' })
+
+    await userEvent.click(saltar)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Tabla inicial')
+    await userEvent.click(saltar)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Iteración 1')
+    expect(screen.getByText('Paso 3 de 5')).toBeInTheDocument()
+    await userEvent.click(saltar)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Resultado')
+    expect(saltar).toBeDisabled()
+  })
+})

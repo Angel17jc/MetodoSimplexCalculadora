@@ -3,6 +3,9 @@ import type { components } from '@/lib/api/esquema'
 export type Problema = components['schemas']['Problema']
 export type RespuestaResolver = components['schemas']['RespuestaResolver']
 export type Ejemplo = components['schemas']['Ejemplo']
+export type Paso = components['schemas']['Paso']
+export type TablaSimplex = components['schemas']['TablaSimplex']
+export type Resaltado = components['schemas']['Resaltado']
 
 // En desarrollo Vite reenvía /api al backend; en producción lo hace Nginx.
 const URL_BASE: string = import.meta.env.VITE_API_URL ?? '/api/v1'
