@@ -13,15 +13,34 @@ export function BotonesExportar({ problema }: { problema: Problema }) {
     mutationFn: () => api.exportarJson(problema),
     onSuccess: guardarArchivo,
   })
+  const pdf = useMutation({
+    mutationFn: () => api.exportarPdf(problema),
+    onSuccess: guardarArchivo,
+  })
+  const error = json.error ?? pdf.error
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" onClick={() => json.mutate()} disabled={json.isPending} className={BOTON}>
+      <button
+        type="button"
+        onClick={() => json.mutate()}
+        disabled={json.isPending}
+        className={BOTON}
+      >
         {json.isPending ? 'Preparando…' : 'Exportar JSON'}
       </button>
-      {json.isError && (
+      <button
+        type="button"
+        onClick={() => pdf.mutate()}
+        disabled={pdf.isPending}
+        className={BOTON}
+        title="Todo el desarrollo: tablas, operaciones y resultado"
+      >
+        {pdf.isPending ? 'Generando PDF…' : 'Exportar PDF'}
+      </button>
+      {error && (
         <p role="alert" className="text-sm text-red-700">
-          {mensajeError(json.error)}
+          {mensajeError(error)}
         </p>
       )}
     </div>
