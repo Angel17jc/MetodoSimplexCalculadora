@@ -28,6 +28,12 @@ export function Solucion() {
     if (respuesta) reiniciar(respuesta.pasos.length)
   }, [respuesta, reiniciar])
 
+  /** Se imprime el desarrollo completo, no solo el paso en pantalla. */
+  function imprimir() {
+    setModo('todo')
+    setTimeout(() => window.print(), 0)
+  }
+
   if (!respuesta) {
     return (
       <section className="space-y-2">
@@ -57,7 +63,7 @@ export function Solucion() {
 
       <ResumenSolucion respuesta={respuesta} />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 print:hidden">
         <div
           role="group"
           aria-label="Modo de vista"
@@ -84,6 +90,13 @@ export function Solucion() {
           Ver decimales
         </button>
         <BotonesExportar problema={respuesta.problema} />
+        <button
+          type="button"
+          onClick={imprimir}
+          className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-600 hover:bg-slate-50"
+        >
+          Imprimir
+        </button>
       </div>
 
       {modo === 'paso' ? (
