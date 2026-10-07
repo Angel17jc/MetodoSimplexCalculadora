@@ -260,6 +260,29 @@ describe('Solución', () => {
     expect(screen.getByText('Paso 3 de 5')).toBeInTheDocument()
   })
 
+  it('pliega los otros grupos y deja abierto solo el actual', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const saltar = screen.getByRole('button', { name: 'Siguiente iteración' })
+    await userEvent.click(saltar)
+    await userEvent.click(saltar)
+
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Iteración 1')
+    const plegados = screen
+      .getAllByRole('group')
+      .filter((grupo) => grupo.tagName === 'DETAILS')
+    expect(plegados.map((grupo) => grupo.querySelector('summary')?.textContent)).toEqual([
+      'Planteamiento(1 paso)',
+      'Tabla inicial(1 paso)',
+      'Resultado(1 paso)',
+    ])
+    expect(plegados.every((grupo) => !grupo.hasAttribute('open'))).toBe(true)
+
+    await userEvent.click(within(plegados[0]).getByText('Planteamiento'))
+    await userEvent.click(within(plegados[0]).getByRole('button', { name: '1. Modelo original' }))
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+  })
+
   it('salta al inicio de la siguiente iteración', async () => {
     useModelo.setState({ respuesta: RESPUESTA })
     renderizar()

@@ -1,5 +1,6 @@
 import { ControlesPaso } from '@/features/solucion/ControlesPaso'
 import { agruparPasos } from '@/features/solucion/agrupar'
+import { GrupoPlegado } from '@/features/solucion/GrupoPlegado'
 import { PanelOperacion } from '@/features/solucion/PanelOperacion'
 import { RegistroIteracion } from '@/features/solucion/RegistroIteracion'
 import { TablaSimplex } from '@/features/solucion/TablaSimplex'
@@ -20,11 +21,16 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
   if (pasos.length === 0) return <p className="text-slate-600">La solución no trae pasos.</p>
 
   const paso = pasos[Math.min(indice, pasos.length - 1)]
-  const grupo = agruparPasos(pasos).find((g) => g.pasos.some((p) => p.indice === paso.indice))
+  const grupos = agruparPasos(pasos)
+  const actual = grupos.findIndex((g) => g.pasos.some((p) => p.indice === paso.indice))
+  const grupo = grupos[actual]
   const conTabla = tablaVisible(pasos, paso.indice)
 
   return (
     <section aria-label="Paso a paso" className="space-y-4">
+      {grupos.slice(0, actual).map((anterior) => (
+        <GrupoPlegado key={anterior.pasos[0].indice} grupo={anterior} />
+      ))}
       {grupo && (
         <h2 className="border-b border-slate-200 pb-1 text-xl font-semibold">{grupo.titulo}</h2>
       )}
@@ -45,6 +51,9 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
           {grupo && grupo.pasos.length > 1 && <RegistroIteracion grupo={grupo} />}
         </div>
       </div>
+      {grupos.slice(actual + 1).map((siguiente) => (
+        <GrupoPlegado key={siguiente.pasos[0].indice} grupo={siguiente} />
+      ))}
       <ControlesPaso pasos={pasos} />
     </section>
   )
