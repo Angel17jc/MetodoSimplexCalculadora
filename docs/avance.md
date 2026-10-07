@@ -10,13 +10,13 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 |---|---|---|
 | 0 · Base | ✅ Completado (2026-09-13) | `main` |
 | 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | En `develop` (falta pasarlo a `main`) |
-| 2 · Dos Fases | 🔄 En curso: motor 12 de 19, `/resolver` ya resuelve Dos Fases; frontend 0 de 13 | `feature/sprint-2-dos-fases` |
+| 2 · Dos Fases | 🔄 Casi completo: motor 18 de 19 (falta comparar con la referencia), frontend 13 de 13 | `feature/sprint-2-dos-fases` |
 | 3 · Exportar e importar | ⬜ Pendiente | — |
 | 4 · Entrega | ⬜ Pendiente | — |
 
-**Pruebas:** backend 193 ✅ · frontend 50 ✅ · punta a punta (Playwright) 1 ✅
+**Pruebas:** backend 245 ✅ · frontend 74 ✅ · punta a punta (Playwright) 2 ✅
 
-**Siguiente paso:** avisos del motor (`feat(simplex): avisar minimización sin variables artificiales`, empates, degeneración y Bland) y después el frontend del Sprint 2 (controles del paso a paso)
+**Siguiente paso:** copiar las tablas de la calculadora de referencia para el ejemplo del profesor (commit 15 del motor), cerrar el Sprint 2 en `develop` y `main`, y empezar el Sprint 3 (exportar e importar)
 
 ---
 
@@ -163,14 +163,15 @@ Rama `feature/sprint-2-dos-fases`, creada desde `develop`.
 | — | `feat(explicador): explicar forma extendida con excesos y artificiales` *(extra)* | ✅ | AntonioMedranda10 | `234e102` |
 | — | `refactor(simplex): separar el ciclo de iteraciones del simplex normal` *(extra)* | ✅ | AntonioMedranda10 | `35b6e79` |
 | — | `feat(simplex): resolver con Dos Fases de punta a punta` *(extra)* | ✅ | AntonioMedranda10 | `a751d05` |
-| 11 | `feat(simplex): avisar minimización sin variables artificiales` | ⬜ | | |
-| 12 | `feat(simplex): avisar empates y alternativas` | ⬜ | | |
-| 13 | `feat(simplex): avisar solución degenerada` | ⬜ | | |
-| 14 | `feat(simplex): detectar ciclos y cambiar a regla de Bland` | ⬜ | | |
-| 15 | `test(simplex): comparar ejemplo del profesor Max con la referencia` | ⬜ | | |
+| 11 | `feat(simplex): avisar minimización sin variables artificiales` → hecho como `feat(explicador): avisar cuando la tabla inicial ya es óptima` (el aviso de la clasificación ya existía) | ✅ | AntonioMedranda10 | `4aa3447` |
+| 12 | `feat(simplex): avisar empates y alternativas` → `feat(explicador): avisar empates con la fila de cada fase` (los avisos existían desde el Sprint 1) | ✅ | AntonioMedranda10 | `ea6fe4b` |
+| 13 | `feat(simplex): avisar solución degenerada` → `feat(explicador): avisar solución degenerada` | ✅ | AntonioMedranda10 | `9d4551a` |
+| 14 | `feat(simplex): detectar ciclos y cambiar a regla de Bland` | ✅ | AntonioMedranda10 | `33caa4b` |
+| — | `test(simplex): probar regla de Bland con el ejemplo de Beale` *(extra)* | ✅ | AntonioMedranda10 | `b273377` |
+| 15 | `test(simplex): comparar ejemplo del profesor Max con la referencia` | ⏳ Falta que el equipo copie las tablas de la referencia | | |
 | 16 | `test(simplex): probar ejemplo del profesor Min y variante 2b` (también Max) | ✅ | AntonioMedranda10 | `4d0d055` |
-| 17 | `test(simplex): probar casos 4, 6, 9, 10 y 11` (el 12 va con los avisos de empate) | 🔄 | AntonioMedranda10 | `99bb74d` |
-| 18 | `test(simplex): medir rendimiento con 5 × 5 y 6 × 6` | ⬜ | | |
+| 17 | `test(simplex): probar casos 4, 6, 9, 10 y 11` + `test(simplex): probar caso 12 con empates en entrada y salida` | ✅ | AntonioMedranda10 | `99bb74d`, `89c1f3a` |
+| 18 | `test(simplex): medir rendimiento con 5 × 5 y 6 × 6` (40 problemas aleatorios contra SciPy, el más lento 0,02 s) | ✅ | AntonioMedranda10 | `445f717` |
 | 19 | `feat(explicador): agregar textos de Fase 1, transición y casos especiales` | ✅ | AntonioMedranda10 | `df982f0` |
 | — | `feat(api): resolver problemas con Dos Fases en POST /resolver` *(extra)* | ✅ | AntonioMedranda10 | `9b15018` |
 
@@ -194,7 +195,29 @@ Resultados verificados (y comparados con SciPy): caso 1 Max x1 = 400, x2 = 25/2,
 
 ### Frontend
 
-Pendiente: 0 de 13 commits del plan.
+| # | Commit del plan | Estado | Responsable | Commit |
+|---|---|---|---|---|
+| 1 | `feat(frontend): guardar el puntero del paso a paso en Zustand` | ✅ | AntonioMedranda10 | `97f339c` |
+| 2 | `feat(frontend): agregar controles inicio, anterior y siguiente` (modos «Paso a paso» y «Ver todo») | ✅ | AntonioMedranda10 | `a8a0358` |
+| 3 | `feat(frontend): saltar a la siguiente iteración` | ✅ | AntonioMedranda10 | `30b8d65` |
+| 4 | `feat(frontend): agregar reproducción automática con velocidad` | ✅ | AntonioMedranda10 | `903f555` |
+| 5 | `feat(frontend): agregar atajos de teclado ← y →` | ✅ | AntonioMedranda10 | `9667d04` |
+| 6 | `feat(frontend): agregar registro en cascada de la iteración` | ✅ | AntonioMedranda10 | `67f5fff` |
+| 7 | `feat(frontend): plegar iteraciones anteriores en acordeón` | ✅ | AntonioMedranda10 | `aea8336` |
+| 8 | `feat(frontend): agregar pestañas Fase 1 y Fase 2` | ✅ | AntonioMedranda10 | `592f3d6` |
+| 9 | `feat(frontend): agregar resumen de la solución` | ✅ Ya existía desde el Sprint 1 (`ResumenSolucion`) | Yeiker-Lopez | `8c7ac9b` |
+| 10 | `feat(frontend): animar celdas que cambian con Motion` → con animación CSS, sin dependencias nuevas | ✅ | AntonioMedranda10 | `54aa735` |
+| 11 | `feat(frontend): agregar botón Ver decimales` | ✅ | AntonioMedranda10 | `80f9ca0` |
+| 12 | `feat(frontend): avisar variable artificial al elegir ≥ o =` | ✅ | AntonioMedranda10 | `282c0d9` |
+| 13 | `test(frontend): recorrer el ejemplo del profesor paso a paso con Playwright` | ✅ | AntonioMedranda10 | `e97a555` |
+
+Qué quedó listo:
+
+- **Modo paso a paso** (por defecto): una operación a la vez con su tabla; controles Inicio, Anterior, Siguiente, Siguiente iteración, Reproducir/Pausar (0.5x, 1x, 2x) y atajos ← →. Debajo del panel, el registro de la iteración (✓ hechas, ● actual). Los demás grupos quedan plegados y llevan a cualquier paso. Pestañas Fase 1 y Fase 2 en Dos Fases. Las celdas que cambian destellan.
+- **Ver todo:** la lista completa de antes, agrupada por fase.
+- **Ver decimales:** tablas, operaciones y resumen con hasta 4 decimales; los cálculos siguen en fracciones.
+- **Calculadora:** aviso de variable artificial en ≥ y =, y del cambio de signo cuando el lado derecho es negativo.
+- **Playwright:** `e2e/profesor.spec.ts` recorre el ejemplo del profesor. Las dos pruebas pasan en Chrome; todavía no corren en GitHub Actions.
 
 Extra: `feat(frontend): agrupar los pasos por fase en la vista Solución` (AntonioMedranda10, `5a84167`): los grupos se llaman «Fase 1 · Iteración 2», «Fase 1 · Conclusión», «Fase 2 · Tabla inicial»…
 
@@ -218,6 +241,7 @@ Decisión del equipo (2026-10-06): el modelo acepta **hasta 6 variables y 6 rest
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-07 | AntonioMedranda10 | Avisos del motor (tabla inicial óptima, degeneración, empates por fase), regla de Bland (corrige el ciclo del ejemplo de Beale), casos 12, 14 y 15; frontend del Sprint 2 completo (modo paso a paso, acordeón, pestañas, Ver decimales, aviso de artificiales) y prueba Playwright del ejemplo del profesor |
 | 2026-10-07 | AntonioMedranda10 | Límite del modelo a 6 × 6; textos del explicador para Dos Fases; `POST /resolver` resuelve Dos Fases; vista Solución agrupada por fase |
 | 2026-10-06 | AntonioMedranda10 | Motor de Dos Fases completo: artificiales en 0, filas redundantes, paso a la Fase 2 y `resolver_dos_fases`; casos 1, 2, 2b, 4, 6, 9, 10 y 11 probados |
 | 2026-10-06 | AntonioMedranda10 | Sprint 2 iniciado en `feature/sprint-2-dos-fases`: forma extendida con ≥ y =, tabla y fila W de la Fase 1, fin de la Fase 1 (factible o infactible) |
