@@ -41,6 +41,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exportar/json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Descargar el desarrollo como archivo .simplex.json
+         * @description Resuelve el problema y devuelve el archivo con el modelo y todos los pasos. El mismo archivo se puede volver a cargar con /importar.
+         */
+        post: operations["exportar_json_api_v1_exportar_json_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/importar": {
         parameters: {
             query?: never;
@@ -52,7 +72,7 @@ export interface paths {
         put?: never;
         /**
          * Importar un archivo .simplex.json
-         * @description Valida el archivo y vuelve a resolver el problema que contiene.
+         * @description Valida el archivo y **vuelve a resolver** el problema que contiene: la solución guardada en el archivo no se usa, para que nadie pueda alterar el desarrollo.
          */
         post: operations["importar_api_v1_importar_post"];
         delete?: never;
@@ -70,7 +90,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Exportar el desarrollo completo a PDF */
+        /**
+         * Exportar el desarrollo completo a PDF
+         * @description Devuelve un PDF con el planteamiento, cada tabla con su pivote marcado y todas las operaciones, igual que la vista «Ver todo».
+         */
         post: operations["exportar_pdf_api_v1_exportar_pdf_post"];
         delete?: never;
         options?: never;
@@ -87,7 +110,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Guardar un problema y obtener su enlace */
+        /**
+         * Guardar un problema y obtener su enlace
+         * @description Resuelve el problema, lo guarda y devuelve el slug para compartirlo.
+         */
         post: operations["guardar_problema_api_v1_problemas_post"];
         delete?: never;
         options?: never;
@@ -195,6 +221,23 @@ export interface components {
          * @enum {string}
          */
         Estado: "optimo" | "multiples_optimos" | "no_acotado" | "infactible";
+        /**
+         * EstadoServicio
+         * @description Lo que responde /health.
+         */
+        EstadoServicio: {
+            /**
+             * Estado
+             * @default ok
+             * @constant
+             */
+            estado: "ok";
+            /**
+             * Base De Datos
+             * @description Hay DATABASE_URL configurada: se pueden guardar y compartir problemas
+             */
+            base_de_datos: boolean;
+        };
         /** GuardarProblema */
         GuardarProblema: {
             /**
@@ -255,6 +298,19 @@ export interface components {
             resaltar?: components["schemas"]["Resaltado"];
             /** @description Cómo queda la tabla después de aplicar el paso */
             tabla?: components["schemas"]["TablaSimplex"] | null;
+        };
+        /**
+         * PeticionExportar
+         * @description Lo que manda el frontend para descargar el desarrollo de un problema.
+         */
+        PeticionExportar: {
+            problema: components["schemas"]["Problema"];
+            /**
+             * Titulo
+             * @description Si no se envía, se arma con la función objetivo: «Max 10x1 + 15x2»
+             * @example Tarea 3 - ejercicio 2
+             */
+            titulo?: string | null;
         };
         /**
          * Problema
@@ -526,9 +582,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
+                    "application/json": components["schemas"]["EstadoServicio"];
                 };
             };
         };
@@ -553,6 +607,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RespuestaResolver"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportar_json_api_v1_exportar_json_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeticionExportar"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchivoSimplex"];
                 };
             };
             /** @description Validation Error */
@@ -597,13 +684,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Pendiente (Sprint 3) */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
         };
     };
     exportar_pdf_api_v1_exportar_pdf_post: {
@@ -615,7 +695,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Problema"];
+                "application/json": components["schemas"]["PeticionExportar"];
             };
         };
         responses: {
@@ -636,13 +716,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-            /** @description Pendiente (Sprint 3) */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -677,13 +750,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Pendiente (Sprint 3) */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description No hay base de datos configurada */
             503: {
                 headers: {
@@ -713,6 +779,13 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemaGuardado"];
                 };
             };
+            /** @description No existe un problema con ese enlace */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -721,13 +794,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-            /** @description Pendiente (Sprint 3) */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description No hay base de datos configurada */
             503: {

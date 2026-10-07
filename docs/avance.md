@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-07
+**Última actualización:** 2026-10-07 (Sprint 3 en curso)
 
 ## Resumen
 
@@ -13,12 +13,12 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 0 · Base | ✅ Completado (2026-09-13) | `main` |
 | 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | `develop` y `main` |
 | 2 · Dos Fases | 🔄 Casi completo: motor 18 de 19 (falta comparar con la referencia), frontend 13 de 13 | `develop` y `main` (llevado a `main` el 2026-10-07) |
-| 3 · Exportar e importar | ⬜ Pendiente | — |
+| 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente | — |
 
-**Pruebas:** backend 245 ✅ · frontend 74 ✅ · punta a punta (Playwright) 2 ✅
+**Pruebas:** backend 283 ✅ · frontend 106 ✅ · punta a punta (Playwright) 5 ✅
 
-**Siguiente paso:** copiar las tablas de la calculadora de referencia para el ejemplo del profesor (commit 15 del motor), cerrar el Sprint 2 en `develop` y `main`, y empezar el Sprint 3 (exportar e importar)
+**Siguiente paso:** Sprint 4 (entrega): móvil, accesibilidad, manual de usuario, guion de demo y despliegue en el servidor de la facultad
 
 ---
 
@@ -239,10 +239,81 @@ Decisión del equipo (2026-10-06): el modelo acepta **hasta 6 variables y 6 rest
 
 ---
 
+## Sprint 3 · Exportar e importar — ✅ Completado
+
+Rama `feature/sprint-3-exportar-importar`, integrada en `develop`.
+
+### Archivo .simplex.json y PDF
+
+| # | Commit del plan | Estado | Responsable |
+|---|---|---|---|
+| — | `refactor(api): extraer el servicio que resuelve un problema` *(extra: lo comparten /resolver e /importar)* | ✅ | Angel17jc |
+| 1 | `feat(exportacion): serializar la solución a .simplex.json` + su prueba | ✅ | Angel17jc |
+| — | `feat(api): agregar POST /exportar/json con el archivo listo para descargar` + su prueba *(extra)* | ✅ | Angel17jc |
+| 2 | `feat(api): agregar POST /importar que valida y vuelve a resolver` | ✅ | Angel17jc |
+| 3 | `test(api): probar importación válida e inválida` | ✅ | Angel17jc |
+| — | `build(backend): agregar ReportLab para generar el PDF` | ✅ | Angel17jc |
+| 4 | `feat(exportacion): generar encabezado y modelo del PDF` | ✅ | Angel17jc |
+| 5 | `feat(exportacion): dibujar tablas con pivote marcado en el PDF` | ✅ | Angel17jc |
+| 6 | `feat(exportacion): escribir las operaciones de cada paso en el PDF` | ✅ | Angel17jc |
+| 7 | `feat(exportacion): usar página horizontal para tablas anchas` | ✅ | Angel17jc |
+| 8 | `feat(api): conectar POST /exportar/pdf` | ✅ | Angel17jc |
+| 9 | `test(exportacion): verificar que el PDF tenga todos los pasos` | ✅ | Angel17jc |
+| 13 | `feat(frontend): agregar botón Exportar JSON` | ✅ | Angel17jc |
+| 14 | `feat(frontend): agregar Importar JSON` | ✅ | Angel17jc |
+| 15 | `feat(frontend): agregar botón Exportar PDF` | ✅ | Angel17jc |
+| 16 | `feat(frontend): guardar historial en el navegador` + `feat(frontend): mostrar el historial con abrir y quitar` | ✅ | Angel17jc |
+| 17 | `feat(frontend): agregar página Ejemplos` | ✅ | Angel17jc |
+| 19 | `feat(frontend): agregar vista de impresión` | ✅ | Angel17jc |
+| — | `build(frontend): regenerar los tipos de la API` y `feat(frontend): agregar exportar e importar al cliente de la API` | ✅ | Angel17jc |
+| — | `test(frontend): probar exportar e importar`, `probar el historial del navegador`, `probar la página Historial` y `probar la página Ejemplos` | ✅ | Angel17jc |
+
+### Guardar y compartir por enlace
+
+| # | Commit del plan | Estado | Responsable |
+|---|---|---|---|
+| 10 | `feat(db): agregar repositorio de problemas` | ✅ | Angel17jc |
+| 11 | `feat(api): conectar POST /problemas y GET /problemas/{slug}` | ✅ | Angel17jc |
+| 12 | `test(api): probar guardar y abrir problema por enlace` | ✅ | Angel17jc |
+| — | `feat(api): informar en /health si hay base de datos` *(extra: el frontend necesita saberlo)* | ✅ | Angel17jc |
+| 18 | `feat(frontend): agregar Compartir enlace cuando hay BD` | ✅ | Angel17jc |
+| 20 | `test(frontend): exportar e importar con Playwright` | ✅ | Angel17jc |
+
+Cómo quedó: *Compartir enlace* guarda el problema con su desarrollo y copia al portapapeles una dirección como `…/solucion/k7Qm2bXp`; al abrirla, la página carga el problema guardado. **El botón solo aparece si el servidor tiene base de datos**, que avisa `/health`. Sin ella todo lo demás funciona igual.
+
+Qué hay en el código:
+
+| Archivo | Qué hace |
+|---|---|
+| `app/services/resolucion.py` | `resolver_problema`: elige simplex normal o Dos Fases; lo usan `/resolver` e `/importar` |
+| `app/exportacion/archivo.py` | Arma el `.simplex.json`: título a partir de la función objetivo («Max 10x1 + 15x2»), nombre de archivo sin tildes y fecha de exportación |
+| `app/exportacion/pdf.py` | PDF con ReportLab: encabezado con el resultado, planteamiento, y por cada paso su texto, la fórmula en texto legible, la prueba de razón, la operación valor por valor y la tabla con el pivote recuadrado. Hoja horizontal con más de 8 columnas |
+| `frontend/src/lib/descargar.ts` | Guarda el archivo que devuelve la API y lee el JSON que elige el usuario |
+| `frontend/src/features/solucion/BotonesExportar.tsx` | Botones *Exportar JSON* y *Exportar PDF* en la vista Solución |
+| `frontend/src/features/modelo/ImportarArchivo.tsx` | *Importar JSON* en la calculadora: carga el modelo en el formulario y abre la solución |
+| `frontend/src/lib/historial.ts` | Historial en el navegador (`localStorage`): hasta 20 problemas, sin repetir, el más reciente primero |
+| `frontend/src/pages/Historial.tsx` | Lista los problemas guardados con su estado y Z; *Abrir* los vuelve a resolver y *Quitar* los borra |
+| `frontend/src/pages/Ejemplos.tsx` | Los 7 ejemplos de la API; *Resolver* abre la solución y *Editar datos* los lleva a la calculadora |
+| `app/repositories/problemas.py` | Guarda problema, restricciones y solución; genera el slug del enlace y vuelve a armar el modelo al leerlo |
+| `frontend/src/features/solucion/CompartirEnlace.tsx` | Botón *Compartir enlace*; solo aparece si `/health` dice que hay base de datos |
+
+Decisiones:
+
+- **El PDF lo genera el backend** (ReportLab, Python puro), así el navegador no necesita nada y el contenido es el mismo que el de la pantalla.
+- **Al importar, el backend vuelve a resolver.** La solución que trae el archivo no se usa: así nadie puede alterar el desarrollo editando el JSON.
+- **Las fuentes del PDF** (Helvetica) no traen ≤, ≥, − ni Σ: se escriben como `<=`, `>=`, `-` y `Suma`.
+
+---
+
 ## Historial
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-07 | Angel17jc | Despliegue: `develop` llevado a `main` con el Sprint 3 completo (283 pruebas de backend, 106 de frontend y 5 de punta a punta) |
+| 2026-10-07 | Angel17jc | Despliegue en internet preparado: `vercel.json`, `api/index.py` y la [guía de Vercel](despliegue-vercel.md); Swagger pasa a `/api/v1/docs` |
+| 2026-10-07 | Angel17jc | **Sprint 3 completado:** guardar y compartir por enlace (SQLite en pruebas, PostgreSQL opcional en producción) y las 3 pruebas Playwright de exportar e importar |
+| 2026-10-07 | Angel17jc | Sprint 3: historial en el navegador, página Ejemplos y vista de impresión (frontend 100 pruebas) |
+| 2026-10-07 | Angel17jc | Sprint 3 iniciado: `.simplex.json` (exportar e importar), PDF completo con ReportLab y los botones en el frontend |
 | 2026-10-07 | Angel17jc | Despliegue: `develop` llevado a `main` con los Sprints 1 y 2 (245 pruebas del backend y 74 del frontend en verde) |
 | 2026-10-07 | AntonioMedranda10 | Documentación para continuar: [guía](guia-para-continuar.md), `AGENTS.md`/`CLAUDE.md` para asistentes de IA, README y `algoritmo.md` al día |
 | 2026-10-07 | AntonioMedranda10 | Avisos del motor (tabla inicial óptima, degeneración, empates por fase), regla de Bland (corrige el ciclo del ejemplo de Beale), casos 12, 14 y 15; frontend del Sprint 2 completo (modo paso a paso, acordeón, pestañas, Ver decimales, aviso de artificiales) y prueba Playwright del ejemplo del profesor |

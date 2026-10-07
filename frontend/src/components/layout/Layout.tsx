@@ -11,7 +11,7 @@ const ENLACES = [
 export function Layout() {
   return (
     <div className="flex min-h-svh flex-col bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-slate-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
           <NavLink to="/calculadora" className="flex items-center gap-2 font-semibold">
             <img src="/icono.svg" alt="" className="size-7" />
@@ -42,7 +42,7 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
+      <footer className="border-t border-slate-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-slate-500">
           <span>Método simplex y Dos Fases · Investigación de Operaciones</span>
           <EstadoApi />

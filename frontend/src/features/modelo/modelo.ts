@@ -50,6 +50,21 @@ export function aProblema(objetivo: Objetivo, modelo: ModeloFormulario): Problem
   return { objetivo, ...modelo }
 }
 
+/** Lo contrario de `aProblema`: lleva un problema importado a los campos del formulario. */
+export function aFormulario(problema: Problema): { objetivo: Objetivo; modelo: ModeloFormulario } {
+  return {
+    objetivo: problema.objetivo,
+    modelo: {
+      coef_objetivo: [...problema.coef_objetivo],
+      restricciones: problema.restricciones.map((restriccion) => ({
+        coeficientes: [...restriccion.coeficientes],
+        signo: restriccion.signo,
+        lado_derecho: restriccion.lado_derecho,
+      })),
+    },
+  }
+}
+
 /** Aviso según cómo quedará la restricción: con b < 0 el motor la multiplica por −1 (≤ ↔ ≥). */
 export function avisoRestriccion(signo: Signo, ladoDerecho: string): string | null {
   const negativo = /^s*-/.test(ladoDerecho) && /[1-9]/.test(ladoDerecho)

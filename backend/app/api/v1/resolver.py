@@ -2,9 +2,7 @@ from fastapi import APIRouter
 
 from app.schemas.problema import Problema
 from app.schemas.solucion import RespuestaResolver
-from app.simplex.dos_fases import resolver_dos_fases
-from app.simplex.explicador import explicar
-from app.simplex.simplex_normal import RequiereDosFasesError, resolver_simplex_normal
+from app.services.resolucion import resolver_problema
 
 router = APIRouter(tags=["simplex"])
 
@@ -18,8 +16,4 @@ router = APIRouter(tags=["simplex"])
     ),
 )
 def resolver(problema: Problema) -> RespuestaResolver:
-    try:
-        desarrollo = resolver_simplex_normal(problema)
-    except RequiereDosFasesError:
-        desarrollo = resolver_dos_fases(problema)
-    return explicar(desarrollo)
+    return resolver_problema(problema)

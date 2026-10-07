@@ -237,7 +237,7 @@ En clase los problemas de minimizar casi siempre tienen restricciones ≥, por e
 | Uso | Tecnología | Por qué |
 |---|---|---|
 | Lenguaje | **Python 3.11+** (imagen Docker `python:3.12-slim`) | `fractions.Fraction`: resultados exactos como a mano. FastAPI, SQLAlchemy y ReportLab funcionan con 3.11, que es la versión instalada en el equipo. |
-| Framework | **FastAPI + Uvicorn** | API REST con documentación Swagger en `/docs`. |
+| Framework | **FastAPI + Uvicorn** | API REST con documentación Swagger en `/api/v1/docs`. |
 | Validación | **Pydantic v2** | Límites, blancos = 0, `"3/4"` → fracción; valida el JSON importado. |
 | Motor simplex | **Propio, Python puro** | Tiene que registrar cada operación; ninguna librería lo hace. |
 | PDF | **ReportLab** | Genera el PDF del desarrollo en el servidor; es Python puro, sin dependencias del sistema. |

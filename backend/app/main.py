@@ -10,6 +10,11 @@ app = FastAPI(
     title="Simplex Paso a Paso",
     version="0.1.0",
     description="API del método simplex (normal y Dos Fases) que explica cada operación.",
+    # Bajo /api/v1 para que la documentación también se vea detrás de Nginx y en Vercel,
+    # que solo reenvían al backend lo que empieza por /api.
+    docs_url="/api/v1/docs",
+    openapi_url="/api/v1/openapi.json",
+    redoc_url=None,
 )
 
 app.add_middleware(

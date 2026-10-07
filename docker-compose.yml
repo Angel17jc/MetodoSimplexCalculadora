@@ -1,5 +1,5 @@
 # Desarrollo: docker compose up
-# Web: http://localhost:5173 · API: http://localhost:8000/docs
+# Web: http://localhost:5173 · API: http://localhost:8000/api/v1/docs
 name: simplex
 
 services:

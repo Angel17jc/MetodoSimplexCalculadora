@@ -19,11 +19,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object",
-                  "title": "Response Health Api V1 Health Get"
+                  "$ref": "#/components/schemas/EstadoServicio"
                 }
               }
             }
@@ -73,13 +69,55 @@
         }
       }
     },
+    "/api/v1/exportar/json": {
+      "post": {
+        "tags": [
+          "exportar e importar"
+        ],
+        "summary": "Descargar el desarrollo como archivo .simplex.json",
+        "description": "Resuelve el problema y devuelve el archivo con el modelo y todos los pasos. El mismo archivo se puede volver a cargar con /importar.",
+        "operationId": "exportar_json_api_v1_exportar_json_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeticionExportar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchivoSimplex"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/importar": {
       "post": {
         "tags": [
           "exportar e importar"
         ],
         "summary": "Importar un archivo .simplex.json",
-        "description": "Valida el archivo y vuelve a resolver el problema que contiene.",
+        "description": "Valida el archivo y **vuelve a resolver** el problema que contiene: la solución guardada en el archivo no se usa, para que nadie pueda alterar el desarrollo.",
         "operationId": "importar_api_v1_importar_post",
         "requestBody": {
           "content": {
@@ -102,9 +140,6 @@
               }
             }
           },
-          "501": {
-            "description": "Pendiente (Sprint 3)"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -124,12 +159,13 @@
           "exportar e importar"
         ],
         "summary": "Exportar el desarrollo completo a PDF",
+        "description": "Devuelve un PDF con el planteamiento, cada tabla con su pivote marcado y todas las operaciones, igual que la vista «Ver todo».",
         "operationId": "exportar_pdf_api_v1_exportar_pdf_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Problema"
+                "$ref": "#/components/schemas/PeticionExportar"
               }
             }
           },
@@ -141,9 +177,6 @@
             "content": {
               "application/pdf": {}
             }
-          },
-          "501": {
-            "description": "Pendiente (Sprint 3)"
           },
           "422": {
             "description": "Validation Error",
@@ -164,6 +197,7 @@
           "problemas guardados"
         ],
         "summary": "Guardar un problema y obtener su enlace",
+        "description": "Resuelve el problema, lo guarda y devuelve el slug para compartirlo.",
         "operationId": "guardar_problema_api_v1_problemas_post",
         "requestBody": {
           "content": {
@@ -185,9 +219,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Pendiente (Sprint 3)"
           },
           "503": {
             "description": "No hay base de datos configurada"
@@ -234,8 +265,8 @@
               }
             }
           },
-          "501": {
-            "description": "Pendiente (Sprint 3)"
+          "404": {
+            "description": "No existe un problema con ese enlace"
           },
           "503": {
             "description": "No hay base de datos configurada"
@@ -417,6 +448,27 @@
           "infactible"
         ],
         "title": "Estado"
+      },
+      "EstadoServicio": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "const": "ok",
+            "title": "Estado",
+            "default": "ok"
+          },
+          "base_de_datos": {
+            "type": "boolean",
+            "title": "Base De Datos",
+            "description": "Hay DATABASE_URL configurada: se pueden guardar y compartir problemas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "base_de_datos"
+        ],
+        "title": "EstadoServicio",
+        "description": "Lo que responde /health."
       },
       "GuardarProblema": {
         "properties": {
@@ -625,6 +677,35 @@
         ],
         "title": "Paso",
         "description": "Una operación atómica del desarrollo. El puntero del frontend avanza de a uno."
+      },
+      "PeticionExportar": {
+        "properties": {
+          "problema": {
+            "$ref": "#/components/schemas/Problema"
+          },
+          "titulo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titulo",
+            "description": "Si no se envía, se arma con la función objetivo: «Max 10x1 + 15x2»",
+            "examples": [
+              "Tarea 3 - ejercicio 2"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "problema"
+        ],
+        "title": "PeticionExportar",
+        "description": "Lo que manda el frontend para descargar el desarrollo de un problema."
       },
       "Problema": {
         "properties": {
