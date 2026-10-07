@@ -2,7 +2,7 @@ import { Variable } from '@/features/solucion/Variable'
 import { useMostrarNumero } from '@/features/solucion/numero'
 import type { RespuestaResolver } from '@/lib/api/cliente'
 
-const ESTADO: Record<RespuestaResolver['estado'], string> = {
+export const ESTADO: Record<RespuestaResolver['estado'], string> = {
   optimo: 'Óptimo',
   multiples_optimos: 'Óptimos múltiples',
   no_acotado: 'No acotado',
