@@ -12,7 +12,7 @@ from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.pdfgen.canvas import Canvas
@@ -51,6 +51,9 @@ NOMBRE_ESTADO = {
     "infactible": "Infactible",
 }
 NOMBRE_METODO = {"normal": "Simplex normal", "extendido": "Simplex extendido (Dos Fases)"}
+
+# Con más columnas que esto, la hoja va horizontal para que la tabla entre completa.
+COLUMNAS_PARA_HORIZONTAL = 8
 
 _base = getSampleStyleSheet()
 ESTILO_TITULO = ParagraphStyle(
@@ -323,6 +326,17 @@ def _pie_de_pagina(lienzo: Canvas, documento: BaseDocTemplate) -> None:
     lienzo.restoreState()
 
 
+def tamano_de_pagina(solucion: RespuestaResolver) -> tuple[float, float]:
+    """Hoja horizontal cuando la tabla más ancha pasa de 8 columnas; si no, vertical."""
+    columnas = max(
+        (len(paso.tabla.columnas) for paso in solucion.pasos if paso.tabla is not None),
+        default=0,
+    )
+    # ReportLab no trae tipos: se anota el resultado para que mypy sepa qué devuelve.
+    pagina: tuple[float, float] = landscape(A4) if columnas > COLUMNAS_PARA_HORIZONTAL else A4
+    return pagina
+
+
 def construir_pdf(archivo: ArchivoSimplex) -> bytes:
     """Arma el PDF completo a partir de un archivo con su solución."""
     if archivo.solucion is None:
@@ -331,7 +345,7 @@ def construir_pdf(archivo: ArchivoSimplex) -> bytes:
     memoria = BytesIO()
     documento = SimpleDocTemplate(
         memoria,
-        pagesize=A4,
+        pagesize=tamano_de_pagina(archivo.solucion),
         title=archivo.titulo,
         author="Simplex Paso a Paso",
         subject="Método simplex paso a paso",
