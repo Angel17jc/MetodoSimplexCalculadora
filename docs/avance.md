@@ -2,7 +2,7 @@
 
 Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué falta y quién sigue. El orden de los commits de cada sprint está en [PLAN.md](../PLAN.md#plan-de-commits).
 
-**Última actualización:** 2026-10-06
+**Última actualización:** 2026-10-07
 
 ## Resumen
 
@@ -10,13 +10,13 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 |---|---|---|
 | 0 · Base | ✅ Completado (2026-09-13) | `main` |
 | 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | En `develop` (falta pasarlo a `main`) |
-| 2 · Dos Fases | 🔄 En curso: motor 11 de 19 (Fase 1 y Fase 2 completas), frontend 0 de 13 | `feature/sprint-2-dos-fases` |
+| 2 · Dos Fases | 🔄 En curso: motor 12 de 19, `/resolver` ya resuelve Dos Fases; frontend 0 de 13 | `feature/sprint-2-dos-fases` |
 | 3 · Exportar e importar | ⬜ Pendiente | — |
 | 4 · Entrega | ⬜ Pendiente | — |
 
-**Pruebas:** backend 186 ✅ · frontend 47 ✅ · punta a punta (Playwright) 1 ✅
+**Pruebas:** backend 193 ✅ · frontend 50 ✅ · punta a punta (Playwright) 1 ✅
 
-**Siguiente paso:** `feat(explicador): agregar textos de Fase 1, transición y casos especiales` y conectar `POST /resolver` con Dos Fases
+**Siguiente paso:** avisos del motor (`feat(simplex): avisar minimización sin variables artificiales`, empates, degeneración y Bland) y después el frontend del Sprint 2 (controles del paso a paso)
 
 ---
 
@@ -171,7 +171,8 @@ Rama `feature/sprint-2-dos-fases`, creada desde `develop`.
 | 16 | `test(simplex): probar ejemplo del profesor Min y variante 2b` (también Max) | ✅ | AntonioMedranda10 | `4d0d055` |
 | 17 | `test(simplex): probar casos 4, 6, 9, 10 y 11` (el 12 va con los avisos de empate) | 🔄 | AntonioMedranda10 | `99bb74d` |
 | 18 | `test(simplex): medir rendimiento con 5 × 5 y 6 × 6` | ⬜ | | |
-| 19 | `feat(explicador): agregar textos de Fase 1, transición y casos especiales` | ⬜ | | |
+| 19 | `feat(explicador): agregar textos de Fase 1, transición y casos especiales` | ✅ | AntonioMedranda10 | `df982f0` |
+| — | `feat(api): resolver problemas con Dos Fases en POST /resolver` *(extra)* | ✅ | AntonioMedranda10 | `9b15018` |
 
 Qué hay en el código:
 
@@ -189,11 +190,23 @@ Verificado con el ejemplo del profesor: fila W `[−15, −28, 0, 1, 0, 0 | −6
 
 Resultados verificados (y comparados con SciPy): caso 1 Max x1 = 400, x2 = 25/2, Z = 8375/2; caso 2 Min x1 = 50/3, Z = 2125/6; caso 2b x1 = 100/3, Z = 3125/6; caso 4 x1 = 2/5, x2 = 9/5, Z = 17/5; caso 6 infactible; caso 10 (b negativo) y caso 11 (restricción repetida eliminada).
 
-`POST /resolver` sigue respondiendo **501** para Dos Fases: falta que el explicador tenga textos para los pasos nuevos (Fase 1, fin de Fase 1, inicio de Fase 2, artificiales en 0, redundancia, infactible).
+`POST /resolver` ya resuelve con Dos Fases cuando hay restricciones ≥ o =. Verificado desde la interfaz con el ejemplo del profesor: en Max da Z = 8375/2 en 47 pasos y en Min Z = 2125/6 en 37 pasos.
 
 ### Frontend
 
-Pendiente: 0 de 13 commits.
+Pendiente: 0 de 13 commits del plan.
+
+Extra: `feat(frontend): agrupar los pasos por fase en la vista Solución` (AntonioMedranda10, `5a84167`): los grupos se llaman «Fase 1 · Iteración 2», «Fase 1 · Conclusión», «Fase 2 · Tabla inicial»…
+
+### Límite del modelo
+
+Decisión del equipo (2026-10-06): el modelo acepta **hasta 6 variables y 6 restricciones** (antes 20 × 50, como la referencia).
+
+| Commit | Responsable | Hash |
+|---|---|---|
+| `feat(backend): limitar el modelo a 6 variables y 6 restricciones` | AntonioMedranda10 | `6982627` |
+| `feat(frontend): limitar el paso 1 a 6 variables y 6 restricciones` | AntonioMedranda10 | `56cb6cc` |
+| `docs: cambiar el límite del modelo a 6 variables y 6 restricciones` | AntonioMedranda10 | `48bb989` |
 
 ### Por confirmar con el profesor
 
@@ -205,6 +218,7 @@ Pendiente: 0 de 13 commits.
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-07 | AntonioMedranda10 | Límite del modelo a 6 × 6; textos del explicador para Dos Fases; `POST /resolver` resuelve Dos Fases; vista Solución agrupada por fase |
 | 2026-10-06 | AntonioMedranda10 | Motor de Dos Fases completo: artificiales en 0, filas redundantes, paso a la Fase 2 y `resolver_dos_fases`; casos 1, 2, 2b, 4, 6, 9, 10 y 11 probados |
 | 2026-10-06 | AntonioMedranda10 | Sprint 2 iniciado en `feature/sprint-2-dos-fases`: forma extendida con ≥ y =, tabla y fila W de la Fase 1, fin de la Fase 1 (factible o infactible) |
 | 2026-09-30 | Yeiker-Lopez | Sprint 1 completado en `feature/sprint-1-simplex-normal`: motor (pasos 10–33), explicador, `POST /resolver` y frontend (15 commits); caso 3 de punta a punta con Playwright |
