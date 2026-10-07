@@ -2,6 +2,8 @@
 
 Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué falta y quién sigue. El orden de los commits de cada sprint está en [PLAN.md](../PLAN.md#plan-de-commits).
 
+¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
+
 **Última actualización:** 2026-10-07
 
 ## Resumen
@@ -241,6 +243,7 @@ Decisión del equipo (2026-10-06): el modelo acepta **hasta 6 variables y 6 rest
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-07 | AntonioMedranda10 | Documentación para continuar: [guía](guia-para-continuar.md), `AGENTS.md`/`CLAUDE.md` para asistentes de IA, README y `algoritmo.md` al día |
 | 2026-10-07 | AntonioMedranda10 | Avisos del motor (tabla inicial óptima, degeneración, empates por fase), regla de Bland (corrige el ciclo del ejemplo de Beale), casos 12, 14 y 15; frontend del Sprint 2 completo (modo paso a paso, acordeón, pestañas, Ver decimales, aviso de artificiales) y prueba Playwright del ejemplo del profesor |
 | 2026-10-07 | AntonioMedranda10 | Límite del modelo a 6 × 6; textos del explicador para Dos Fases; `POST /resolver` resuelve Dos Fases; vista Solución agrupada por fase |
 | 2026-10-06 | AntonioMedranda10 | Motor de Dos Fases completo: artificiales en 0, filas redundantes, paso a la Fase 2 y `resolver_dos_fases`; casos 1, 2, 2b, 4, 6, 9, 10 y 11 probados |
