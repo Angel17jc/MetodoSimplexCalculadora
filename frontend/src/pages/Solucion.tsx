@@ -1,14 +1,29 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
-import { agruparPasos } from '@/features/solucion/agrupar'
-import { PanelOperacion } from '@/features/solucion/PanelOperacion'
 import { ResumenSolucion } from '@/features/solucion/ResumenSolucion'
-import { TablaSimplex } from '@/features/solucion/TablaSimplex'
+import { VistaCompleta } from '@/features/solucion/VistaCompleta'
+import { VistaPasoAPaso } from '@/features/solucion/VistaPasoAPaso'
 import { useModelo } from '@/stores/modelo'
+import { usePasoAPaso } from '@/stores/pasoAPaso'
+
+type Modo = 'paso' | 'todo'
+
+const MODOS: { valor: Modo; etiqueta: string }[] = [
+  { valor: 'paso', etiqueta: 'Paso a paso' },
+  { valor: 'todo', etiqueta: 'Ver todo' },
+]
 
 export function Solucion() {
   const { slug } = useParams()
   const respuesta = useModelo((estado) => estado.respuesta)
+  const reiniciar = usePasoAPaso((estado) => estado.reiniciar)
+  const [modo, setModo] = useState<Modo>('paso')
+
+  // Cada solución nueva empieza en el primer paso.
+  useEffect(() => {
+    if (respuesta) reiniciar(respuesta.pasos.length)
+  }, [respuesta, reiniciar])
 
   if (!respuesta) {
     return (
@@ -25,8 +40,6 @@ export function Solucion() {
     )
   }
 
-  const total = respuesta.pasos.length
-
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -41,32 +54,29 @@ export function Solucion() {
 
       <ResumenSolucion respuesta={respuesta} />
 
-      {agruparPasos(respuesta.pasos).map((grupo) => (
-        <section key={`${grupo.titulo}-${grupo.pasos[0].indice}`} className="space-y-4">
-          <h2 className="border-b border-slate-200 pb-1 text-xl font-semibold">{grupo.titulo}</h2>
-          <ol className="space-y-6">
-            {grupo.pasos.map((paso) => (
-              <li
-                key={paso.indice}
-                className={
-                  paso.tabla
-                    ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
-                    : ''
-                }
-              >
-                {paso.tabla && (
-                  <TablaSimplex
-                    tabla={paso.tabla}
-                    resaltar={paso.resaltar}
-                    titulo={`Tabla del paso ${paso.indice + 1}`}
-                  />
-                )}
-                <PanelOperacion paso={paso} total={total} />
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+      <div
+        role="group"
+        aria-label="Modo de vista"
+        className="inline-flex rounded-md border border-slate-300 bg-white p-0.5"
+      >
+        {MODOS.map(({ valor, etiqueta }) => (
+          <button
+            key={valor}
+            type="button"
+            aria-pressed={modo === valor}
+            onClick={() => setModo(valor)}
+            className="rounded px-3 py-1 text-sm font-medium text-slate-600 aria-pressed:bg-slate-900 aria-pressed:text-white"
+          >
+            {etiqueta}
+          </button>
+        ))}
+      </div>
+
+      {modo === 'paso' ? (
+        <VistaPasoAPaso pasos={respuesta.pasos} />
+      ) : (
+        <VistaCompleta pasos={respuesta.pasos} />
+      )}
     </section>
   )
 }

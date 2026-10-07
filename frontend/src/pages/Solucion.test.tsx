@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -6,6 +7,7 @@ import { agruparPasos } from '@/features/solucion/agrupar'
 import type { Paso, RespuestaResolver, TablaSimplex } from '@/lib/api/cliente'
 import { Solucion } from '@/pages/Solucion'
 import { useModelo } from '@/stores/modelo'
+import { usePasoAPaso } from '@/stores/pasoAPaso'
 
 const TABLA: TablaSimplex = {
   columnas: ['x1', 'S1'],
@@ -117,9 +119,10 @@ describe('Solución', () => {
     expect(resumen).toHaveTextContent('x1 = 4')
   })
 
-  it('muestra todos los pasos agrupados, cada uno con su tabla', () => {
+  it('muestra todos los pasos agrupados, cada uno con su tabla', async () => {
     useModelo.setState({ respuesta: RESPUESTA })
     renderizar()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver todo' }))
 
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent),
@@ -128,5 +131,46 @@ describe('Solución', () => {
     expect(screen.getAllByRole('table', { name: /Tabla del paso/ })).toHaveLength(4)
     const ultimo = screen.getAllByRole('article').at(-1)!
     expect(within(ultimo).getByText('Paso 5 de 5 · Prueba de optimalidad')).toBeInTheDocument()
+  })
+
+  it('empieza en el modo paso a paso con el primer paso', () => {
+    usePasoAPaso.setState({ indice: 3, total: 9 })
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+
+    expect(screen.getByRole('button', { name: 'Paso a paso' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    expect(screen.getByRole('heading', { name: 'Modelo original' })).toBeInTheDocument()
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Inicio' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled()
+    expect(screen.queryByRole('table', { name: /Tabla del paso/ })).not.toBeInTheDocument()
+  })
+
+  it('avanza, retrocede y vuelve al inicio con los controles', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const siguiente = screen.getByRole('button', { name: 'Siguiente' })
+
+    await userEvent.click(siguiente)
+    await userEvent.click(siguiente)
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Entra x1')
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Iteración 1')
+    expect(screen.getByRole('table', { name: 'Tabla del paso 3' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Anterior' }))
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Tabla inicial')
+
+    await userEvent.click(siguiente)
+    await userEvent.click(siguiente)
+    await userEvent.click(siguiente)
+    expect(screen.getByText('Paso 5 de 5')).toBeInTheDocument()
+    expect(siguiente).toBeDisabled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Inicio' }))
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
   })
 })
