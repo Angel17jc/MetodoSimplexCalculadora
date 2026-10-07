@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { mensajeError } from '@/features/modelo/mensajeError'
-import { ESTADO } from '@/features/solucion/ResumenSolucion'
+import { ESTADO } from '@/features/solucion/estado'
 import { api } from '@/lib/api/cliente'
 import { type EntradaHistorial, leerHistorial, limpiarHistorial, quitar, registrar } from '@/lib/historial'
 import { useModelo } from '@/stores/modelo'

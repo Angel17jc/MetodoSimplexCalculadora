@@ -1,13 +1,7 @@
+import { ESTADO } from '@/features/solucion/estado'
 import { Variable } from '@/features/solucion/Variable'
 import { useMostrarNumero } from '@/features/solucion/numero'
 import type { RespuestaResolver } from '@/lib/api/cliente'
-
-export const ESTADO: Record<RespuestaResolver['estado'], string> = {
-  optimo: 'Óptimo',
-  multiples_optimos: 'Óptimos múltiples',
-  no_acotado: 'No acotado',
-  infactible: 'Infactible',
-}
 
 /** Tipo de método, estado, Z y valores de las variables (sin artificiales). */
 export function ResumenSolucion({ respuesta }: { respuesta: RespuestaResolver }) {
