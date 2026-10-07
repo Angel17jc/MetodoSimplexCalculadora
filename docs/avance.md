@@ -11,8 +11,8 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | Sprint | Estado | Rama |
 |---|---|---|
 | 0 · Base | ✅ Completado (2026-09-13) | `main` |
-| 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | En `develop` (falta pasarlo a `main`) |
-| 2 · Dos Fases | 🔄 Casi completo: motor 18 de 19 (falta comparar con la referencia), frontend 13 de 13 | `feature/sprint-2-dos-fases` |
+| 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | `develop` y `main` |
+| 2 · Dos Fases | 🔄 Casi completo: motor 18 de 19 (falta comparar con la referencia), frontend 13 de 13 | `develop` y `main` (llevado a `main` el 2026-10-07) |
 | 3 · Exportar e importar | ⬜ Pendiente | — |
 | 4 · Entrega | ⬜ Pendiente | — |
 
@@ -243,6 +243,7 @@ Decisión del equipo (2026-10-06): el modelo acepta **hasta 6 variables y 6 rest
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-07 | Angel17jc | Despliegue: `develop` llevado a `main` con los Sprints 1 y 2 (245 pruebas del backend y 74 del frontend en verde) |
 | 2026-10-07 | AntonioMedranda10 | Documentación para continuar: [guía](guia-para-continuar.md), `AGENTS.md`/`CLAUDE.md` para asistentes de IA, README y `algoritmo.md` al día |
 | 2026-10-07 | AntonioMedranda10 | Avisos del motor (tabla inicial óptima, degeneración, empates por fase), regla de Bland (corrige el ciclo del ejemplo de Beale), casos 12, 14 y 15; frontend del Sprint 2 completo (modo paso a paso, acordeón, pestañas, Ver decimales, aviso de artificiales) y prueba Playwright del ejemplo del profesor |
 | 2026-10-07 | AntonioMedranda10 | Límite del modelo a 6 × 6; textos del explicador para Dos Fases; `POST /resolver` resuelve Dos Fases; vista Solución agrupada por fase |
