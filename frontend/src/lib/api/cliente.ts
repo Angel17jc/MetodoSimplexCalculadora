@@ -36,6 +36,34 @@ async function solicitar<T>(ruta: string, opciones: RequestInit = {}): Promise<T
   return (await respuesta.json()) as T
 }
 
+/** Archivo que el navegador va a guardar, con el nombre que sugiere el backend. */
+export interface Descarga {
+  blob: Blob
+  nombre: string
+}
+
+export function nombreSugerido(cabecera: string | null, porDefecto: string): string {
+  return cabecera?.match(/filename="([^"]+)"/)?.[1] ?? porDefecto
+}
+
+async function descargar(ruta: string, cuerpo: unknown, porDefecto: string): Promise<Descarga> {
+  const respuesta = await fetch(`${URL_BASE}${ruta}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+  })
+
+  if (!respuesta.ok) {
+    const error = await respuesta.json().catch(() => null)
+    throw new ErrorApi(respuesta.status, error?.detail ?? error)
+  }
+
+  return {
+    blob: await respuesta.blob(),
+    nombre: nombreSugerido(respuesta.headers.get('content-disposition'), porDefecto),
+  }
+}
+
 export const api = {
   health: () => solicitar<{ estado: string }>('/health'),
   ejemplos: () => solicitar<Ejemplo[]>('/ejemplos'),
@@ -43,5 +71,14 @@ export const api = {
     solicitar<RespuestaResolver>('/resolver', {
       method: 'POST',
       body: JSON.stringify(problema),
+    }),
+  exportarJson: (problema: Problema, titulo?: string) =>
+    descargar('/exportar/json', { problema, titulo }, 'problema.simplex.json'),
+  exportarPdf: (problema: Problema, titulo?: string) =>
+    descargar('/exportar/pdf', { problema, titulo }, 'problema.pdf'),
+  importar: (archivo: unknown) =>
+    solicitar<RespuestaResolver>('/importar', {
+      method: 'POST',
+      body: JSON.stringify(archivo),
     }),
 }

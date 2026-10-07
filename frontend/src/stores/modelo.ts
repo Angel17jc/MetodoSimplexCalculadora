@@ -1,12 +1,13 @@
 import { create } from 'zustand'
 
 import {
+  aFormulario,
   crearModelo,
   type ModeloFormulario,
   type Objetivo,
   type Tamano,
 } from '@/features/modelo/modelo'
-import type { RespuestaResolver } from '@/lib/api/cliente'
+import type { Problema, RespuestaResolver } from '@/lib/api/cliente'
 
 interface EstadoModelo {
   objetivo: Objetivo
@@ -19,6 +20,8 @@ interface EstadoModelo {
   generar: (tamano: Tamano) => void
   cambiarObjetivo: (objetivo: Objetivo) => void
   actualizarModelo: (modelo: ModeloFormulario) => void
+  /** Carga un problema que llega de un archivo importado o de un ejemplo. */
+  cargarProblema: (problema: Problema) => void
   limpiarTodo: () => void
   guardarRespuesta: (respuesta: RespuestaResolver) => void
 }
@@ -35,6 +38,8 @@ export const useModelo = create<EstadoModelo>()((set) => ({
     })),
   cambiarObjetivo: (objetivo) => set({ objetivo }),
   actualizarModelo: (modelo) => set({ modelo }),
+  cargarProblema: (problema) =>
+    set((estado) => ({ ...aFormulario(problema), version: estado.version + 1 })),
   limpiarTodo: () =>
     set((estado) => ({ objetivo: 'max', modelo: null, version: estado.version + 1 })),
   guardarRespuesta: (respuesta) => set({ respuesta }),

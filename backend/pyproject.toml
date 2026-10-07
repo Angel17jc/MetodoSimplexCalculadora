@@ -12,6 +12,8 @@ dependencies = [
   "uvicorn[standard]>=0.30",
   "pydantic>=2.7",
   "pydantic-settings>=2.3",
+  # Genera el PDF del desarrollo; es Python puro, sin dependencias del sistema.
+  "reportlab>=4.2",
 ]
 
 [project.optional-dependencies]
@@ -49,4 +51,9 @@ plugins = ["pydantic.mypy"]
 # SciPy no trae tipos; solo se usa en las pruebas para comparar el óptimo.
 [[tool.mypy.overrides]]
 module = ["scipy", "scipy.*"]
+ignore_missing_imports = true
+
+# ReportLab tampoco trae tipos; se usa para generar el PDF.
+[[tool.mypy.overrides]]
+module = ["reportlab", "reportlab.*"]
 ignore_missing_imports = true

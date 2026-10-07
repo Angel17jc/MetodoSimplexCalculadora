@@ -19,6 +19,7 @@ def test_contrato_tiene_todas_las_rutas_del_plan() -> None:
         ("/api/v1/health", "get"),
         ("/api/v1/resolver", "post"),
         ("/api/v1/importar", "post"),
+        ("/api/v1/exportar/json", "post"),
         ("/api/v1/exportar/pdf", "post"),
         ("/api/v1/problemas", "post"),
         ("/api/v1/problemas/{slug}", "get"),
@@ -35,8 +36,8 @@ def test_resolver_documenta_la_respuesta_paso_a_paso() -> None:
     assert "TipoPaso" in esquema["components"]["schemas"]
 
 
-def test_endpoints_pendientes_responden_501() -> None:
-    assert cliente.post("/api/v1/exportar/pdf", json=PROBLEMA).status_code == 501
+def test_guardar_y_compartir_siguen_pendientes() -> None:
+    assert cliente.post("/api/v1/problemas", json={"problema": PROBLEMA}).status_code == 501
     assert cliente.get("/api/v1/problemas/abc123").status_code == 501
 
 

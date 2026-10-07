@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
+import { BotonesExportar } from '@/features/solucion/BotonesExportar'
 import { ResumenSolucion } from '@/features/solucion/ResumenSolucion'
 import { VistaCompleta } from '@/features/solucion/VistaCompleta'
 import { VistaPasoAPaso } from '@/features/solucion/VistaPasoAPaso'
@@ -82,6 +83,7 @@ export function Solucion() {
         >
           Ver decimales
         </button>
+        <BotonesExportar problema={respuesta.problema} />
       </div>
 
       {modo === 'paso' ? (

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -63,7 +64,13 @@ function renderizar() {
   const router = createMemoryRouter([{ path: '/solucion', element: <Solucion /> }], {
     initialEntries: ['/solucion'],
   })
-  render(<RouterProvider router={router} />)
+  // Los botones de exportar usan TanStack Query, igual que en la app.
+  const consultas = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+  render(
+    <QueryClientProvider client={consultas}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
 }
 
 describe('agruparPasos', () => {
