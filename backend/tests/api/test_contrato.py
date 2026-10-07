@@ -36,9 +36,10 @@ def test_resolver_documenta_la_respuesta_paso_a_paso() -> None:
     assert "TipoPaso" in esquema["components"]["schemas"]
 
 
-def test_guardar_y_compartir_siguen_pendientes() -> None:
-    assert cliente.post("/api/v1/problemas", json={"problema": PROBLEMA}).status_code == 501
-    assert cliente.get("/api/v1/problemas/abc123").status_code == 501
+def test_guardar_y_compartir_necesitan_base_de_datos() -> None:
+    # Sin DATABASE_URL la app funciona, pero no guarda ni comparte.
+    assert cliente.post("/api/v1/problemas", json={"problema": PROBLEMA}).status_code == 503
+    assert cliente.get("/api/v1/problemas/abc123").status_code == 503
 
 
 def test_resolver_valida_el_problema_antes_de_responder() -> None:
