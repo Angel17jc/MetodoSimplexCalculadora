@@ -288,6 +288,13 @@ def explicar_optimalidad(paso: PasoPruebaOptimalidad, tabla: Tabla) -> Paso:
         regla = "Al minimizar se termina cuando toda la fila Z es cero o negativa."
     if optimalidad.termina:
         conclusion = "Se cumple: la tabla es óptima."
+        decision = [columna for columna in tabla.columnas if columna.startswith("x")]
+        if objetivo == "Z" and not any(basica.startswith("x") for basica in tabla.base):
+            conclusion += (
+                " Ninguna variable de decisión está en la base: la solución óptima es producir "
+                f"0 de cada variable ({' = '.join(decision)} = 0), con Z = "
+                f"{a_texto(tabla.valor_z)}."
+            )
     else:
         valores = lista(
             [f"{tabla.columnas[c]} ({a_texto(tabla.fila_z[c])})" for c in optimalidad.candidatas]

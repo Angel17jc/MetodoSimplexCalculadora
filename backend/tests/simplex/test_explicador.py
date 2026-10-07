@@ -217,3 +217,22 @@ def test_forma_extendida_con_exceso_y_artificiales() -> None:
     assert mayor.latex == "15x_{1} + 20x_{2} - S_{2} + A_{1} = 500"
     assert igual.texto.startswith("R3 es =: no lleva holgura; se suma la artificial A2")
     assert igual.latex == "8x_{2} + A_{2} = 100"
+
+
+def test_minimizar_con_coeficientes_positivos_termina_en_la_tabla_inicial() -> None:
+    respuesta = resolver("min", ["3", "5"], RESTRICCIONES_CASO_3)
+
+    optimalidad = primero(respuesta, TipoPaso.PRUEBA_OPTIMALIDAD)
+    assert optimalidad.iteracion is None
+    assert optimalidad.texto.endswith(
+        "Ninguna variable de decisión está en la base: la solución óptima es producir 0 de "
+        "cada variable (x1 = x2 = 0), con Z = 0."
+    )
+    assert respuesta.resultado is not None
+    assert respuesta.resultado.z == 0
+
+
+def test_la_tabla_optima_con_variables_de_decision_no_lleva_ese_aviso() -> None:
+    optimalidad = [p for p in caso_3().pasos if p.tipo == TipoPaso.PRUEBA_OPTIMALIDAD][-1]
+
+    assert optimalidad.texto.endswith("Se cumple: la tabla es óptima.")
