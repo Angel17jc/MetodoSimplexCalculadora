@@ -11,8 +11,8 @@ Calculadora web del **método simplex** (simplex normal y **Dos Fases**) para **
 | 0 · Base | ✅ Completado |
 | 1 · Simplex normal | ✅ Completado |
 | 2 · Dos Fases | 🔄 Casi completo (falta comparar con la calculadora de referencia) |
-| 3 · Exportar e importar | ⏳ Siguiente |
-| 4 · Entrega | Pendiente |
+| 3 · Exportar e importar | ✅ Completado |
+| 4 · Entrega | ⏳ Siguiente |
 
 ¿Vas a continuar el proyecto? Empieza por **[docs/guia-para-continuar.md](docs/guia-para-continuar.md)**. El detalle de cada paso, quién lo hizo y su commit está en **[docs/avance.md](docs/avance.md)**.
 

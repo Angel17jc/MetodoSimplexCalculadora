@@ -13,12 +13,12 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 0 · Base | ✅ Completado (2026-09-13) | `main` |
 | 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | `develop` y `main` |
 | 2 · Dos Fases | 🔄 Casi completo: motor 18 de 19 (falta comparar con la referencia), frontend 13 de 13 | `develop` y `main` (llevado a `main` el 2026-10-07) |
-| 3 · Exportar e importar | 🔄 En curso: 16 de 20 (falta guardar y compartir por enlace) | `feature/sprint-3-exportar-importar` |
+| 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente | — |
 
-**Pruebas:** backend 274 ✅ · frontend 100 ✅ · punta a punta (Playwright) 2 ✅
+**Pruebas:** backend 283 ✅ · frontend 106 ✅ · punta a punta (Playwright) 5 ✅
 
-**Siguiente paso:** guardar y compartir por enlace (base de datos) y la prueba Playwright de exportar e importar; con eso se cierra el Sprint 3
+**Siguiente paso:** Sprint 4 (entrega): móvil, accesibilidad, manual de usuario, guion de demo y despliegue en el servidor de la facultad
 
 ---
 
@@ -239,11 +239,11 @@ Decisión del equipo (2026-10-06): el modelo acepta **hasta 6 variables y 6 rest
 
 ---
 
-## Sprint 3 · Exportar e importar — 🔄 En curso
+## Sprint 3 · Exportar e importar — ✅ Completado
 
-Rama `feature/sprint-3-exportar-importar`, creada desde `develop`.
+Rama `feature/sprint-3-exportar-importar`, integrada en `develop`.
 
-### Hecho: archivo .simplex.json y PDF
+### Archivo .simplex.json y PDF
 
 | # | Commit del plan | Estado | Responsable |
 |---|---|---|---|
@@ -268,15 +268,18 @@ Rama `feature/sprint-3-exportar-importar`, creada desde `develop`.
 | — | `build(frontend): regenerar los tipos de la API` y `feat(frontend): agregar exportar e importar al cliente de la API` | ✅ | Angel17jc |
 | — | `test(frontend): probar exportar e importar`, `probar el historial del navegador`, `probar la página Historial` y `probar la página Ejemplos` | ✅ | Angel17jc |
 
-### Falta
+### Guardar y compartir por enlace
 
-| # | Commit del plan |
-|---|---|
-| 10 | `feat(db): agregar repositorio de problemas` |
-| 11 | `feat(api): conectar POST /problemas y GET /problemas/{slug}` |
-| 12 | `test(api): probar guardar y abrir problema por enlace` |
-| 18 | `feat(frontend): agregar Compartir enlace cuando hay BD` |
-| 20 | `test(frontend): exportar e importar con Playwright` |
+| # | Commit del plan | Estado | Responsable |
+|---|---|---|---|
+| 10 | `feat(db): agregar repositorio de problemas` | ✅ | Angel17jc |
+| 11 | `feat(api): conectar POST /problemas y GET /problemas/{slug}` | ✅ | Angel17jc |
+| 12 | `test(api): probar guardar y abrir problema por enlace` | ✅ | Angel17jc |
+| — | `feat(api): informar en /health si hay base de datos` *(extra: el frontend necesita saberlo)* | ✅ | Angel17jc |
+| 18 | `feat(frontend): agregar Compartir enlace cuando hay BD` | ✅ | Angel17jc |
+| 20 | `test(frontend): exportar e importar con Playwright` | ✅ | Angel17jc |
+
+Cómo quedó: *Compartir enlace* guarda el problema con su desarrollo y copia al portapapeles una dirección como `…/solucion/k7Qm2bXp`; al abrirla, la página carga el problema guardado. **El botón solo aparece si el servidor tiene base de datos**, que avisa `/health`. Sin ella todo lo demás funciona igual.
 
 Qué hay en el código:
 
@@ -291,6 +294,8 @@ Qué hay en el código:
 | `frontend/src/lib/historial.ts` | Historial en el navegador (`localStorage`): hasta 20 problemas, sin repetir, el más reciente primero |
 | `frontend/src/pages/Historial.tsx` | Lista los problemas guardados con su estado y Z; *Abrir* los vuelve a resolver y *Quitar* los borra |
 | `frontend/src/pages/Ejemplos.tsx` | Los 7 ejemplos de la API; *Resolver* abre la solución y *Editar datos* los lleva a la calculadora |
+| `app/repositories/problemas.py` | Guarda problema, restricciones y solución; genera el slug del enlace y vuelve a armar el modelo al leerlo |
+| `frontend/src/features/solucion/CompartirEnlace.tsx` | Botón *Compartir enlace*; solo aparece si `/health` dice que hay base de datos |
 
 Decisiones:
 
@@ -304,6 +309,7 @@ Decisiones:
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-07 | Angel17jc | **Sprint 3 completado:** guardar y compartir por enlace (SQLite en pruebas, PostgreSQL opcional en producción) y las 3 pruebas Playwright de exportar e importar |
 | 2026-10-07 | Angel17jc | Sprint 3: historial en el navegador, página Ejemplos y vista de impresión (frontend 100 pruebas) |
 | 2026-10-07 | Angel17jc | Sprint 3 iniciado: `.simplex.json` (exportar e importar), PDF completo con ReportLab y los botones en el frontend |
 | 2026-10-07 | Angel17jc | Despliegue: `develop` llevado a `main` con los Sprints 1 y 2 (245 pruebas del backend y 74 del frontend en verde) |
