@@ -38,14 +38,13 @@ def exportar_json(peticion: PeticionExportar, respuesta: Response) -> ArchivoSim
 @router.post(
     "/importar",
     summary="Importar un archivo .simplex.json",
-    description="Valida el archivo y vuelve a resolver el problema que contiene.",
-    responses=PENDIENTE,
+    description=(
+        "Valida el archivo y **vuelve a resolver** el problema que contiene: la solución "
+        "guardada en el archivo no se usa, para que nadie pueda alterar el desarrollo."
+    ),
 )
 def importar(archivo: ArchivoSimplex) -> RespuestaResolver:
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Importar se implementa en el Sprint 3",
-    )
+    return resolver_problema(archivo.problema)
 
 
 @router.post(
