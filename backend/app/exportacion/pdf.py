@@ -5,6 +5,7 @@ por su equivalente de teclado: ≤ → <=, − → -, Σ → Suma.
 """
 
 from datetime import datetime
+from fractions import Fraction
 from io import BytesIO
 from xml.sax.saxutils import escape
 
@@ -14,12 +15,23 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.pdfgen.canvas import Canvas
-from reportlab.platypus import Flowable, PageBreak, Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import (
+    Flowable,
+    KeepTogether,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 from reportlab.platypus.doctemplate import BaseDocTemplate
 
 from app.schemas.archivo import ArchivoSimplex
 from app.schemas.pasos import Paso, TipoPaso
 from app.schemas.solucion import RespuestaResolver
+from app.schemas.tabla import TablaSimplex
+from app.simplex.fracciones import a_texto
 
 SUSTITUCIONES = {
     "−": "-",
@@ -102,14 +114,115 @@ def _modelo(solucion: RespuestaResolver) -> list[Flowable]:
     return elementos
 
 
+def _numero(valor: Fraction) -> str:
+    """Fracción lista para el PDF: 25/2, -3, 0."""
+    return texto_pdf(a_texto(valor))
+
+
+def _filas_de_la_tabla(tabla: TablaSimplex) -> list[list[str]]:
+    """Cj arriba, una fila por restricción y la fila Z abajo, como se escribe a mano."""
+    encabezado_cj = ["", "Cj →", ""] + [_numero(valor) for valor in tabla.cj]
+    encabezado = ["Cb", "Base", "b"] + [texto_pdf(nombre) for nombre in tabla.columnas]
+    filas = [
+        [_numero(tabla.cb[i]), texto_pdf(tabla.base[i]), _numero(tabla.b[i])]
+        + [_numero(valor) for valor in fila]
+        for i, fila in enumerate(tabla.matriz)
+    ]
+    fila_z = ["", f"{tabla.nombre_objetivo}j - Cj", _numero(tabla.valor_z)] + [
+        _numero(valor) for valor in tabla.fila_z
+    ]
+    return [encabezado_cj, encabezado, *filas, fila_z]
+
+
+def _resaltados(
+    paso: Paso, tabla: TablaSimplex
+) -> list[tuple[str, tuple[int, int], tuple[int, int]]]:
+    """Traduce el resaltado del paso a coordenadas de la tabla del PDF.
+
+    Las tres primeras columnas son Cb, Base y b, y las dos primeras filas son los encabezados.
+    """
+    ordenes: list[tuple[str, tuple[int, int], tuple[int, int]]] = []
+    ultima_fila = len(tabla.base) + 2
+
+    for nombre in paso.resaltar.columnas:
+        columna = _indice_columna(tabla, nombre)
+        if columna is not None:
+            ordenes.append(("BACKGROUND", (columna, 1), (columna, ultima_fila)))
+    for nombre in paso.resaltar.filas:
+        fila = _indice_fila(tabla, nombre)
+        if fila is not None:
+            ordenes.append(("ROW", (0, fila), (-1, fila)))
+    for nombre_fila, nombre_columna in paso.resaltar.celdas:
+        fila = _indice_fila(tabla, nombre_fila)
+        columna = _indice_columna(tabla, nombre_columna)
+        if fila is not None and columna is not None:
+            ordenes.append(("PIVOTE", (columna, fila), (columna, fila)))
+    return ordenes
+
+
+def _indice_columna(tabla: TablaSimplex, nombre: str) -> int | None:
+    """Columna en el PDF; «b» es la tercera y las variables van después."""
+    if nombre == "b":
+        return 2
+    if nombre in tabla.columnas:
+        return tabla.columnas.index(nombre) + 3
+    return None
+
+
+def _indice_fila(tabla: TablaSimplex, nombre: str) -> int | None:
+    """Fila en el PDF: las dos primeras son los encabezados."""
+    if nombre in tabla.base:
+        return tabla.base.index(nombre) + 2
+    return None
+
+
+def _tabla(paso: Paso) -> Table | None:
+    """Tabla del paso, con la columna que entra, la fila que sale y el pivote marcados."""
+    if paso.tabla is None:
+        return None
+
+    datos = _filas_de_la_tabla(paso.tabla)
+    ultima_fila = len(paso.tabla.base) + 2
+    estilo = [
+        ("FONTNAME", (0, 0), (-1, 1), "Helvetica-Bold"),
+        ("FONTNAME", (1, ultima_fila), (1, ultima_fila), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+        ("ALIGN", (2, 0), (-1, -1), "RIGHT"),
+        ("GRID", (0, 1), (-1, -1), 0.25, colors.HexColor("#D5DEDA")),
+        ("LINEABOVE", (0, ultima_fila), (-1, ultima_fila), 0.8, colors.HexColor("#16201E")),
+        ("LINEAFTER", (2, 1), (2, -1), 0.5, colors.HexColor("#56655F")),
+        ("TOPPADDING", (0, 0), (-1, -1), 2),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+    ]
+    for orden, inicio, fin in _resaltados(paso, paso.tabla):
+        if orden == "BACKGROUND":
+            estilo.append(("BACKGROUND", inicio, fin, colors.HexColor("#E0EEF1")))
+        elif orden == "ROW":
+            estilo.append(("BACKGROUND", inicio, fin, colors.HexColor("#FBF3D6")))
+        else:
+            estilo += [
+                ("BACKGROUND", inicio, fin, colors.HexColor("#F7D56A")),
+                ("BOX", inicio, fin, 1.2, colors.HexColor("#3A2C00")),
+                ("FONTNAME", inicio, fin, "Helvetica-Bold"),
+            ]
+
+    tabla = Table(datos, hAlign="LEFT", repeatRows=2)
+    tabla.setStyle(TableStyle(estilo))
+    return tabla
+
+
 def _pasos(solucion: RespuestaResolver) -> list[Flowable]:
     """Un bloque por cada operación del desarrollo."""
     elementos: list[Flowable] = []
     for paso in _pasos_del_desarrollo(solucion):
-        elementos += [
+        bloque: list[Flowable] = [
             Paragraph(texto_pdf(_titulo_paso(paso)), ESTILO_SUBTITULO),
             _parrafo(paso.texto),
         ]
+        tabla = _tabla(paso)
+        if tabla is not None:
+            bloque += [Spacer(1, 2 * mm), tabla]
+        elementos.append(KeepTogether(bloque))
     return elementos
 
 
