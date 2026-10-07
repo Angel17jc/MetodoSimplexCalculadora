@@ -16,6 +16,11 @@ function tablaVisible(pasos: Paso[], indice: number): Paso | undefined {
     .find((paso) => paso.tabla)
 }
 
+/** Tabla del paso con tabla anterior a `paso` (para marcar las celdas que cambiaron). */
+function tablaAnterior(pasos: Paso[], paso: Paso): Paso['tabla'] {
+  return tablaVisible(pasos, paso.indice - 1)?.tabla
+}
+
 /** «Paso a paso»: una operación a la vez, con la tabla y el panel de la operación. */
 export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
   const indice = usePasoAPaso((estado) => estado.indice)
@@ -43,7 +48,9 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
       >
         {conTabla?.tabla && (
           <TablaSimplex
+            key={conTabla.indice}
             tabla={conTabla.tabla}
+            anterior={conTabla === paso ? (tablaAnterior(pasos, paso) ?? undefined) : undefined}
             resaltar={conTabla === paso ? paso.resaltar : undefined}
             titulo={`Tabla del paso ${conTabla.indice + 1}`}
           />

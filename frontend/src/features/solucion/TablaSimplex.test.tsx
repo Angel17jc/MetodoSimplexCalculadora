@@ -85,3 +85,42 @@ describe('TablaSimplex', () => {
     expect(container.querySelectorAll('[data-resaltado]')).toHaveLength(0)
   })
 })
+
+/** Caso 3 antes de la primera operación de fila. */
+const TABLA_CAMBIOS: Tabla = {
+  columnas: ['x1', 'x2', 'S1', 'S2'],
+  cj: ['3', '5', '0', '0'],
+  base: ['S1', 'S2'],
+  cb: ['0', '0'],
+  b: ['4', '12'],
+  matriz: [
+    ['1', '0', '1', '0'],
+    ['0', '2', '0', '1'],
+  ],
+  nombre_objetivo: 'Z',
+  fila_z: ['-3', '-5', '0', '0'],
+  valor_z: '0',
+}
+
+describe('TablaSimplex: celdas que cambian', () => {
+  it('marca solo los valores distintos de la tabla anterior', () => {
+    const nueva = {
+      ...TABLA_CAMBIOS,
+      b: ['4', '6'],
+      matriz: [
+        ['1', '0', '1', '0'],
+        ['0', '1', '0', '1/2'],
+      ],
+    }
+    render(<TablaSimplex tabla={nueva} anterior={TABLA_CAMBIOS} />)
+
+    const cambiadas = document.querySelectorAll('[data-cambio]')
+    expect([...cambiadas].map((celda) => celda.textContent)).toEqual(['6', '1', '1/2'])
+  })
+
+  it('sin tabla anterior no marca nada', () => {
+    render(<TablaSimplex tabla={TABLA_CAMBIOS} />)
+
+    expect(document.querySelectorAll('[data-cambio]')).toHaveLength(0)
+  })
+})

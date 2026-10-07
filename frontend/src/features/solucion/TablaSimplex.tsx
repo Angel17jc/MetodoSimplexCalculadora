@@ -10,6 +10,8 @@ interface Props {
   resaltar?: Resaltado
   /** Descripción para lectores de pantalla, por ejemplo "Tabla después del paso 12". */
   titulo?: string
+  /** Tabla del paso anterior: las celdas que cambiaron destellan un momento. */
+  anterior?: Tabla
 }
 
 const CELDA = 'border-b border-slate-200 px-3 py-1.5 text-right tabular-nums'
@@ -45,14 +47,38 @@ function color(tipo: TipoResaltado | undefined): string {
   return tipo ? COLOR[tipo] : ''
 }
 
+/** Dice si un valor cambió respecto a la tabla anterior (solo si tienen la misma forma). */
+function crearComparador(tabla: Tabla, anterior: Tabla | undefined) {
+  const comparable =
+    anterior !== undefined &&
+    anterior.columnas.join() === tabla.columnas.join() &&
+    anterior.base.length === tabla.base.length
+  return {
+    b: (fila: number) => comparable && anterior.b[fila] !== tabla.b[fila],
+    cb: (fila: number) => comparable && anterior.cb[fila] !== tabla.cb[fila],
+    base: (fila: number) => comparable && anterior.base[fila] !== tabla.base[fila],
+    celda: (fila: number, columna: number) =>
+      comparable && anterior.matriz[fila][columna] !== tabla.matriz[fila][columna],
+    filaZ: (columna: number) => comparable && anterior.fila_z[columna] !== tabla.fila_z[columna],
+    valorZ: () => comparable && anterior.valor_z !== tabla.valor_z,
+  }
+}
+
+const CAMBIO = 'motion-safe:animate-cambio'
+
 interface PropsCelda {
   tipo: TipoResaltado | undefined
+  cambio?: boolean
   children?: ReactNode
 }
 
-function Celda({ tipo, children }: PropsCelda) {
+function Celda({ tipo, cambio = false, children }: PropsCelda) {
   return (
-    <td className={`${CELDA} ${color(tipo)}`} data-resaltado={tipo}>
+    <td
+      className={`${CELDA} ${color(tipo)} ${cambio ? CAMBIO : ''}`}
+      data-resaltado={tipo}
+      data-cambio={cambio || undefined}
+    >
       {children}
       {tipo === 'pivote' && <span className="sr-only"> (pivote)</span>}
     </td>
@@ -60,9 +86,10 @@ function Celda({ tipo, children }: PropsCelda) {
 }
 
 /** Tabla simplex con Cj, Cb, Base, b, la matriz y la fila Zj − Cj. */
-export function TablaSimplex({ tabla, resaltar, titulo }: Props) {
+export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
   const nombreFilaZ = tabla.nombre_objetivo === 'Z' ? 'Zj − Cj' : 'W'
   const resaltado = crearResaltador(resaltar)
+  const cambio = crearComparador(tabla, anterior)
   const objetivo = tabla.nombre_objetivo
 
   return (
@@ -105,16 +132,29 @@ export function TablaSimplex({ tabla, resaltar, titulo }: Props) {
         <tbody>
           {tabla.base.map((basica, fila) => (
             <tr key={fila}>
-              <Celda tipo={resaltado(basica, null)}>{mostrarFraccion(tabla.cb[fila])}</Celda>
+              <Celda tipo={resaltado(basica, null)} cambio={cambio.cb(fila)}>
+                {mostrarFraccion(tabla.cb[fila])}
+              </Celda>
               <th
                 scope="row"
-                className={`${CELDA} text-center font-semibold ${color(resaltado(basica, null))}`}
+                className={[
+                  CELDA,
+                  'text-center font-semibold',
+                  color(resaltado(basica, null)),
+                  cambio.base(fila) ? CAMBIO : '',
+                ].join(' ')}
               >
                 <Variable nombre={basica} />
               </th>
-              <Celda tipo={resaltado(basica, 'b')}>{mostrarFraccion(tabla.b[fila])}</Celda>
+              <Celda tipo={resaltado(basica, 'b')} cambio={cambio.b(fila)}>
+                {mostrarFraccion(tabla.b[fila])}
+              </Celda>
               {tabla.matriz[fila].map((valor, columna) => (
-                <Celda key={columna} tipo={resaltado(basica, tabla.columnas[columna])}>
+                <Celda
+                  key={columna}
+                  tipo={resaltado(basica, tabla.columnas[columna])}
+                  cambio={cambio.celda(fila, columna)}
+                >
                   {mostrarFraccion(valor)}
                 </Celda>
               ))}
@@ -127,9 +167,15 @@ export function TablaSimplex({ tabla, resaltar, titulo }: Props) {
             <th scope="row" className={`${CELDA} text-center ${color(resaltado(objetivo, null))}`}>
               {nombreFilaZ}
             </th>
-            <Celda tipo={resaltado(objetivo, 'b')}>{mostrarFraccion(tabla.valor_z)}</Celda>
+            <Celda tipo={resaltado(objetivo, 'b')} cambio={cambio.valorZ()}>
+              {mostrarFraccion(tabla.valor_z)}
+            </Celda>
             {tabla.fila_z.map((valor, columna) => (
-              <Celda key={columna} tipo={resaltado(objetivo, tabla.columnas[columna])}>
+              <Celda
+                key={columna}
+                tipo={resaltado(objetivo, tabla.columnas[columna])}
+                cambio={cambio.filaZ(columna)}
+              >
                 {mostrarFraccion(valor)}
               </Celda>
             ))}
