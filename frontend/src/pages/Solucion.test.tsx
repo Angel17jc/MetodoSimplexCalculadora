@@ -53,6 +53,11 @@ const RESPUESTA: RespuestaResolver = {
   resultado: { variables: { x1: '4' }, holguras: { S1: '0' }, z: '4' },
 }
 
+/** Título del panel del paso actual (el registro también tiene encabezados). */
+function tituloDelPaso() {
+  return within(screen.getByRole('article')).getByRole('heading')
+}
+
 function renderizar() {
   const router = createMemoryRouter([{ path: '/solucion', element: <Solucion /> }], {
     initialEntries: ['/solucion'],
@@ -157,12 +162,12 @@ describe('Solución', () => {
 
     await userEvent.click(siguiente)
     await userEvent.click(siguiente)
-    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Entra x1')
+    expect(tituloDelPaso()).toHaveTextContent('Entra x1')
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Iteración 1')
     expect(screen.getByRole('table', { name: 'Tabla del paso 3' })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Anterior' }))
-    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Tabla inicial')
+    expect(tituloDelPaso()).toHaveTextContent('Tabla inicial')
 
     await userEvent.click(siguiente)
     await userEvent.click(siguiente)
@@ -236,6 +241,23 @@ describe('Solución', () => {
     await userEvent.keyboard('{ArrowRight}')
 
     expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+  })
+
+  it('muestra el registro de la iteración y permite volver a un paso', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const saltar = screen.getByRole('button', { name: 'Siguiente iteración' })
+    await userEvent.click(saltar)
+    await userEvent.click(saltar)
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+
+    const registro = screen.getByRole('region', { name: 'Registro de Iteración 1' })
+    const lineas = within(registro).getAllByRole('button')
+    expect(lineas.map((linea) => linea.textContent)).toEqual(['✓Entra x1', '●Sale S1'])
+    expect(lineas[1]).toHaveAttribute('aria-current', 'step')
+
+    await userEvent.click(lineas[0])
+    expect(screen.getByText('Paso 3 de 5')).toBeInTheDocument()
   })
 
   it('salta al inicio de la siguiente iteración', async () => {

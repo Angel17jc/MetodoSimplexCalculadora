@@ -1,6 +1,7 @@
 import { ControlesPaso } from '@/features/solucion/ControlesPaso'
 import { agruparPasos } from '@/features/solucion/agrupar'
 import { PanelOperacion } from '@/features/solucion/PanelOperacion'
+import { RegistroIteracion } from '@/features/solucion/RegistroIteracion'
 import { TablaSimplex } from '@/features/solucion/TablaSimplex'
 import type { Paso } from '@/lib/api/cliente'
 import { usePasoAPaso } from '@/stores/pasoAPaso'
@@ -39,7 +40,10 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
             titulo={`Tabla del paso ${conTabla.indice + 1}`}
           />
         )}
-        <PanelOperacion paso={paso} total={pasos.length} />
+        <div className="space-y-4">
+          <PanelOperacion paso={paso} total={pasos.length} />
+          {grupo && grupo.pasos.length > 1 && <RegistroIteracion grupo={grupo} />}
+        </div>
       </div>
       <ControlesPaso pasos={pasos} />
     </section>
