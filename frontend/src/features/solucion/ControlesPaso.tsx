@@ -1,9 +1,11 @@
-import { ChevronLeft, ChevronRight, SkipBack, SkipForward } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
+import { useEffect, type ReactNode } from 'react'
 
 import { inicioDelSiguienteGrupo } from '@/features/solucion/agrupar'
 import type { Paso } from '@/lib/api/cliente'
-import { usePasoAPaso } from '@/stores/pasoAPaso'
+import { MS_POR_PASO, usePasoAPaso } from '@/stores/pasoAPaso'
+
+const VELOCIDADES = [0.5, 1, 2]
 
 const BOTON =
   'inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:opacity-40'
@@ -26,10 +28,33 @@ function Boton({
 
 /** Barra del depurador: inicio, anterior, siguiente y siguiente iteración. */
 export function ControlesPaso({ pasos }: { pasos: Paso[] }) {
-  const { indice, total, inicio, anterior, siguiente, irA } = usePasoAPaso()
+  const {
+    indice,
+    total,
+    reproduciendo,
+    velocidad,
+    inicio,
+    anterior,
+    siguiente,
+    irA,
+    alternarReproduccion,
+    detener,
+    cambiarVelocidad,
+  } = usePasoAPaso()
   const alInicio = indice === 0
   const alFinal = indice >= total - 1
   const proximoGrupo = inicioDelSiguienteGrupo(pasos, indice)
+
+  // Reproducción automática: avanza un paso cada cierto tiempo y se detiene en el último.
+  useEffect(() => {
+    if (!reproduciendo) return
+    if (alFinal) {
+      detener()
+      return
+    }
+    const temporizador = setTimeout(siguiente, MS_POR_PASO / velocidad)
+    return () => clearTimeout(temporizador)
+  }, [reproduciendo, alFinal, indice, velocidad, siguiente, detener])
 
   return (
     <nav
@@ -52,6 +77,31 @@ export function ControlesPaso({ pasos }: { pasos: Paso[] }) {
         >
           Siguiente iteración <SkipForward aria-hidden className="size-4" />
         </Boton>
+        <Boton onClick={alternarReproduccion} disabled={total < 2}>
+          {reproduciendo ? (
+            <>
+              <Pause aria-hidden className="size-4" /> Pausar
+            </>
+          ) : (
+            <>
+              <Play aria-hidden className="size-4" /> Reproducir
+            </>
+          )}
+        </Boton>
+        <label className="inline-flex items-center gap-1 text-sm text-slate-600">
+          Velocidad
+          <select
+            value={velocidad}
+            onChange={(evento) => cambiarVelocidad(Number(evento.target.value))}
+            className="rounded-md border border-slate-300 bg-white px-1 py-1"
+          >
+            {VELOCIDADES.map((valor) => (
+              <option key={valor} value={valor}>
+                {valor}x
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <p aria-live="polite" className="text-sm text-slate-600 tabular-nums">
         Paso {indice + 1} de {total}

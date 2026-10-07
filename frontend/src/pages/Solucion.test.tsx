@@ -1,13 +1,13 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { agruparPasos } from '@/features/solucion/agrupar'
 import type { Paso, RespuestaResolver, TablaSimplex } from '@/lib/api/cliente'
 import { Solucion } from '@/pages/Solucion'
 import { useModelo } from '@/stores/modelo'
-import { usePasoAPaso } from '@/stores/pasoAPaso'
+import { MS_POR_PASO, usePasoAPaso } from '@/stores/pasoAPaso'
 
 const TABLA: TablaSimplex = {
   columnas: ['x1', 'S1'],
@@ -172,6 +172,50 @@ describe('Solución', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Inicio' }))
     expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+  })
+
+  describe('reproducción automática', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    function esperar(ms: number) {
+      act(() => {
+        vi.advanceTimersByTime(ms)
+      })
+    }
+
+    it('avanza sola, se detiene en el último paso y respeta la velocidad', () => {
+      useModelo.setState({ respuesta: RESPUESTA })
+      renderizar()
+
+      fireEvent.change(screen.getByRole('combobox', { name: 'Velocidad' }), {
+        target: { value: '2' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Reproducir' }))
+      expect(screen.getByRole('button', { name: 'Pausar' })).toBeInTheDocument()
+
+      esperar(MS_POR_PASO / 2)
+      expect(screen.getByText('Paso 2 de 5')).toBeInTheDocument()
+
+      for (let i = 0; i < 10; i++) esperar(MS_POR_PASO)
+      expect(screen.getByText('Paso 5 de 5')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Reproducir' })).toBeInTheDocument()
+    })
+
+    it('se puede pausar', () => {
+      useModelo.setState({ respuesta: RESPUESTA })
+      renderizar()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Reproducir' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Pausar' }))
+      esperar(MS_POR_PASO * 3)
+
+      expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+    })
   })
 
   it('salta al inicio de la siguiente iteración', async () => {
