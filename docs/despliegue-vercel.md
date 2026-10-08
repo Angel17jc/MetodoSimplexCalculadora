@@ -119,7 +119,8 @@ Con la app abierta:
 | Síntoma | Causa | Solución |
 |---|---|---|
 | La página carga pero todo falla con error de API | La función Python no se construyó | Revisar el log del despliegue: debe aparecer la instalación de `requirements.txt` |
-| En el log: `Package metadata name simplex-backend does not match given name backend` | En `requirements.txt` falta el nombre del paquete delante de la ruta | Debe decir `simplex-backend @ file:./backend` |
+| En el log: `Package metadata name … does not match given name backend` | El `name` de `backend/pyproject.toml` dejó de coincidir con la carpeta | Debe ser `name = "backend"`: uv deduce el nombre de la ruta |
+| En el log: `Distribution not found at: file:///…/file:./backend` | `requirements.txt` trae una ruta con `file:` | Debe ser solo `./backend` |
 | `…/api/v1/health` da 404 | Vercel está publicando una rama vieja, o el *Root Directory* quedó en `frontend` | Revisar **Settings → Git** y **Settings → Build** |
 | Entras a `/solucion/abc` y da 404 | Falta el rewrite del SPA | Confirmar que `vercel.json` está en la raíz y se subió |
 | *Compartir enlace* no aparece | No hay `DATABASE_URL`, o no se redeployó | Agregar la variable y volver a desplegar |
