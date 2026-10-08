@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-07 (Sprint 3 en curso)
+**Última actualización:** 2026-10-08 (Sprints 0 a 3 terminados y en línea)
 
 ## Resumen
 
@@ -16,7 +16,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 283 ✅ · frontend 106 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 283 ✅ · frontend 108 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
@@ -346,6 +346,7 @@ Rama `feature/sprint-4-entrega`, desde `develop`. Lista completa en [PLAN.md §1
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-08 | Angel17jc | Corrección vista en producción: el paso 1 ya no trae 2 variables y 3 restricciones puestas; los campos empiezan vacíos y el tamaño lo elige la persona (frontend 108 pruebas) |
 | 2026-10-08 | Angel17jc | Etiqueta `v0.3.0`; `main` y `develop` alineadas sin commits de merge; Sprint 4 replanteado (el despliegue ya está hecho) |
 | 2026-10-08 | Angel17jc | **Base de datos conectada** (Neon, región Ohio): *Compartir enlace* funciona en producción. Dos correcciones: `psycopg` pasó a dependencia normal (en Vercel no se instalan los extras) y `/health` ya no abre conexiones |
 | 2026-10-08 | Angel17jc | **La app está en línea:** <https://metodo-simplex-calculadora.vercel.app> (Vercel, rama `main`). Guía alternativa en [despliegue-render.md](despliegue-render.md) |
