@@ -20,6 +20,8 @@ dependencies = [
   # Modelos y sesión de la base de datos. La BD sigue siendo opcional: sin DATABASE_URL
   # la app funciona igual, pero el código que la usa se importa siempre.
   "sqlalchemy>=2.0.30",
+  # Controlador de PostgreSQL: hace falta en cuanto hay DATABASE_URL, también en Vercel.
+  "psycopg[binary]>=3.2",
 ]
 
 [project.optional-dependencies]
@@ -31,8 +33,8 @@ dev = [
   "scipy>=1.13",
 ]
 db = [
+  # Migraciones; solo se usan al desplegar, no en cada petición.
   "alembic>=1.13",
-  "psycopg[binary]>=3.2",
 ]
 
 [tool.setuptools.packages.find]
