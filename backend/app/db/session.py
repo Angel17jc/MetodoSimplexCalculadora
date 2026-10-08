@@ -23,7 +23,8 @@ def obtener_motor() -> Engine | None:
 
 
 def hay_base_de_datos() -> bool:
-    return obtener_motor() is not None
+    """Si hay base de datos configurada. No abre conexiones: /health debe responder siempre."""
+    return obtener_configuracion().database_url is not None
 
 
 def obtener_sesion() -> Iterator[Session]:
