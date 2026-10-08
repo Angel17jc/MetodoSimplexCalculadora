@@ -18,7 +18,9 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 **Pruebas:** backend 283 ✅ · frontend 106 ✅ · punta a punta (Playwright) 5 ✅
 
-**Siguiente paso:** Sprint 4 (entrega): móvil, accesibilidad, manual de usuario, guion de demo y despliegue en el servidor de la facultad
+**En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
+
+**Siguiente paso:** Sprint 4 (entrega): móvil, accesibilidad, manual de usuario y guion de demo
 
 ---
 
@@ -309,7 +311,8 @@ Decisiones:
 
 | Fecha | Quién | Qué |
 |---|---|---|
-| 2026-10-08 | Angel17jc | **La app está en línea:** <https://metodo-simplex-calculadora.vercel.app> (Vercel, rama `main`, sin base de datos todavía). Guía alternativa en [despliegue-render.md](despliegue-render.md) |
+| 2026-10-08 | Angel17jc | **Base de datos conectada** (Neon, región Ohio): *Compartir enlace* funciona en producción. Dos correcciones: `psycopg` pasó a dependencia normal (en Vercel no se instalan los extras) y `/health` ya no abre conexiones |
+| 2026-10-08 | Angel17jc | **La app está en línea:** <https://metodo-simplex-calculadora.vercel.app> (Vercel, rama `main`). Guía alternativa en [despliegue-render.md](despliegue-render.md) |
 | 2026-10-07 | Angel17jc | Despliegue: `develop` llevado a `main` con el Sprint 3 completo (283 pruebas de backend, 106 de frontend y 5 de punta a punta) |
 | 2026-10-07 | Angel17jc | Despliegue en internet preparado: `vercel.json`, `api/index.py` y la [guía de Vercel](despliegue-vercel.md); Swagger pasa a `/api/v1/docs` |
 | 2026-10-07 | Angel17jc | **Sprint 3 completado:** guardar y compartir por enlace (SQLite en pruebas, PostgreSQL opcional en producción) y las 3 pruebas Playwright de exportar e importar |
