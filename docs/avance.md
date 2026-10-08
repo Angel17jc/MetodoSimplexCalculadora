@@ -14,13 +14,13 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | `develop` y `main` |
 | 2 · Dos Fases | 🔄 Casi completo: motor 18 de 19 (falta comparar con la referencia), frontend 13 de 13 | `develop` y `main` (llevado a `main` el 2026-10-07) |
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
-| 4 · Entrega | ⬜ Pendiente | — |
+| 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
 **Pruebas:** backend 283 ✅ · frontend 106 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** Sprint 4 (entrega): móvil, accesibilidad, manual de usuario y guion de demo
+**Siguiente paso:** empezar el Sprint 4 por `feat(frontend): adaptar formulario a móvil` (ver la sección del Sprint 4, más abajo)
 
 ---
 
@@ -307,10 +307,46 @@ Decisiones:
 
 ---
 
+## Sprint 4 · Entrega — ⬜ Pendiente
+
+Rama `feature/sprint-4-entrega`, desde `develop`. Lista completa en [PLAN.md §18](../PLAN.md#plan-de-commits).
+
+**El despliegue ya no es parte de este sprint:** la app está en línea en <https://metodo-simplex-calculadora.vercel.app> desde el 2026-10-08.
+
+### Qué falta, en orden
+
+| # | Commit | Por qué |
+|---|---|---|
+| 1 | `feat(frontend): adaptar formulario a móvil` | La cuadrícula de coeficientes no entra en una pantalla de teléfono |
+| 2 | `feat(frontend): adaptar paso a paso a móvil` | La tabla debe poder desplazarse sin que se desplace toda la página |
+| 3 | `fix(frontend): mejorar etiquetas, foco y contraste` | Accesibilidad: etiqueta en cada campo, foco visible y contraste AA |
+| 4 | `test(frontend): probar flujo completo en móvil con Playwright` | Dejarlo comprobado, no solo mirado |
+| 5 | `perf(simplex): reducir tamaño de respuesta para 6 × 6` | Un problema 6 × 6 genera muchos pasos; medir y aligerar si hace falta |
+| 6 | `test(simplex): comparar ejemplo del profesor Max con la referencia` | Cierra el único pendiente del Sprint 2 |
+| 7 | `docs: agregar manual de usuario` | Para el profesor y los estudiantes |
+| 8 | `docs: agregar guion de demo` | Qué mostrar en la sustentación y en qué orden |
+| 9 | `chore(release): publicar versión 1.0.0` | Etiqueta `v1.0.0` |
+
+### Tareas del equipo (no son de programar)
+
+- [ ] Meter el ejemplo del profesor (Max y Min) en la [calculadora de referencia](https://www.plandemejora.com/calculadora-metodo-simplex-online/) y copiar sus tablas: hacen falta para el commit 6.
+- [ ] Abrir un PDF exportado y revisarlo a ojo.
+- [ ] Confirmar con el profesor el límite de 6 × 6 y la numeración de holguras y artificiales.
+- [ ] Opcional: pedir a la facultad los datos del servidor; solo si lo dan, se hacen los dos commits de Docker.
+
+### Versiones publicadas
+
+| Etiqueta | Commit | Qué incluye |
+|---|---|---|
+| `v0.3.0` | `22b4239` | Sprints 0 a 3, desplegado en Vercel con base de datos en Neon |
+
+---
+
 ## Historial
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-08 | Angel17jc | Etiqueta `v0.3.0`; `main` y `develop` alineadas sin commits de merge; Sprint 4 replanteado (el despliegue ya está hecho) |
 | 2026-10-08 | Angel17jc | **Base de datos conectada** (Neon, región Ohio): *Compartir enlace* funciona en producción. Dos correcciones: `psycopg` pasó a dependencia normal (en Vercel no se instalan los extras) y `/health` ya no abre conexiones |
 | 2026-10-08 | Angel17jc | **La app está en línea:** <https://metodo-simplex-calculadora.vercel.app> (Vercel, rama `main`). Guía alternativa en [despliegue-render.md](despliegue-render.md) |
 | 2026-10-07 | Angel17jc | Despliegue: `develop` llevado a `main` con el Sprint 3 completo (283 pruebas de backend, 106 de frontend y 5 de punta a punta) |
