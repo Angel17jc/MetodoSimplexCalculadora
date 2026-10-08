@@ -10,7 +10,26 @@ Cada cambio, por mínimo que sea, va en **su propio commit**. Un commit hace una
 |---|---|
 | `develop` | **Rama por defecto del repositorio.** Integración de lo terminado; al clonar, caes aquí. |
 | `feature/sprint-N-tema` | Trabajo diario. Se crea desde `develop` y vuelve a `develop` con Pull Request. |
-| `main` | Solo despliegue. Recibe merges de `develop` al terminar un sprint; no se trabaja sobre ella. |
+| `main` | Solo despliegue (Vercel publica desde aquí). Recibe `develop` al cerrar un sprint; no se trabaja sobre ella. |
+
+### Llevar `develop` a `main`
+
+Siempre **sin commit de merge**, para que las dos ramas queden en el mismo commit y ninguna aparezca "por delante" de la otra:
+
+```bash
+git switch main
+git pull
+git merge --ff-only develop
+git push
+git switch develop
+```
+
+Si quieres marcar el despliegue, usa una etiqueta en vez de un commit de merge:
+
+```bash
+git tag -a v0.3.0 -m "Sprint 3: exportar e importar"
+git push origin v0.3.0
+```
 
 ```bash
 git clone https://github.com/Angel17jc/MetodoSimplexCalculadora.git
