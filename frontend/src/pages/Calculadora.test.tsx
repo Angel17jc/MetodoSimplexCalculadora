@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { crearModelo } from '@/features/modelo/modelo'
 import { rutas } from '@/router.tsx'
 import { useModelo } from '@/stores/modelo'
 
@@ -98,6 +99,28 @@ describe('Calculadora', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
+  })
+
+  it('empieza con los campos de tamaño vacíos', async () => {
+    renderizar()
+
+    expect(await screen.findByLabelText('Cantidad de Variables:')).toHaveValue(null)
+    expect(screen.getByLabelText('Cantidad de Restricciones:')).toHaveValue(null)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Generar Modelo' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Escribe entre 1 y 6 variables y entre 1 y 6 restricciones.',
+    )
+    expect(screen.queryByRole('textbox', { name: /función objetivo/ })).not.toBeInTheDocument()
+  })
+
+  it('muestra el tamaño del modelo que ya está cargado', async () => {
+    useModelo.setState({ modelo: crearModelo({ variables: 4, restricciones: 2 }), version: 1 })
+    renderizar()
+
+    expect(await screen.findByLabelText('Cantidad de Variables:')).toHaveValue(4)
+    expect(screen.getByLabelText('Cantidad de Restricciones:')).toHaveValue(2)
   })
 
   it('genera la cuadrícula con el tamaño elegido', async () => {
