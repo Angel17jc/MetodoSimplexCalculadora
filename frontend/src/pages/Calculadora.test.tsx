@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -45,8 +45,22 @@ function campo(nombre: string) {
   return screen.getByRole('textbox', { name: nombre })
 }
 
-async function escribirCaso3() {
+/**
+ * Paso 1: los campos empiezan vacíos, así que hay que escribir el tamaño antes de generar.
+ * Se rellenan con `fireEvent` porque el tamaño no es lo que prueba cada caso y teclear es lento.
+ */
+async function generarModelo(variables = '2', restricciones = '3') {
+  fireEvent.change(await screen.findByLabelText('Cantidad de Variables:'), {
+    target: { value: variables },
+  })
+  fireEvent.change(screen.getByLabelText('Cantidad de Restricciones:'), {
+    target: { value: restricciones },
+  })
   await userEvent.click(screen.getByRole('button', { name: 'Generar Modelo' }))
+}
+
+async function escribirCaso3() {
+  await generarModelo()
   for (const [columna, valor] of OBJETIVO_CASO_3.entries()) {
     await userEvent.type(campo(`Coeficiente de X${columna + 1} en la función objetivo`), valor)
   }
@@ -89,7 +103,7 @@ describe('Calculadora', () => {
   it('genera la cuadrícula con el tamaño elegido', async () => {
     renderizar()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Generar Modelo' }))
+    await generarModelo()
 
     expect(screen.getAllByRole('textbox', { name: /función objetivo/ })).toHaveLength(2)
     expect(screen.getAllByRole('combobox', { name: /Signo de la restricción/ })).toHaveLength(3)
@@ -101,8 +115,8 @@ describe('Calculadora', () => {
     const variables = await screen.findByLabelText('Cantidad de Variables:')
     const restricciones = screen.getByLabelText('Cantidad de Restricciones:')
 
-    await userEvent.clear(variables)
     await userEvent.type(variables, '7')
+    await userEvent.type(restricciones, '6')
     await userEvent.click(screen.getByRole('button', { name: 'Generar Modelo' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -111,8 +125,6 @@ describe('Calculadora', () => {
 
     await userEvent.clear(variables)
     await userEvent.type(variables, '6')
-    await userEvent.clear(restricciones)
-    await userEvent.type(restricciones, '6')
     await userEvent.click(screen.getByRole('button', { name: 'Generar Modelo' }))
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -122,7 +134,7 @@ describe('Calculadora', () => {
 
   it('avisa la variable artificial al elegir ≥ o =', async () => {
     renderizar()
-    await userEvent.click(await screen.findByRole('button', { name: 'Generar Modelo' }))
+    await generarModelo()
     const aviso = 'Esta restricción usará variable artificial (Dos Fases).'
     expect(screen.queryByText(aviso)).not.toBeInTheDocument()
 
@@ -139,7 +151,7 @@ describe('Calculadora', () => {
 
   it('conserva los valores al volver a generar con otro tamaño', async () => {
     renderizar()
-    await userEvent.click(await screen.findByRole('button', { name: 'Generar Modelo' }))
+    await generarModelo()
     await userEvent.type(campo('Coeficiente de X1 en la función objetivo'), '10')
 
     await userEvent.clear(screen.getByLabelText('Cantidad de Variables:'))
@@ -152,7 +164,7 @@ describe('Calculadora', () => {
 
   it('no envía el modelo si una celda no es un número', async () => {
     renderizar()
-    await userEvent.click(await screen.findByRole('button', { name: 'Generar Modelo' }))
+    await generarModelo()
     await userEvent.type(campo('Coeficiente de X1 en la función objetivo'), 'abc')
 
     await userEvent.click(screen.getByRole('button', { name: 'Resolver' }))
@@ -163,7 +175,6 @@ describe('Calculadora', () => {
 
   it('envía el caso 3 a /resolver y abre la solución', async () => {
     renderizar()
-    await screen.findByRole('button', { name: 'Generar Modelo' })
     await escribirCaso3()
 
     await userEvent.click(screen.getByRole('button', { name: 'Resolver' }))
@@ -185,7 +196,7 @@ describe('Calculadora', () => {
   it('muestra el mensaje del backend si no puede resolver', async () => {
     responderResolver({ detail: 'Hay restricciones ≥: se usarán Dos Fases' }, 501)
     renderizar()
-    await userEvent.click(await screen.findByRole('button', { name: 'Generar Modelo' }))
+    await generarModelo()
 
     await userEvent.click(screen.getByRole('button', { name: 'Resolver' }))
 

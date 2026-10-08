@@ -14,10 +14,15 @@ function leerCantidad(texto: string, maximo: number): number | null {
   return Number.isInteger(numero) && numero >= 1 && numero <= maximo ? numero : null
 }
 
-/** Paso 1: cantidad de variables y de restricciones. Se rearma (con `key`) al limpiar. */
+/**
+ * Paso 1: cantidad de variables y de restricciones. Se rearma (con `key`) al limpiar.
+ *
+ * Los campos empiezan vacíos: el tamaño lo elige la persona, no la aplicación. Solo traen
+ * valores cuando ya hay un modelo (al volver al paso 1, importar un archivo o abrir un ejemplo).
+ */
 export function PasoTamano({ tamano, onGenerar, onLimpiar }: Props) {
-  const [variables, setVariables] = useState(String(tamano?.variables ?? 2))
-  const [restricciones, setRestricciones] = useState(String(tamano?.restricciones ?? 3))
+  const [variables, setVariables] = useState(tamano ? String(tamano.variables) : '')
+  const [restricciones, setRestricciones] = useState(tamano ? String(tamano.restricciones) : '')
   const [error, setError] = useState<string | null>(null)
 
   function generar(evento: FormEvent) {
@@ -47,6 +52,7 @@ export function PasoTamano({ tamano, onGenerar, onLimpiar }: Props) {
             type="number"
             min={1}
             max={MAX_VARIABLES}
+            placeholder="0"
             value={variables}
             onChange={(evento) => setVariables(evento.target.value)}
             className={campo}
@@ -59,6 +65,7 @@ export function PasoTamano({ tamano, onGenerar, onLimpiar }: Props) {
             type="number"
             min={1}
             max={MAX_RESTRICCIONES}
+            placeholder="0"
             value={restricciones}
             onChange={(evento) => setRestricciones(evento.target.value)}
             className={campo}
