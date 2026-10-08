@@ -4,6 +4,8 @@ Calculadora web del **método simplex** (simplex normal y **Dos Fases**) para **
 
 > Proyecto de la asignatura Investigación de Operaciones.
 
+**En línea:** <https://metodo-simplex-calculadora.vercel.app>
+
 ## Estado
 
 | Sprint | Estado |
@@ -179,5 +181,6 @@ Si cambias la API: regenera `openapi.json` y después los tipos del frontend. La
 - [PLAN.md](PLAN.md): alcance, algoritmo, arquitectura, sprints y plan de commits.
 - [CONTRIBUTING.md](CONTRIBUTING.md): ramas, convención de commits y revisiones.
 - [docs/wireframes.md](docs/wireframes.md): bocetos de las pantallas.
-- [docs/despliegue-vercel.md](docs/despliegue-vercel.md): publicar la app en internet con Vercel y Neon (gratis).
+- [docs/despliegue-vercel.md](docs/despliegue-vercel.md): publicar la app en internet con Vercel y Neon (gratis). **Es el despliegue que está en uso.**
+- [docs/despliegue-render.md](docs/despliegue-render.md): alternativa con Render (Docker) y Neon.
 - [docs/despliegue.md](docs/despliegue.md): instalación con Docker en el servidor de la facultad.
