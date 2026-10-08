@@ -831,7 +831,7 @@ Cada sprint dura 1–2 semanas según el calendario del curso.
 | **1 · Simplex normal** | Fracciones, forma extendida, operaciones de fila, reglas Max/Min, explicador | Asistente 3 pasos; `TablaSimplex`; `PanelOperacion` | Caso 3 se ve operación por operación. ✅ **Completado el 2026-09-30** |
 | **2 · Dos Fases** | Fase 1 (W = −ΣA), transición, Fase 2, casos especiales, empates | `ControlesPaso`, acordeón, reproducción automática | Casos 1–12 pasan; el ejemplo del profesor coincide con la referencia |
 | **3 · Exportar e importar** | JSON, `/importar`, PDF con ReportLab; BD y enlaces | Botones exportar/importar, historial local, ejemplos | Caso 13 pasa; PDF revisado por el profesor |
-| **4 · Entrega** | Pruebas de rendimiento; despliegue en hosting de la facultad | Accesibilidad, móvil, Playwright | Funciona en el servidor de la facultad; manual y demo |
+| **4 · Entrega** | Rendimiento con 6 × 6; comparación con la calculadora de referencia | Móvil, accesibilidad y Playwright | La app en línea se usa bien desde el teléfono; manual y guion de demo listos; versión `v1.0.0` |
 
 ### Flujo de trabajo con Git
 
@@ -1132,18 +1132,43 @@ Rama `feature/sprint-3-exportar-importar`.
 
 Rama `feature/sprint-4-entrega`.
 
+> **Actualizado el 2026-10-08:** la app ya está publicada en <https://metodo-simplex-calculadora.vercel.app> (Vercel + Neon). El despliegue dejó de ser una tarea de este sprint y lo del servidor de la facultad queda como opcional.
+
+**Móvil y accesibilidad** (lo más visible: el profesor puede abrir el enlace desde el teléfono)
+
 | Commit |
 |---|
 | `feat(frontend): adaptar formulario a móvil` |
 | `feat(frontend): adaptar paso a paso a móvil` |
 | `fix(frontend): mejorar etiquetas, foco y contraste` |
 | `test(frontend): probar flujo completo en móvil con Playwright` |
+
+**Rendimiento**
+
+| Commit |
+|---|
 | `perf(simplex): reducir tamaño de respuesta para 6 × 6` |
+
+**Cerrar el pendiente del Sprint 2**
+
+| Commit |
+|---|
+| `test(simplex): comparar ejemplo del profesor Max con la referencia` (primero hay que copiar las tablas de la calculadora de referencia) |
+
+**Entrega**
+
+| Commit |
+|---|
 | `docs: agregar manual de usuario` |
 | `docs: agregar guion de demo` |
+| `chore(release): publicar versión 1.0.0` |
+
+**Solo si la facultad entrega el servidor** (opcional)
+
+| Commit |
+|---|
 | `build: ajustar docker-compose.prod.yml al servidor de la facultad` |
 | `docs: registrar datos del despliegue en la facultad` |
-| `chore(release): publicar versión 1.0.0` |
 
 Los Sprints 1–4 pueden ganar commits al empezar cada uno; la regla es la misma: un cambio, un commit.
 
