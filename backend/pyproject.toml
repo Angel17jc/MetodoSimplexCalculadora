@@ -3,7 +3,10 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "simplex-backend"
+# Debe coincidir con el nombre de la carpeta: al desplegar en Vercel, uv deduce el
+# nombre del paquete de la ruta ("backend") y si no coincide falla la instalación.
+# El paquete que se importa sigue siendo `app`.
+name = "backend"
 version = "0.1.0"
 description = "API y motor del método simplex paso a paso"
 requires-python = ">=3.11"

@@ -1,6 +1,4 @@
 # Dependencias de la función Python de Vercel (api/index.py).
-# Instala el backend como paquete: sus dependencias salen de backend/pyproject.toml.
-#
-# El nombre va delante a propósito: uv deduce el nombre del paquete de la carpeta
-# ("backend") y, sin esto, choca con el del proyecto ("simplex-backend") y falla el build.
-simplex-backend @ file:./backend
+# Instala la carpeta backend como paquete; sus dependencias salen de backend/pyproject.toml.
+# El nombre del paquete es "backend" justamente para que esta ruta funcione tal cual.
+./backend
