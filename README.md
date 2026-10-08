@@ -4,7 +4,7 @@ Calculadora web del **método simplex** (simplex normal y **Dos Fases**) para **
 
 > Proyecto de la asignatura Investigación de Operaciones.
 
-**En línea:** <https://metodo-simplex-calculadora.vercel.app>
+**En línea:** <https://metodo-simplex-calculadora.vercel.app> · desplegado en Vercel desde `main`, con base de datos en Neon (guardar y compartir por enlace activados).
 
 ## Estado
 
