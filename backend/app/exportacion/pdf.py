@@ -221,8 +221,11 @@ def _numero(valor: Fraction) -> str:
 
 
 def _filas_de_la_tabla(tabla: TablaSimplex) -> list[list[str]]:
-    """Cj arriba, una fila por restricción y la fila Z abajo, como se escribe a mano."""
-    encabezado_cj = ["", "Cj →", ""] + [_numero(valor) for valor in tabla.cj]
+    """Cj arriba, una fila por restricción y la fila Z abajo, como se escribe a mano.
+
+    Las celdas se dibujan tal cual (no son Paragraph): solo se cambian los símbolos.
+    """
+    encabezado_cj = ["", sustituir_simbolos("Cj →"), ""] + [_numero(valor) for valor in tabla.cj]
     encabezado = ["Base", "Cb", "b(X0)"] + [texto_pdf(nombre) for nombre in tabla.columnas]
     filas = [
         [texto_pdf(tabla.base[i]), _numero(tabla.cb[i]), _numero(tabla.b[i])]
