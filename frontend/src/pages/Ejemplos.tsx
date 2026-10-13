@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { mensajeError } from '@/features/modelo/mensajeError'
 import { api, type Ejemplo, type Problema } from '@/lib/api/cliente'
 import { registrar } from '@/lib/historial'
+import { useTitulo } from '@/lib/titulo'
 import { useModelo } from '@/stores/modelo'
 
 const BOTON =
@@ -11,6 +12,7 @@ const BOTON =
   'hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60'
 
 export function Ejemplos() {
+  useTitulo('Ejemplos')
   const navegar = useNavigate()
   const cargarProblema = useModelo((estado) => estado.cargarProblema)
   const guardarRespuesta = useModelo((estado) => estado.guardarRespuesta)

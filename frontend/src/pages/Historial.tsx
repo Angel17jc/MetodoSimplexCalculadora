@@ -6,6 +6,7 @@ import { mensajeError } from '@/features/modelo/mensajeError'
 import { ESTADO } from '@/features/solucion/estado'
 import { api } from '@/lib/api/cliente'
 import { type EntradaHistorial, leerHistorial, limpiarHistorial, quitar, registrar } from '@/lib/historial'
+import { useTitulo } from '@/lib/titulo'
 import { useModelo } from '@/stores/modelo'
 
 const BOTON =
@@ -18,6 +19,7 @@ function fechaLegible(iso: string): string {
 }
 
 export function Historial() {
+  useTitulo('Historial')
   const [entradas, setEntradas] = useState<EntradaHistorial[]>(() => leerHistorial())
   const navegar = useNavigate()
   const cargarProblema = useModelo((estado) => estado.cargarProblema)

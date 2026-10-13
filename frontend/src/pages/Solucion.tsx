@@ -7,6 +7,8 @@ import { BotonesExportar } from '@/features/solucion/BotonesExportar'
 import { CompartirEnlace } from '@/features/solucion/CompartirEnlace'
 import { ResumenSolucion } from '@/features/solucion/ResumenSolucion'
 import { api } from '@/lib/api/cliente'
+import { tituloDe } from '@/lib/historial'
+import { useTitulo } from '@/lib/titulo'
 import { VistaCompleta } from '@/features/solucion/VistaCompleta'
 import { VistaPasoAPaso } from '@/features/solucion/VistaPasoAPaso'
 import { useModelo } from '@/stores/modelo'
@@ -28,6 +30,7 @@ export function Solucion() {
   const reiniciar = usePasoAPaso((estado) => estado.reiniciar)
   const [modo, setModo] = useState<Modo>('paso')
   const { decimales, alternarDecimales } = useVista()
+  useTitulo(respuesta ? tituloDe(respuesta.problema) : 'Solución')
 
   // Con /solucion/:slug se abre un problema que alguien compartió.
   const compartido = useQuery({
