@@ -76,6 +76,13 @@ export function ControlesPaso({ pasos }: { pasos: Paso[] }) {
       aria-label="Controles del paso a paso"
       className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white/95 p-3 shadow-sm backdrop-blur"
     >
+      {/* Cuánto queda del desarrollo. El dato en palabras ya lo da «Paso X de Y». */}
+      <div aria-hidden="true" className="h-1 w-full overflow-hidden rounded-full bg-slate-200">
+        <div
+          className="h-full rounded-full bg-slate-900 motion-safe:transition-[width]"
+          style={{ width: `${total > 0 ? ((indice + 1) / total) * 100 : 0}%` }}
+        />
+      </div>
       <div className="flex flex-wrap gap-2">
         <Boton onClick={inicio} disabled={alInicio}>
           <SkipBack aria-hidden className="size-4" /> Inicio
