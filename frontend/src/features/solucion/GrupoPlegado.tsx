@@ -3,21 +3,42 @@ import { ChevronRight } from 'lucide-react'
 import type { Grupo } from '@/features/solucion/agrupar'
 import { usePasoAPaso } from '@/stores/pasoAPaso'
 
-/** Una iteración (o fase) plegada: al abrirla se ven sus pasos, y cada uno lleva a ese paso. */
-export function GrupoPlegado({ grupo }: { grupo: Grupo }) {
+interface Props {
+  grupo: Grupo
+  abierto: boolean
+  onAlternar: () => void
+}
+
+/**
+ * Una iteración (o fase) plegada: al abrirla se ven sus pasos, y cada uno lleva a ese paso.
+ *
+ * Quién está abierto lo decide `VistaPasoAPaso`, para que nunca haya dos grupos abiertos.
+ */
+export function GrupoPlegado({ grupo, abierto, onAlternar }: Props) {
   const irA = usePasoAPaso((estado) => estado.irA)
   const cantidad = grupo.pasos.length
+  const idContenido = `grupo-${grupo.pasos[0].indice}`
 
   return (
-    <details className="group rounded-md border border-slate-200 bg-white">
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
-        <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
+    <div className="rounded-md border border-slate-200 bg-white">
+      <button
+        type="button"
+        aria-expanded={abierto}
+        aria-controls={idContenido}
+        onClick={onAlternar}
+        className="flex w-full items-center gap-2 px-3 py-2 text-left font-medium text-slate-700 hover:bg-slate-50"
+      >
+        <ChevronRight aria-hidden className={`size-4 ${abierto ? 'rotate-90' : ''}`} />
         {grupo.titulo}
         <span className="text-sm font-normal text-slate-500">
           ({cantidad} {cantidad === 1 ? 'paso' : 'pasos'})
         </span>
-      </summary>
-      <ol className="space-y-1 border-t border-slate-200 px-3 py-2 text-sm">
+      </button>
+      <ol
+        id={idContenido}
+        hidden={!abierto}
+        className="space-y-1 border-t border-slate-200 px-3 py-2 text-sm"
+      >
         {grupo.pasos.map((paso) => (
           <li key={paso.indice}>
             <button
@@ -30,6 +51,6 @@ export function GrupoPlegado({ grupo }: { grupo: Grupo }) {
           </li>
         ))}
       </ol>
-    </details>
+    </div>
   )
 }
