@@ -56,6 +56,12 @@ const RESPUESTA: RespuestaResolver = {
   resultado: { variables: { x1: '4' }, holguras: { S1: '0' }, z: '4' },
 }
 
+/** Lista de pasos que controla el botón de un grupo plegado (`aria-controls`). */
+function contenidoDe(boton: HTMLElement): HTMLElement {
+  const id = boton.getAttribute('aria-controls')
+  return document.getElementById(id ?? '')!
+}
+
 /** Título del panel del paso actual (el registro también tiene encabezados). */
 function tituloDelPaso() {
   return within(screen.getByRole('article')).getByRole('heading')
@@ -311,6 +317,45 @@ describe('Solución', () => {
     await userEvent.click(plegados[0])
     await userEvent.click(screen.getByRole('button', { name: '1. Modelo original' }))
     expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+  })
+
+  it('al abrir un grupo plegado cierra el que estaba abierto', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const saltar = screen.getByRole('button', { name: 'Siguiente iteración' })
+    await userEvent.click(saltar)
+    await userEvent.click(saltar)
+    // Anclado al principio: «2. Tabla inicial» es el paso dentro del grupo, no el grupo.
+    const planteamiento = screen.getByRole('button', { name: /^Planteamiento/ })
+    const tablaInicial = screen.getByRole('button', { name: /^Tabla inicial/ })
+
+    await userEvent.click(planteamiento)
+    expect(planteamiento).toHaveAttribute('aria-expanded', 'true')
+    expect(contenidoDe(planteamiento)).not.toHaveAttribute('inert')
+
+    await userEvent.click(tablaInicial)
+
+    expect(tablaInicial).toHaveAttribute('aria-expanded', 'true')
+    expect(planteamiento).toHaveAttribute('aria-expanded', 'false')
+    expect(contenidoDe(planteamiento)).toHaveAttribute('inert')
+
+    // Pulsar el que ya está abierto lo cierra.
+    await userEvent.click(tablaInicial)
+    expect(tablaInicial).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('al cambiar de iteración cierra el grupo que estaba abierto', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const saltar = screen.getByRole('button', { name: 'Siguiente iteración' })
+    await userEvent.click(saltar)
+    await userEvent.click(saltar)
+    await userEvent.click(screen.getByRole('button', { name: /^Planteamiento/ }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Inicio' }))
+
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { expanded: true })).toHaveLength(0)
   })
 
   it('con Dos Fases muestra pestañas que llevan al inicio de cada fase', async () => {
