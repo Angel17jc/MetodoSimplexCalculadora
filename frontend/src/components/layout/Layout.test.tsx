@@ -48,6 +48,27 @@ describe('navegación', () => {
     expect(await screen.findByText('API conectada')).toBeInTheDocument()
   })
 
+  it('muestra los autores y el repositorio en el pie de página', async () => {
+    renderizarEn('/calculadora')
+
+    expect(await screen.findByRole('link', { name: /Angel Conforme Anchundia/ })).toHaveAttribute(
+      'href',
+      'https://github.com/Angel17jc',
+    )
+    expect(screen.getByRole('link', { name: /Antonio Medranda Flores/ })).toHaveAttribute(
+      'href',
+      'https://github.com/AntonioMedranda10',
+    )
+    expect(screen.getByRole('link', { name: /Yeiker López Pachay/ })).toHaveAttribute(
+      'href',
+      'https://github.com/Yeiker-Lopez',
+    )
+    expect(screen.getByRole('link', { name: 'Código en GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/Angel17jc/MetodoSimplexCalculadora',
+    )
+  })
+
   it('muestra una página para direcciones que no existen', async () => {
     renderizarEn('/no-existe')
 
