@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { mensajeError } from '@/features/modelo/mensajeError'
@@ -7,7 +7,7 @@ import { BotonesExportar } from '@/features/solucion/BotonesExportar'
 import { CompartirEnlace } from '@/features/solucion/CompartirEnlace'
 import { ResumenSolucion } from '@/features/solucion/ResumenSolucion'
 import { api } from '@/lib/api/cliente'
-import { tituloDe } from '@/lib/historial'
+import { leerHistorial, tituloDe } from '@/lib/historial'
 import { useTitulo } from '@/lib/titulo'
 import { VistaCompleta } from '@/features/solucion/VistaCompleta'
 import { VistaPasoAPaso } from '@/features/solucion/VistaPasoAPaso'
@@ -46,6 +46,17 @@ export function Solucion() {
     }
   }, [compartido.data, cargarProblema, guardarRespuesta])
 
+  // Al recargar la página se pierde la solución, que vive en memoria. El historial sí sobrevive,
+  // así que se ofrece volver a resolver el último problema en vez de dejar la pantalla vacía.
+  const ultimo = useMemo(() => leerHistorial()[0], [])
+  const reabrir = useMutation({
+    mutationFn: api.resolver,
+    onSuccess: (datos) => {
+      cargarProblema(datos.problema)
+      guardarRespuesta(datos)
+    },
+  })
+
   // Cada solución nueva empieza en el primer paso.
   useEffect(() => {
     if (respuesta) reiniciar(respuesta.pasos.length)
@@ -68,12 +79,32 @@ export function Solucion() {
           </p>
         )}
         {!slug && (
-          <p className="text-slate-600">
-            Todavía no hay un problema resuelto.{' '}
-            <Link to="/calculadora" className="font-medium text-slate-900 underline">
-              Ir a la calculadora
-            </Link>
-          </p>
+          <>
+            <p className="text-slate-600">
+              Todavía no hay un problema resuelto.{' '}
+              <Link to="/calculadora" className="font-medium text-slate-900 underline">
+                Ir a la calculadora
+              </Link>
+            </p>
+            {ultimo && (
+              <p className="text-slate-600">
+                ¿Recargaste la página?{' '}
+                <button
+                  type="button"
+                  onClick={() => reabrir.mutate(ultimo.problema)}
+                  disabled={reabrir.isPending}
+                  className="font-medium text-slate-900 underline disabled:no-underline disabled:opacity-60"
+                >
+                  {reabrir.isPending ? 'Resolviendo…' : `Volver a abrir «${ultimo.titulo}»`}
+                </button>
+              </p>
+            )}
+            {reabrir.isError && (
+              <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
+                {mensajeError(reabrir.error)}
+              </p>
+            )}
+          </>
         )}
       </section>
     )
