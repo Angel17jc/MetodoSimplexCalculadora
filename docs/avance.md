@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-08 (Sprints 0 a 3 terminados y en línea)
+**Última actualización:** 2026-10-13 (revisión del profesor; mejoras de interfaz en `develop`)
 
 ## Resumen
 
@@ -16,11 +16,11 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 283 ✅ · frontend 108 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 283 ✅ · frontend 111 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** empezar el Sprint 4 por `feat(frontend): adaptar formulario a móvil` (ver la sección del Sprint 4, más abajo)
+**Siguiente paso:** esperar la respuesta del profesor sobre qué agregar a la tabla e integrar `feature/sprint-4-columnas-tabla` a `develop` (ver *Revisión del profesor*, más abajo)
 
 ---
 
@@ -313,6 +313,34 @@ Rama `feature/sprint-4-entrega`, desde `develop`. Lista completa en [PLAN.md §1
 
 **El despliegue ya no es parte de este sprint:** la app está en línea en <https://metodo-simplex-calculadora.vercel.app> desde el 2026-10-08.
 
+### Revisión del profesor (2026-10-09)
+
+Probó la calculadora con un ejercicio de clase (**Max x1 + 2x2; x1 + 3x2 ≤ 9; 2x1 + x2 ≤ 8**, PDF `max-x1-2x2.pdf`) y dijo que **la resolución está bien**. Pidió dos cosas: **cambiar de posición las columnas** y **agregar ciertas cosas necesarias**.
+
+- **Comprobado:** ese mismo ejercicio en la [calculadora de referencia](https://www.plandemejora.com/calculadora-metodo-simplex-online/) da **las mismas tres tablas**, con las mismas fracciones y Z = 7. La referencia ordena `Cb | Base | X1 | X2 | S1 | S2 | R`: el lado derecho va al final y lo llama **R**.
+- **Columnas:** ya está hecho en la rama `feature/sprint-4-columnas-tabla` (Yeiker-Lopez), **pendiente de integrar a `develop`**.
+- **Lo que falta:** saber qué hay que agregar. Se le mandaron preguntas concretas (orden exacto de columnas, columna de razón, fila `Zj` aparte, nombre de cada fila, cómo titular el lado derecho y la fila Z, y si en la Fase 1 va igual).
+
+### Mejoras de interfaz (2026-10-13)
+
+En `develop`, mientras llega la respuesta del profesor:
+
+| Commit | Qué | Responsable | Hash |
+|---|---|---|---|
+| `feat(frontend): agregar al pie de página los autores y el repositorio` | Pie con los tres nombres y su usuario de GitHub | Angel17jc | `4c15458` |
+| `test(frontend): probar los autores del pie de página` | | Angel17jc | `2ca672b` |
+| `fix(frontend): evitar que el separador del pie quede al inicio de línea` | En el teléfono los «·» saltaban de línea | Angel17jc | `8ff3274` |
+| `feat(frontend): poner un título de pestaña en cada pantalla` | «Max x1 + 2x2 · Simplex Paso a Paso» | Angel17jc | `55b239e` |
+| `test(frontend): probar el título de pestaña de cada pantalla` | | Angel17jc | `2a8e844` |
+| `feat(frontend): mostrar una barra de avance en los controles del paso a paso` | Cuánto falta del desarrollo, de un vistazo | Angel17jc | `e9f598e` |
+| `fix(frontend): quitar del pie el enlace al repositorio` | Decisión del equipo: no se publica el enlace | Angel17jc | `ebcce49` |
+| `feat(frontend): ofrecer volver a abrir el último problema al recargar` | Al recargar `/solucion` la pantalla quedaba vacía | Angel17jc | `9a163e2` |
+| `test(frontend): probar que se puede volver a abrir el último problema` | | Angel17jc | `f780b33` |
+| `chore(frontend): permitir cambiar los puertos de las pruebas de punta a punta` | `PUERTO_API` y `PUERTO_WEB` | Angel17jc | `254b1a3` |
+| `docs: explicar cómo correr las pruebas de punta a punta con otros puertos` | | Angel17jc | `28b68ef` |
+
+Antes, el 2026-10-08: los campos del paso 1 ya no traen 2 variables y 3 restricciones puestas, y el tiempo límite de cada prueba del frontend subió a 15 s.
+
 ### Qué falta, en orden
 
 | # | Commit | Por qué |
@@ -346,6 +374,8 @@ Rama `feature/sprint-4-entrega`, desde `develop`. Lista completa en [PLAN.md §1
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-13 | Angel17jc | Pie de página con los autores, título de pestaña por pantalla, barra de avance del paso a paso y volver a abrir el último problema al recargar. Se comprobó el ejercicio del profesor contra la calculadora de referencia: mismas tablas (frontend 111 pruebas) |
+| 2026-10-09 | Yeiker-Lopez | Revisión del profesor: columna del lado derecho al final de la tabla, en la app y en el PDF (rama `feature/sprint-4-columnas-tabla`, sin integrar) |
 | 2026-10-08 | Angel17jc | Corrección vista en producción: el paso 1 ya no trae 2 variables y 3 restricciones puestas; los campos empiezan vacíos y el tamaño lo elige la persona (frontend 108 pruebas) |
 | 2026-10-08 | Angel17jc | Etiqueta `v0.3.0`; `main` y `develop` alineadas sin commits de merge; Sprint 4 replanteado (el despliegue ya está hecho) |
 | 2026-10-08 | Angel17jc | **Base de datos conectada** (Neon, región Ohio): *Compartir enlace* funciona en producción. Dos correcciones: `psycopg` pasó a dependencia normal (en Vercel no se instalan los extras) y `/health` ya no abre conexiones |
