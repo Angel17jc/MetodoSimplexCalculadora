@@ -1,5 +1,3 @@
-const REPOSITORIO = 'https://github.com/Angel17jc/MetodoSimplexCalculadora'
-
 interface Autor {
   nombre: string
   /** Usuario de GitHub; es el mismo que firma los commits. */
@@ -14,7 +12,7 @@ const AUTORES: Autor[] = [
 
 const ENLACE = 'rounded-sm underline-offset-2 hover:text-slate-900 hover:underline'
 
-/** Pie de página: quiénes hicieron el proyecto y dónde está el código. */
+/** Pie de página: quiénes hicieron el proyecto, con su usuario de GitHub. */
 export function Autores() {
   return (
     // Sin separadores entre nombres: al envolverse en el teléfono dejaban un «·» suelto
@@ -35,9 +33,6 @@ export function Autores() {
           </li>
         ))}
       </ul>
-      <a href={REPOSITORIO} target="_blank" rel="noreferrer" className={ENLACE}>
-        Código en GitHub
-      </a>
     </div>
   )
 }
