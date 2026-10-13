@@ -69,6 +69,17 @@ describe('navegación', () => {
     )
   })
 
+  it('pone el título de la pestaña en cada pantalla', async () => {
+    renderizarEn('/calculadora')
+    await screen.findByRole('heading', { name: 'Calculadora' })
+    expect(document.title).toBe('Calculadora · Simplex Paso a Paso')
+
+    await userEvent.click(screen.getByRole('link', { name: 'Historial' }))
+
+    await screen.findByRole('heading', { name: 'Historial' })
+    expect(document.title).toBe('Historial · Simplex Paso a Paso')
+  })
+
   it('muestra una página para direcciones que no existen', async () => {
     renderizarEn('/no-existe')
 
