@@ -17,12 +17,13 @@ const ENLACE = 'rounded-sm underline-offset-2 hover:text-slate-900 hover:underli
 /** Pie de página: quiénes hicieron el proyecto y dónde está el código. */
 export function Autores() {
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+    // Sin separadores entre nombres: al envolverse en el teléfono dejaban un «·» suelto
+    // al principio de la línea. La separación la da el espacio entre elementos.
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
       <span>Hecho por</span>
-      <ul className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        {AUTORES.map((autor, indice) => (
-          <li key={autor.usuario} className="flex items-center gap-2">
-            {indice > 0 && <span aria-hidden="true">·</span>}
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {AUTORES.map((autor) => (
+          <li key={autor.usuario}>
             <a
               href={`https://github.com/${autor.usuario}`}
               target="_blank"
@@ -34,7 +35,6 @@ export function Autores() {
           </li>
         ))}
       </ul>
-      <span aria-hidden="true">·</span>
       <a href={REPOSITORIO} target="_blank" rel="noreferrer" className={ENLACE}>
         Código en GitHub
       </a>
