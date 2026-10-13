@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 
+import { Autores } from '@/components/layout/Autores.tsx'
 import { EstadoApi } from '@/components/layout/EstadoApi.tsx'
 
 const ENLACES = [
@@ -43,9 +44,12 @@ export function Layout() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white print:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-slate-500">
-          <span>Método simplex y Dos Fases · Investigación de Operaciones</span>
-          <EstadoApi />
+        <div className="mx-auto max-w-6xl space-y-2 px-4 py-4 text-sm text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>Método simplex y Dos Fases · Investigación de Operaciones</span>
+            <EstadoApi />
+          </div>
+          <Autores />
         </div>
       </footer>
     </div>
