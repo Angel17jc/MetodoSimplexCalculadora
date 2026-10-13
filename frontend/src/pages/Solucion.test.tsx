@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { agruparPasos } from '@/features/solucion/agrupar'
 import type { Paso, RespuestaResolver, TablaSimplex } from '@/lib/api/cliente'
+import { limpiarHistorial, registrar } from '@/lib/historial'
 import { Solucion } from '@/pages/Solucion'
 import { useModelo } from '@/stores/modelo'
 import { MS_POR_PASO, usePasoAPaso } from '@/stores/pasoAPaso'
@@ -114,12 +115,35 @@ describe('Solución', () => {
   beforeEach(() => {
     useModelo.setState({ respuesta: null })
     useVista.setState({ decimales: false })
+    limpiarHistorial()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
   })
 
   it('invita a ir a la calculadora si no hay nada resuelto', () => {
     renderizar()
 
     expect(screen.getByText(/Todavía no hay un problema resuelto/)).toBeInTheDocument()
+  })
+
+  it('ofrece volver a abrir el último problema del historial al recargar', async () => {
+    registrar(RESPUESTA)
+    const respuestaJson = () =>
+      new Response(JSON.stringify(RESPUESTA), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    const peticion = vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(respuestaJson()))
+    vi.stubGlobal('fetch', peticion)
+    renderizar()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Volver a abrir «Max x1»' }))
+
+    expect(
+      await screen.findByRole('region', { name: 'Resumen de la solución' }),
+    ).toHaveTextContent('Z = 4')
   })
 
   it('muestra el resumen con el estado, Z y los valores', () => {
