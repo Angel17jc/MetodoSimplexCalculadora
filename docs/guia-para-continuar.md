@@ -244,7 +244,8 @@ Versión móvil, accesibilidad, manual de usuario, guion de la demo y despliegue
 | Problema | Solución |
 |---|---|
 | `npx playwright install chromium` falla si la red bloquea `cdn.playwright.dev` | Usa el Chrome instalado: crea un `playwright.local.config.ts` (sin subirlo) con `use: { channel: 'chrome' }` en el proyecto y ejecuta `npx playwright test -c playwright.local.config.ts` |
-| Los puertos 8000 o 5173 están ocupados por otro proyecto | Levanta la API con `--port 8010` y Vite con `API_PROXY_TARGET=http://127.0.0.1:8010 npm run dev -- --port 5180` |
+| Los puertos 8000 o 5173 están ocupados por otro proyecto | Levanta la API con `--port 8010` y Vite con `API_PROXY_TARGET=http://127.0.0.1:8010 npm run dev -- --port 5180`. Para las pruebas de punta a punta: `PUERTO_API=8010 PUERTO_WEB=5180 npm run test:e2e` |
+| Las pruebas de punta a punta fallan por tiempo (30 s) sin que nada esté roto | El equipo está cargado y Playwright abre un navegador por trabajador. Repite con `npx playwright test --workers=2` |
 | En la configuración de Playwright, la ruta `.venv\Scripts\python.exe` falla si el comando pasa por bash | Usa la ruta absoluta entre comillas: `path.resolve('../backend/.venv/Scripts/python.exe')` |
 | Prettier reformatea archivos enteros | El proyecto **no** usa Prettier; no lo ejecutes. El frontend sigue el estilo existente (comillas simples, sin punto y coma, unos 100 caracteres por línea) |
 | Python en Windows escribe con CRLF | Escribe los archivos con `newline="\n"` o en bytes. `.gitattributes` normaliza a LF |

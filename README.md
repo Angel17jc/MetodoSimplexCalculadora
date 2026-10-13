@@ -144,7 +144,7 @@ Vite reenvía `/api` a `http://localhost:8000`.
 | Prueba de punta a punta (levanta API y Vite) | `frontend/` | `npm run test:e2e` |
 | Regenerar tipos de la API | `frontend/` | `npm run generar:tipos` |
 
-`npm run test:e2e` usa el Python de `backend/.venv` (o el que indique la variable `PYTHON`); la primera vez instala el navegador con `npx playwright install chromium`.
+`npm run test:e2e` usa el Python de `backend/.venv` (o el que indique la variable `PYTHON`); la primera vez instala el navegador con `npx playwright install chromium`. Si los puertos 8000 o 5173 están ocupados, cámbialos con `PUERTO_API` y `PUERTO_WEB`.
 
 Si cambias la API: regenera `openapi.json` y después los tipos del frontend. La integración continua falla si quedan desactualizados.
 
