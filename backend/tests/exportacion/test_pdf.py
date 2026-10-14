@@ -75,7 +75,7 @@ def test_el_pdf_trae_el_modelo_y_la_forma_extendida() -> None:
 
     assert "Maximizar Z = 10x1 + 15x2" in contenido
     assert "15x1 + 20x2 >= 500" in contenido
-    assert "se resta el exceso S2 y se suma la artificial A1" in contenido
+    assert "se resta el exceso H2 y se suma la artificial A1" in contenido
 
 
 def test_el_pdf_tiene_un_bloque_por_cada_paso_del_desarrollo() -> None:
@@ -136,7 +136,7 @@ def test_la_tabla_empieza_por_base_y_despues_cb() -> None:
 
     # Fila 0: Cj. Fila 1: encabezados. Fila 2 en adelante: una por variable básica.
     assert primera._cellvalues[1][:3] == ["Base", "Cb", "b"]
-    assert primera._cellvalues[2][:2] == ["S1", "0"]
+    assert primera._cellvalues[2][:2] == ["H1", "0"]
     assert primera._cellvalues[-1][:2] == ["Wj - Cj", ""]
 
 
@@ -174,7 +174,7 @@ def test_cambia_los_simbolos_que_la_fuente_no_tiene() -> None:
 def test_las_formulas_se_leen_sin_latex() -> None:
     assert formula_legible(r"R_{2}' = -20\,R_{3}' + R_{2}") == "R2' = -20 R3' + R2"
     assert formula_legible(r"R_{3}' = \frac{1}{8}\,R_{3}") == "R3' = 1/8 R3"
-    assert formula_legible(r"x_{1} + S_{1} = 400") == "x1 + S1 = 400"
+    assert formula_legible(r"x_{1} + H_{1} = 400") == "x1 + H1 = 400"
 
 
 def test_avisa_si_el_archivo_no_trae_la_solucion() -> None:

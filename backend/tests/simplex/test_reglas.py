@@ -96,9 +96,9 @@ def test_no_elige_si_la_tabla_ya_es_optima() -> None:
 def tabla_profesor() -> Tabla:
     """Tabla inicial de Fase 1 del ejemplo del profesor (PLAN.md §10)."""
     return Tabla(
-        columnas=("x1", "x2", "S1", "S2", "A1", "A2"),
+        columnas=("x1", "x2", "H1", "H2", "A1", "A2"),
         cj=v(0, 0, 0, 0, -1, -1),
-        base=("S1", "A1", "A2"),
+        base=("H1", "A1", "A2"),
         cb=v(0, -1, -1),
         b=v(400, 500, 100),
         matriz=(v(1, 0, 1, 0, 0, 0), v(15, 20, 0, -1, 1, 0), v(0, 8, 0, 0, 0, 1)),
@@ -164,9 +164,9 @@ def test_no_elige_salida_si_ninguna_fila_participa() -> None:
 
 def test_optimos_multiples_con_no_basica_en_cero() -> None:
     tabla = Tabla(
-        columnas=("x1", "x2", "S1", "S2", "A1"),
+        columnas=("x1", "x2", "H1", "H2", "A1"),
         cj=v(2, 4, 0, 0, 0),
-        base=("x2", "S2"),
+        base=("x2", "H2"),
         cb=v(4, 0),
         b=v("5/2", "3/2"),
         matriz=(v("1/2", 1, "1/2", 0, 0), v("1/2", 0, "-1/2", 1, 0)),

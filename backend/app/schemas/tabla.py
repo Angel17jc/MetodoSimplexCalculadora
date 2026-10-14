@@ -8,7 +8,7 @@ from app.schemas.fraccion import Fraccion
 class TablaSimplex(BaseModel):
     """Estado de la tabla simplex en un momento del desarrollo."""
 
-    columnas: list[str] = Field(description="Variables en orden: x1, x2, S1, S2, A1…")
+    columnas: list[str] = Field(description="Variables en orden: x1, x2, H1, H2, A1…")
     cj: list[Fraccion] = Field(description="Coeficiente de cada columna en el objetivo de la fase")
     base: list[str] = Field(description="Variable básica de cada fila")
     cb: list[Fraccion] = Field(description="Cj de la variable básica de cada fila")

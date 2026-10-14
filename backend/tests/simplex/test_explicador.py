@@ -82,8 +82,8 @@ def test_minimizar_sin_artificiales_lo_dice_en_el_titulo() -> None:
 def test_forma_extendida_y_fila_z_inicial() -> None:
     respuesta = caso_3()
 
-    assert respuesta.pasos[4].texto == "R3 es ≤: se suma la holgura S3 y queda como igualdad."
-    assert respuesta.pasos[4].latex == "3x_{1} + 2x_{2} + S_{3} = 18"
+    assert respuesta.pasos[4].texto == "R3 es ≤: se suma la holgura H3 y queda como igualdad."
+    assert respuesta.pasos[4].latex == "3x_{1} + 2x_{2} + H_{3} = 18"
     fila_z = primero(respuesta, TipoPaso.FILA_Z_INICIAL)
     assert "Z − 3x1 − 5x2 = 0" in fila_z.texto
     assert fila_z.latex == "Z - 3x_{1} - 5x_{2} = 0"
@@ -103,9 +103,9 @@ def test_prueba_de_razon_tiene_una_linea_por_fila() -> None:
     assert razon.razones is not None
     lineas = [(r.fila, r.calculo, r.resultado, r.menor) for r in razon.razones]
     assert lineas == [
-        ("S1", "4 ÷ 0", None, False),
-        ("S2", "12 ÷ 2", 6, True),
-        ("S3", "18 ÷ 2", 9, False),
+        ("H1", "4 ÷ 0", None, False),
+        ("H2", "12 ÷ 2", 6, True),
+        ("H3", "18 ÷ 2", 9, False),
     ]
     assert razon.razones[0].motivo == "división entre 0: no se considera (daría infinito)"
 
@@ -113,9 +113,9 @@ def test_prueba_de_razon_tiene_una_linea_por_fila() -> None:
 def test_variable_sale_marca_el_pivote() -> None:
     sale = primero(caso_3(), TipoPaso.VARIABLE_SALE)
 
-    assert sale.titulo == "Sale S2"
+    assert sale.titulo == "Sale H2"
     assert "El pivote es 2" in sale.texto
-    assert sale.resaltar.celdas == [("S2", "x2")]
+    assert sale.resaltar.celdas == [("H2", "x2")]
 
 
 def test_operaciones_de_fila_en_notacion_del_profesor() -> None:
@@ -143,7 +143,7 @@ def test_fila_sin_cambio_explica_por_que() -> None:
 def test_comprobacion_muestra_cada_columna() -> None:
     comprobacion = primero(caso_3(), TipoPaso.COMPROBACION_ZJ)
 
-    assert "S2: Zj = 0·0 + 5·1/2 + 0·(−1) = 5/2 → Zj − Cj = 5/2 − 0 = 5/2" in comprobacion.texto
+    assert "H2: Zj = 0·0 + 5·1/2 + 0·(−1) = 5/2 → Zj − Cj = 5/2 − 0 = 5/2" in comprobacion.texto
     assert comprobacion.texto.endswith("Coincide con la fila Z obtenida con la operación de fila.")
 
 
@@ -152,7 +152,7 @@ def test_lectura_del_resultado() -> None:
     lectura = respuesta.pasos[-1]
 
     assert lectura.tipo == TipoPaso.LECTURA_RESULTADO
-    assert "x1 = 2, x2 = 6, S1 = 2, S2 = 0, S3 = 0." in lectura.texto
+    assert "x1 = 2, x2 = 6, H1 = 2, H2 = 0, H3 = 0." in lectura.texto
     assert respuesta.resultado is not None
     assert respuesta.resultado.z == 36
 
@@ -190,7 +190,7 @@ def test_lado_derecho_negativo_se_explica_en_la_clasificacion() -> None:
 
 
 def test_forma_extendida_con_exceso_y_artificiales() -> None:
-    """Ejemplo del profesor: R2 es ≥ (S2 y A1) y R3 es = (A2)."""
+    """Ejemplo del profesor: R2 es ≥ (H2 y A1) y R3 es = (A2)."""
     problema = Problema.model_validate(
         {
             "objetivo": "max",
@@ -205,7 +205,7 @@ def test_forma_extendida_con_exceso_y_artificiales() -> None:
     r2, r3 = problema.restricciones[1:]
 
     mayor = explicar_forma_extendida(
-        PasoFormaExtendida(fila=1, restriccion=r2, holgura="S2", artificial="A1", invertida=False),
+        PasoFormaExtendida(fila=1, restriccion=r2, holgura="H2", artificial="A1", invertida=False),
         problema,
     )
     igual = explicar_forma_extendida(
@@ -213,8 +213,8 @@ def test_forma_extendida_con_exceso_y_artificiales() -> None:
         problema,
     )
 
-    assert mayor.texto.startswith("R2 es ≥: se resta el exceso S2 y se suma la artificial A1.")
-    assert mayor.latex == "15x_{1} + 20x_{2} - S_{2} + A_{1} = 500"
+    assert mayor.texto.startswith("R2 es ≥: se resta el exceso H2 y se suma la artificial A1.")
+    assert mayor.latex == "15x_{1} + 20x_{2} - H_{2} + A_{1} = 500"
     assert igual.texto.startswith("R3 es =: no lleva holgura; se suma la artificial A2")
     assert igual.latex == "8x_{2} + A_{2} = 100"
 
@@ -239,7 +239,7 @@ def test_la_tabla_optima_con_variables_de_decision_no_lleva_ese_aviso() -> None:
 
 
 def test_avisa_la_solucion_degenerada() -> None:
-    """Max 2x1 + x2; x1 + x2 ≤ 4; x1 ≤ 4: S1 y S2 empatan y S2 queda básica en 0."""
+    """Max 2x1 + x2; x1 + x2 ≤ 4; x1 ≤ 4: H1 y H2 empatan y H2 queda básica en 0."""
     respuesta = resolver(
         "max",
         ["2", "1"],
@@ -251,10 +251,10 @@ def test_avisa_la_solucion_degenerada() -> None:
 
     actual = primero(respuesta, TipoPaso.SOLUCION_ACTUAL)
     lectura = primero(respuesta, TipoPaso.LECTURA_RESULTADO)
-    assert "Solución degenerada: S2 es básica y vale 0." in actual.texto
+    assert "Solución degenerada: H2 es básica y vale 0." in actual.texto
     assert "puede repetir tablas (ciclo)" in actual.texto
     assert lectura.texto.endswith(
-        "Solución degenerada: S2 es básica y vale 0. La solución es válida: solo indica que en "
+        "Solución degenerada: H2 es básica y vale 0. La solución es válida: solo indica que en "
         "ese punto se cruzan más restricciones de las necesarias."
     )
 

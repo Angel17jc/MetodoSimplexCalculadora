@@ -29,8 +29,8 @@ def test_agrega_una_holgura_por_restriccion_en_orden() -> None:
     forma = construir_forma_extendida(caso_3())
 
     assert forma.variables == ("x1", "x2")
-    assert forma.holguras == ("S1", "S2", "S3")
-    assert forma.columnas == ("x1", "x2", "S1", "S2", "S3")
+    assert forma.holguras == ("H1", "H2", "H3")
+    assert forma.columnas == ("x1", "x2", "H1", "H2", "H3")
 
 
 def test_las_holguras_forman_la_matriz_identidad() -> None:
@@ -77,10 +77,10 @@ def ejemplo_profesor() -> Problema:
 def test_ejemplo_del_profesor_agrega_holgura_exceso_y_artificiales() -> None:
     forma = construir_forma_extendida(ejemplo_profesor())
 
-    assert forma.columnas == ("x1", "x2", "S1", "S2", "A1", "A2")
+    assert forma.columnas == ("x1", "x2", "H1", "H2", "A1", "A2")
     assert forma.agregadas == (
-        Agregadas(holgura="S1"),
-        Agregadas(holgura="S2", artificial="A1"),
+        Agregadas(holgura="H1"),
+        Agregadas(holgura="H2", artificial="A1"),
         Agregadas(artificial="A2"),
     )
 
@@ -99,7 +99,7 @@ def test_el_exceso_se_resta_y_la_artificial_se_suma() -> None:
 def test_la_base_inicial_es_la_artificial_o_la_holgura_de_cada_fila() -> None:
     forma = construir_forma_extendida(ejemplo_profesor())
 
-    assert forma.base == ("S1", "A1", "A2")
+    assert forma.base == ("H1", "A1", "A2")
 
 
 def test_numera_holguras_y_artificiales_por_separado() -> None:
@@ -118,9 +118,9 @@ def test_numera_holguras_y_artificiales_por_separado() -> None:
 
     forma = construir_forma_extendida(problema)
 
-    assert forma.holguras == ("S1", "S2")
+    assert forma.holguras == ("H1", "H2")
     assert forma.artificiales == ("A1", "A2")
-    assert forma.base == ("A1", "A2", "S2")
+    assert forma.base == ("A1", "A2", "H2")
     assert forma.matriz == (
         v(3, 1, 0, 0, 1, 0),
         v(4, 3, -1, 0, 0, 1),

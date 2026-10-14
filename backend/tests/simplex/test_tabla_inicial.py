@@ -31,9 +31,9 @@ def test_tabla_inicial_tiene_cj_cb_y_las_holguras_como_base() -> None:
 
     tabla = construir_tabla_inicial(construir_forma_extendida(problema), problema.coef_objetivo)
 
-    assert tabla.columnas == ("x1", "x2", "S1", "S2", "S3")
+    assert tabla.columnas == ("x1", "x2", "H1", "H2", "H3")
     assert tabla.cj == v(3, 5, 0, 0, 0)
-    assert tabla.base == ("S1", "S2", "S3")
+    assert tabla.base == ("H1", "H2", "H3")
     assert tabla.cb == v(0, 0, 0)
     assert tabla.b == v(4, 12, 18)
     assert tabla.matriz[2] == v(3, 2, 0, 0, 1)

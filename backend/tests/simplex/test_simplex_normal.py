@@ -35,7 +35,7 @@ def test_caso_3_llega_al_optimo() -> None:
 
     assert desarrollo.estado == Estado.OPTIMO
     assert desarrollo.clasificacion.tipo == "normal"
-    assert dict(zip(tabla.base, tabla.b, strict=True)) == {"S1": 2, "x2": 6, "x1": 2}
+    assert dict(zip(tabla.base, tabla.b, strict=True)) == {"H1": 2, "x2": 6, "x1": 2}
     assert tabla.valor_z == 36
 
 
@@ -62,10 +62,10 @@ def test_lee_el_resultado_desde_la_matriz_identidad() -> None:
     lectura = desarrollo.pasos[-1]
 
     assert isinstance(lectura, PasoLecturaResultado)
-    assert lectura.valores == {"x1": 2, "x2": 6, "S1": 2, "S2": 0, "S3": 0}
+    assert lectura.valores == {"x1": 2, "x2": 6, "H1": 2, "H2": 0, "H3": 0}
     assert desarrollo.resultado is not None
     assert desarrollo.resultado.variables == {"x1": 2, "x2": 6}
-    assert desarrollo.resultado.holguras == {"S1": 2, "S2": 0, "S3": 0}
+    assert desarrollo.resultado.holguras == {"H1": 2, "H2": 0, "H3": 0}
     assert desarrollo.resultado.z == 36
 
 

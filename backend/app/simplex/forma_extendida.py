@@ -2,8 +2,8 @@
 
 | Restricción | Se transforma en    |
 |-------------|---------------------|
-| `a·x ≤ b`   | `a·x + S = b`       |
-| `a·x ≥ b`   | `a·x − S + A = b`   |
+| `a·x ≤ b`   | `a·x + H = b`       |
+| `a·x ≥ b`   | `a·x − H + A = b`   |
 | `a·x = b`   | `a·x + A = b`       |
 """
 
@@ -18,7 +18,7 @@ from app.simplex.tabla import Vector, etiqueta_fila
 class Agregadas:
     """Variables que se agregaron a una fila.
 
-    `holgura` es la S de la fila: se suma si la restricción es ≤ (holgura) y se resta si es ≥
+    `holgura` es la H de la fila: se suma si la restricción es ≤ (holgura) y se resta si es ≥
     (exceso). `artificial` es la A de las restricciones ≥ y =.
     """
 
@@ -38,7 +38,7 @@ class Agregadas:
 class FormaExtendida:
     """Sistema de igualdades listo para armar la tabla inicial.
 
-    Las columnas van en orden x1, x2…, S1, S2…, A1, A2…. `agregadas[i]` dice qué variables se
+    Las columnas van en orden x1, x2…, H1, H2…, A1, A2…. `agregadas[i]` dice qué variables se
     agregaron en la fila i; la básica de cada fila tiene la columna de la identidad.
     """
 
@@ -59,9 +59,9 @@ class FormaExtendida:
 
 
 def construir_forma_extendida(problema: Problema) -> FormaExtendida:
-    """Agrega S1, S2… y A1, A2… en el orden de las restricciones.
+    """Agrega H1, H2… y A1, A2… en el orden de las restricciones.
 
-    Las S se numeran entre las restricciones ≤ y ≥, y las A entre las ≥ y =. El problema debe
+    Las H se numeran entre las restricciones ≤ y ≥, y las A entre las ≥ y =. El problema debe
     venir normalizado: todos los lados derechos ≥ 0.
     """
     agregadas: list[Agregadas] = []
@@ -73,14 +73,14 @@ def construir_forma_extendida(problema: Problema) -> FormaExtendida:
         holgura = artificial = None
         if restriccion.signo in ("<=", ">="):
             num_holguras += 1
-            holgura = f"S{num_holguras}"
+            holgura = f"H{num_holguras}"
         if restriccion.signo in (">=", "="):
             num_artificiales += 1
             artificial = f"A{num_artificiales}"
         agregadas.append(Agregadas(holgura=holgura, artificial=artificial))
 
     variables = tuple(f"x{numero}" for numero in range(1, len(problema.coef_objetivo) + 1))
-    holguras = tuple(f"S{numero}" for numero in range(1, num_holguras + 1))
+    holguras = tuple(f"H{numero}" for numero in range(1, num_holguras + 1))
     artificiales = tuple(f"A{numero}" for numero in range(1, num_artificiales + 1))
     agregadas_tupla = tuple(agregadas)
 

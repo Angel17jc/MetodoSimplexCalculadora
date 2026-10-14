@@ -85,8 +85,8 @@ def test_fin_de_la_fase_1_e_inicio_de_la_fase_2() -> None:
     inicio = pasos_de(respuesta, TipoPaso.INICIO_FASE_2)[0]
     assert fin.texto.startswith("W = 0: todas las artificiales valen 0")
     assert "Se eliminan las columnas A1 y A2" in fin.texto
-    assert "(x1 = 10, x2 = 15, S1 = 0, S2 = 0)" in inicio.texto
-    assert "(S1 = 0, x1 = 10, x2 = 15)" in inicio.texto
+    assert "(x1 = 10, x2 = 15, H1 = 0, H2 = 0)" in inicio.texto
+    assert "(H1 = 0, x1 = 10, x2 = 15)" in inicio.texto
 
     anular_z = pasos_de(respuesta, TipoPaso.ANULAR_BASICA_EN_Z, fase=2)
     assert [paso.latex for paso in anular_z] == [

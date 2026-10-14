@@ -12,9 +12,9 @@ def v(*valores: int | str) -> tuple[Fraction, ...]:
 
 def tabla_ejemplo() -> Tabla:
     return Tabla(
-        columnas=("x1", "x2", "S1", "S2"),
+        columnas=("x1", "x2", "H1", "H2"),
         cj=v(3, 5, 0, 0),
-        base=("S1", "S2"),
+        base=("H1", "H2"),
         cb=v(0, 0),
         b=v(4, 12),
         matriz=(v(1, 0, 1, 0), v(0, 2, 0, 1)),
@@ -36,9 +36,9 @@ def test_lee_filas_y_columnas() -> None:
 def test_rechaza_dimensiones_incorrectas() -> None:
     with pytest.raises(ValueError, match="un valor por columna"):
         Tabla(
-            columnas=("x1", "S1"),
+            columnas=("x1", "H1"),
             cj=v(1, 0),
-            base=("S1",),
+            base=("H1",),
             cb=v(0),
             b=v(4),
             matriz=(v(1),),
@@ -72,7 +72,7 @@ def test_con_fila_rechaza_largo_incorrecto() -> None:
 def test_con_basica_cambia_base_y_cb() -> None:
     nueva = tabla_ejemplo().con_basica(1, 1)
 
-    assert nueva.base == ("S1", "x2")
+    assert nueva.base == ("H1", "x2")
     assert nueva.cb == v(0, 5)
 
 
@@ -98,8 +98,8 @@ def test_etiqueta_de_fila_empieza_en_r1() -> None:
 def test_sin_fila_quita_base_cb_b_y_fila_de_la_matriz() -> None:
     tabla = tabla_ejemplo().sin_fila(0)
 
-    assert tabla.base == ("S2",)
+    assert tabla.base == ("H2",)
     assert tabla.cb == v(0)
     assert tabla.b == v(12)
     assert tabla.matriz == (v(0, 2, 0, 1),)
-    assert tabla.columnas == ("x1", "x2", "S1", "S2")
+    assert tabla.columnas == ("x1", "x2", "H1", "H2")

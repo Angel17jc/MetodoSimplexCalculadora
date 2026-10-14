@@ -40,11 +40,11 @@ def beale() -> Problema:
 
 
 def tabla_con_empate() -> Tabla:
-    """Fila Z [0, −5, −1, −5]; x2 empata en la razón (0) en las filas de S2 y S1."""
+    """Fila Z [0, −5, −1, −5]; x2 empata en la razón (0) en las filas de H2 y H1."""
     return Tabla(
-        columnas=("x1", "x2", "S1", "S2"),
+        columnas=("x1", "x2", "H1", "H2"),
         cj=v(0, 5, 1, 5),
-        base=("S2", "S1"),
+        base=("H2", "H1"),
         cb=v(0, 0),
         b=v(0, 0),
         matriz=(v(0, 1, 0, 1), v(0, 2, 1, 0)),
@@ -103,7 +103,7 @@ def test_beale_registra_el_ciclo_y_luego_usa_bland() -> None:
 
     ciclos = [paso for paso in pasos if isinstance(paso, PasoCicloBland)]
     assert len(ciclos) == 1
-    assert set(ciclos[0].base) == {"S1", "S2", "S3"}
+    assert set(ciclos[0].base) == {"H1", "H2", "H3"}
     despues = pasos[pasos.index(ciclos[0]) :]
     entradas = [paso.entrada for paso in despues if isinstance(paso, PasoVariableEntra)]
     assert entradas
@@ -115,6 +115,6 @@ def test_beale_explica_el_ciclo() -> None:
 
     ciclo = next(paso for paso in respuesta.pasos if paso.titulo.startswith("Ciclo detectado"))
     assert ciclo.tipo == TipoPaso.CASO_ESPECIAL
-    assert ciclo.texto.startswith("La base S1, S2 y S3 ya apareció en una tabla anterior")
+    assert ciclo.texto.startswith("La base H1, H2 y H3 ya apareció en una tabla anterior")
     entra = respuesta.pasos[ciclo.indice + 2]
     assert entra.texto.startswith("Entra x1 por la regla de Bland")
