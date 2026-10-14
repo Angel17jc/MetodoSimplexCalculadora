@@ -98,7 +98,7 @@ La calculadora de referencia muestra las tablas y dice qué variable entra y cu�
 | Fila Z | Se actualiza **también con una operación de fila** (`Z' = 28·R3' + Z`); el cálculo `Zj − Cj` se muestra como comprobación | Profesor |
 | Orden de filas | La variable que entra **ocupa la fila de la que sale**; las filas no se reordenan | Profesor (evitar confusión) |
 | Empates | Entra la **primera columna** de izquierda a derecha; sale la **primera fila** de arriba hacia abajo; se avisa del empate y de las alternativas. El estudiante no elige (v1). Si se detecta un ciclo, se cambia a la regla de Bland | Profesor + documentación |
-| Nombres de variables | `S1, S2…` para holgura y exceso (el exceso con signo −), `A1, A2…` para artificiales, numeradas en orden de aparición | Profesor + referencia |
+| Nombres de variables | `H1, H2…` para holgura y exceso (el exceso con signo −), `A1, A2…` para artificiales, numeradas en orden de aparición | Profesor (revisión del prototipo, octubre de 2026) |
 | Coeficiente en blanco | Vale 0 | Profesor |
 | Números | Cálculo **siempre con fracciones exactas**; se muestran fracciones (`25/2`) y un botón *Ver decimales* cambia solo la vista | Documentación + profesor |
 | Tamaño | Hasta **6 variables y 6 restricciones** (decisión del equipo del 2026-10-06; la referencia permite 20 × 50); interfaz pensada para **2–5 variables** | Profesor + referencia |
@@ -171,9 +171,11 @@ En clase los problemas de minimizar casi siempre tienen restricciones ≥, por e
 
 |  |  | **Cj →** | 10 | 15 | 0 | 0 | −1 | −1 |
 |---|---|---|---|---|---|---|---|---|
-| **Cb** | **Base** | **LD (b)** | **x1** | **x2** | **S1** | **S2** | **A1** | **A2** |
+| **Base** | **Cb** | **b(X0)** | **x1** | **x2** | **H1** | **H2** | **A1** | **A2** |
 | … | … | … | … | … | … | … | … | … |
-|  | **Zj − Cj** | Z | … | … | … | … | … | … |
+| **Zj − Cj** |  | Z | … | … | … | … | … | … |
+
+> **Orden de las columnas y nombres** (revisión del profesor, octubre de 2026): primero **Base**, después **Cb**; el lado derecho se titula **b(X0)**; las holguras y excesos se llaman **H**. Son cambios de presentación: el cálculo es el mismo.
 
 - **Cj:** coeficiente de cada variable en la función objetivo de la fase actual.
 - **Cb:** Cj de la variable básica de esa fila.
@@ -366,7 +368,7 @@ Diseño en pantalla:
 |---|---|
 | `modelo_original` | Función objetivo y restricciones como las escribió el usuario. |
 | `clasificacion` | “Simplex normal / extendido” y por qué. |
-| `forma_extendida` | Una por restricción: “R2 es ≥: se resta S2 y se suma A1”. |
+| `forma_extendida` | Una por restricción: “R2 es ≥: se resta H2 y se suma A1”. |
 | `tabla_inicial` | Tabla con Cj, Cb, Base, b. |
 | `fila_z_inicial` | `0 − Z`: coeficientes multiplicados por −1. |
 | `anular_basica_en_z` | Operación de fila para dejar 0 en la fila Z bajo una variable básica. |
@@ -398,7 +400,7 @@ s.a.  x1            ≤ 400
              8x2    = 100        x1, x2 ≥ 0
 ```
 
-**Forma extendida:** `x1 + S1 = 400` · `15x1 + 20x2 − S2 + A1 = 500` · `8x2 + A2 = 100`
+**Forma extendida:** `x1 + H1 = 400` · `15x1 + 20x2 − H2 + A1 = 500` · `8x2 + A2 = 100`
 
 **Fase 1:** `Max W = −A1 − A2`
 
@@ -406,11 +408,11 @@ s.a.  x1            ≤ 400
 
 |  |  | **Cj →** | 0 | 0 | 0 | 0 | −1 | −1 |
 |---|---|---|---|---|---|---|---|---|
-| **Cb** | **Base** | **b** | **x1** | **x2** | **S1** | **S2** | **A1** | **A2** |
-| 0 | S1 | 400 | 1 | 0 | 1 | 0 | 0 | 0 |
-| −1 | A1 | 500 | 15 | 20 | 0 | −1 | 1 | 0 |
-| −1 | A2 | 100 | 0 | **8** | 0 | 0 | 0 | 1 |
-|  | **W** | −600 | −15 | **−28** | 0 | 1 | 0 | 0 |
+| **Base** | **Cb** | **b(X0)** | **x1** | **x2** | **H1** | **H2** | **A1** | **A2** |
+| H1 | 0 | 400 | 1 | 0 | 1 | 0 | 0 | 0 |
+| A1 | −1 | 500 | 15 | 20 | 0 | −1 | 1 | 0 |
+| A2 | −1 | 100 | 0 | **8** | 0 | 0 | 0 | 1 |
+| **W** |  | −600 | −15 | **−28** | 0 | 1 | 0 | 0 |
 
 Cómo se llegó a la fila W:
 - `0 − W` → `[0, 0, 0, 0, 1, 1 | 0]`.
@@ -438,7 +440,7 @@ Cómo se llegó a la fila W:
 
 ### Fase 2
 
-- **Maximizar:** entra S2; x1 = **400**, x2 = **25/2**, S2 = 5750, **Z = 8375/2 (4187.5)**.
+- **Maximizar:** entra H2; x1 = **400**, x2 = **25/2**, H2 = 5750, **Z = 8375/2 (4187.5)**.
 - **Si fuera minimizar** (mismos datos): la Fase 2 termina de inmediato con x1 = **50/3**, x2 = **25/2**, **Z = 2125/6**.
 
 > **Nota:** en el audio el profesor dice que el resultado era x1 = “100 tercios” y x2 = “25 medios”. x2 coincide. x1 = 100/3 solo sale si la restricción 2 fuera `15x1 ≥ 500` (sin x2) y se minimiza. Como la transcripción no es exacta, el sistema queda preparado para **ambos objetivos** y las pruebas cubren las tres variantes (casos 1, 2 y 2b de la sección 16). Además, en el Sprint 0 se mete el ejemplo en la calculadora de referencia y se guardan sus tablas como prueba oficial.
@@ -492,13 +494,13 @@ class Problema(BaseModel):
       "tipo": "prueba_razon",
       "texto": "Se divide cada b entre el valor de la columna x2. Los ceros no se consideran porque da infinito.",
       "detalle": [
-        { "fila": "S1", "calculo": "400 ÷ 0", "resultado": null, "motivo": "división entre 0" },
+        { "fila": "H1", "calculo": "400 ÷ 0", "resultado": null, "motivo": "división entre 0" },
         { "fila": "A1", "calculo": "500 ÷ 20", "resultado": "25" },
         { "fila": "A2", "calculo": "100 ÷ 8", "resultado": "25/2", "menor": true }
       ],
       "resaltar": { "columna": "x2", "filas": ["A1", "A2"] },
-      "tabla": { "columnas": ["x1","x2","S1","S2","A1","A2"], "cj": ["0","0","0","0","-1","-1"],
-                 "base": ["S1","A1","A2"], "cb": ["0","-1","-1"], "b": ["400","500","100"],
+      "tabla": { "columnas": ["x1","x2","H1","H2","A1","A2"], "cj": ["0","0","0","0","-1","-1"],
+                 "base": ["H1","A1","A2"], "cb": ["0","-1","-1"], "b": ["400","500","100"],
                  "matriz": [["1","0","1","0","0","0"], ["15","20","0","-1","1","0"], ["0","8","0","0","0","1"]],
                  "fila_z": ["-15","-28","0","1","0","0"], "valor_z": "-600" }
     },
@@ -515,7 +517,7 @@ class Problema(BaseModel):
       "tabla": { "...": "estado después del paso" }
     }
   ],
-  "solucion": { "variables": { "x1": "400", "x2": "25/2" }, "holguras": { "S1": "0", "S2": "5750" }, "z": "8375/2" }
+  "solucion": { "variables": { "x1": "400", "x2": "25/2" }, "holguras": { "H1": "0", "H2": "5750" }, "z": "8375/2" }
 }
 ```
 
@@ -704,7 +706,7 @@ Mejoras nuestras sobre la referencia:
 |---|---|
 | `CampoFraccion` | Acepta blanco (= 0), `3/4`, `-2`, `0.5`. |
 | `EditorModelo` | Cuadrícula n × m con selector `≤ ≥ =`. |
-| `TablaSimplex` | Cj, Cb, Base, b y fila Z; resalta la celda, fila o columna del paso actual; columnas Base y b fijas. |
+| `TablaSimplex` | Cj, Base, Cb, b(X0) y fila Z; resalta la celda, fila o columna del paso actual; columnas Base y b fijas. |
 | `PanelOperacion` | Texto + fórmula KaTeX + valores antes / suma / después. |
 | `ControlesPaso` | Inicio, anterior, siguiente, siguiente iteración, reproducir, velocidad. |
 | `RegistroIteracion` | Cascada de operaciones ya hechas en la iteración. |
