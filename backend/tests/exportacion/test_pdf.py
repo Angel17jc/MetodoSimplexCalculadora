@@ -122,6 +122,24 @@ def test_el_pdf_dibuja_una_tabla_por_cada_paso_que_la_tenga() -> None:
     assert len(tablas) >= con_tabla
 
 
+def test_la_tabla_empieza_por_base_y_despues_cb() -> None:
+    archivo = archivo_de(PROFESOR)
+
+    elementos = elementos_del_pdf(archivo)
+    primera = next(
+        hijo
+        for elemento in elementos
+        if isinstance(elemento, KeepTogether)
+        for hijo in elemento._content
+        if isinstance(hijo, Table)
+    )
+
+    # Fila 0: Cj. Fila 1: encabezados. Fila 2 en adelante: una por variable básica.
+    assert primera._cellvalues[1][:3] == ["Base", "Cb", "b"]
+    assert primera._cellvalues[2][:2] == ["S1", "0"]
+    assert primera._cellvalues[-1][:2] == ["Wj - Cj", ""]
+
+
 def test_la_hoja_va_horizontal_solo_con_tablas_anchas() -> None:
     chico = Problema.model_validate(
         {
