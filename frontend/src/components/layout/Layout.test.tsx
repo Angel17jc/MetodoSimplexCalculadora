@@ -42,6 +42,15 @@ describe('navegación', () => {
     expect(screen.getByRole('link', { name: 'Ejemplos' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it('lleva a la última solución desde el menú', async () => {
+    renderizarEn('/calculadora')
+
+    await userEvent.click(screen.getByRole('link', { name: 'Solución' }))
+
+    expect(await screen.findByRole('heading', { name: 'Solución' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Solución' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('muestra el estado de la API en el pie de página', async () => {
     renderizarEn('/calculadora')
 

@@ -11,10 +11,10 @@ export function EstadoApi() {
   })
 
   const [color, texto] = isPending
-    ? ['bg-slate-400', 'Conectando con la API…']
+    ? ['bg-tenue', 'Conectando con la API…']
     : isError
-      ? ['bg-red-500', 'API sin conexión']
-      : ['bg-emerald-500', 'API conectada']
+      ? ['bg-error', 'API sin conexión']
+      : ['bg-grafito', 'API conectada']
 
   return (
     <span className="inline-flex items-center gap-2" role="status">
