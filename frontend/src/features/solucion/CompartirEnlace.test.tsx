@@ -51,7 +51,7 @@ function renderizar() {
   })
   render(
     <QueryClientProvider client={consultas}>
-      <CompartirEnlace problema={PROBLEMA} />
+      <CompartirEnlace problema={PROBLEMA} className="" />
     </QueryClientProvider>,
   )
 }
