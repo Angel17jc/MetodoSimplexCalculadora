@@ -20,6 +20,7 @@ Las maquetas son HTML estático: los botones no hacen nada y los datos son los d
 - Todas las funciones actuales, con la misma lógica y los mismos stores:
   - Calculadora: importar JSON, avisos de variable artificial, validación con Zod.
   - Solución:
+    - **El acordeón de grupos plegados** (`GrupoPlegado.tsx`, PR #2): un solo grupo abierto a la vez, con animación. **Se mantiene con su comportamiento; solo cambia el estilo** (§5, punto 4).
     - **Paso a paso / Ver todo** y **Ver decimales**.
     - Exportar JSON y PDF, compartir enlace y "volver a abrir el último problema".
     - Pestañas de fase y registro de la iteración.
@@ -85,14 +86,20 @@ De arriba hacia abajo (ver [solucion.png](solucion.png)):
    - A la derecha, los botones **Exportar PDF** (oscuro) y **Compartir enlace** (claro).
 
    **Exportar JSON**, **Editar datos**, **Paso a paso / Ver todo** y **Ver decimales** van en una fila de botones píldora debajo del resumen. Los estados infactible y no acotado muestran "Sin solución óptima" en lugar de Z.
-3. **Recorrido** (*reemplaza a los grupos plegados* de `GrupoPlegado.tsx`). Es una fila de chips píldora, que se acomoda en varias líneas si no cabe:
+3. **Recorrido** (*componente nuevo*; **no reemplaza al acordeón**, va además de él). Es una fila de chips píldora, que se acomoda en varias líneas si no cabe:
    - Etiquetas en mayúsculas "FASE 1" y "FASE 2", separadas por una línea corta. Esto reemplaza a `PestanasFase.tsx`.
    - Los grupos ya pasados van en `suave`, con un punto `grafito`.
    - El grupo actual va en `grafito`, con texto blanco y peso 700.
    - Los grupos que siguen van con borde punteado `tenue` y texto `texto-2`.
    - Al pulsar un chip se va al primer paso de ese grupo (`irA`), y el chip actual lleva `aria-current="step"`.
    - En el simplex normal no hay fases: solo se muestran los chips.
-4. **Tabla** (`TablaSimplex.tsx`). Tarjeta `tarjeta`, radio 28 px, con sombra:
+4. **Acordeón de grupos** (`GrupoPlegado.tsx` y `VistaPasoAPaso.tsx`; **se mantiene tal como funciona hoy**).
+   - **Dónde va:** los grupos anteriores al actual, entre el recorrido y la tabla; los siguientes, entre las tarjetas de abajo y la barra de controles.
+   - **Cada grupo:** tarjeta `tarjeta` con radio 18 px, separadas 8 px.
+   - **Encabezado (botón):** 52 px de alto con flecha › que gira 90° al abrir (en `grafito` si está abierto, `apagado` si no), el título en peso 700 y "(N pasos)" en `apagado`.
+   - **Al abrirlo:** la lista de pasos lleva una línea `linea` arriba, cada paso es un botón de 40 px ("1. Modelo original") en `texto-2`, y al pulsarlo lleva a ese paso.
+   - **No cambia:** un solo grupo abierto a la vez, la animación de altura y opacidad, `aria-expanded`, `inert` al estar cerrado, y que al cambiar de grupo se cierre solo.
+5. **Tabla** (`TablaSimplex.tsx`). Tarjeta `tarjeta`, radio 28 px, con sombra:
    - **Encabezado de la tarjeta:** "Iteración 1 · tabla actual" y una leyenda con tres marcas: entra (cuadro `mostaza-suave`), sale (cuadro `suave`) y pivote (círculo `grafito`).
    - **Columna que entra:** fondo `mostaza-suave` de arriba abajo, con las esquinas redondeadas arriba y abajo.
    - **Fila que sale:** fondo `suave`.
@@ -101,7 +108,7 @@ De arriba hacia abajo (ver [solucion.png](solucion.png)):
    - **Fila W o Zj − Cj:** en `grafito-texto` y negrita.
    - **Números:** en JetBrains Mono, centrados.
    - **Lo que no cambia:** el destello de celdas que cambian (`animate-cambio`) se mantiene, y la tabla se desplaza horizontalmente dentro de su tarjeta si no cabe.
-5. **Debajo de la tabla, dos tarjetas lado a lado** (una sola columna en teléfono):
+6. **Debajo de la tabla, dos tarjetas lado a lado** (una sola columna en teléfono):
    - **Panel de la operación** (`PanelOperacion.tsx`):
      - Etiqueta "PASO 12 · PRUEBA DE RAZÓN" en `grafito-texto`, 13 px y peso 700.
      - Título en 24 px y peso 800, y luego el texto.
@@ -110,7 +117,7 @@ De arriba hacia abajo (ver [solucion.png](solucion.png)):
    - **"Esta iteración"** (`RegistroIteracion.tsx`):
      - Lista con un círculo de 26 px por paso: ✓ (`suave`) en los hechos, el número en `grafito` en el actual y borde punteado en los pendientes.
      - Pulsar un paso lleva a él, como hoy.
-6. **Controles** (`ControlesPaso.tsx`). Es una **barra flotante centrada** en `tinta`, con forma de píldora y la sombra de la §3:
+7. **Controles** (`ControlesPaso.tsx`). Es una **barra flotante centrada** en `tinta`, con forma de píldora y la sombra de la §3:
    - Contiene, en orden: Inicio, ‹ (Anterior), "12 de 47", **Siguiente ›** (botón mostaza), Sig. iteración y ▶ (Reproducir/Pausar).
    - La velocidad y la barra de avance van dentro de la misma barra. La barra de avance va en mostaza sobre `rgba(255,255,255,.15)`, de 4 px de alto.
    - Queda `sticky` abajo (`bottom: 16px`).
@@ -159,14 +166,15 @@ Rama: `feature/sprint-4-rediseno-grafito`, desde `develop`.
 | 7 | `feat(frontend): agregar atajos a los ejemplos en la calculadora` |
 | 8 | `feat(frontend): mostrar en la barra de acción con qué método se resolverá` |
 | 9 | `feat(frontend): rediseñar el resumen de la solución` |
-| 10 | `feat(frontend): reemplazar los grupos plegados por el recorrido` |
-| 11 | `feat(frontend): rediseñar la tabla simplex` |
-| 12 | `feat(frontend): rediseñar el panel de la operación y el registro de la iteración` |
-| 13 | `feat(frontend): llevar los controles del paso a paso a una barra flotante` |
-| 14 | `feat(frontend): aplicar el rediseño a Ver todo, Ejemplos e Historial` |
-| 15 | `fix(frontend): revisar contraste, foco visible y teléfono del rediseño` |
-| 16 | `test(frontend): actualizar las pruebas de Playwright al rediseño` |
-| 17 | `docs: actualizar registro de avance` |
+| 10 | `feat(frontend): agregar el recorrido de fases e iteraciones` |
+| 11 | `feat(frontend): aplicar el rediseño al acordeón de grupos plegados` (solo estilo; el comportamiento no cambia) |
+| 12 | `feat(frontend): rediseñar la tabla simplex` |
+| 13 | `feat(frontend): rediseñar el panel de la operación y el registro de la iteración` |
+| 14 | `feat(frontend): llevar los controles del paso a paso a una barra flotante` |
+| 15 | `feat(frontend): aplicar el rediseño a Ver todo, Ejemplos e Historial` |
+| 16 | `fix(frontend): revisar contraste, foco visible y teléfono del rediseño` |
+| 17 | `test(frontend): actualizar las pruebas de Playwright al rediseño` |
+| 18 | `docs: actualizar registro de avance` |
 
 Reglas del repositorio, en [AGENTS.md](../../AGENTS.md):
 - Un cambio por commit.
@@ -178,17 +186,19 @@ Reglas del repositorio, en [AGENTS.md](../../AGENTS.md):
 
 - **Signo de cada restricción:** `Calculadora.test.tsx` usa `getByRole('combobox', { name: 'Signo de la restricción N' })` y `e2e/profesor.spec.ts` usa `getByLabel('Signo de la restricción N').selectOption(…)`. Con los botones pasan a `getByRole('radio', { name: '≥' })` dentro de `getByRole('radiogroup', { name: 'Signo de la restricción N' })`.
 - **Objetivo:** pasa de `combobox 'Objetivo:'` a botones.
-- **Grupos plegados:** las pruebas del acordeón (`Solucion.test.tsx`, que buscan `aria-expanded`) se reemplazan por pruebas del recorrido:
+- **Acordeón:** sus pruebas actuales (`Solucion.test.tsx`, las que usan `aria-expanded`) **deben seguir pasando sin cambios**.
+- **Recorrido:** pruebas nuevas en `Solucion.test.tsx`:
   - el chip actual tiene `aria-current="step"`;
   - pulsar un chip lleva al primer paso de su grupo;
   - las etiquetas FASE 1 y FASE 2 aparecen solo en Dos Fases.
+  - **Cuidado con los nombres:** los chips y los encabezados del acordeón tienen textos parecidos ("Tabla inicial"). Dale al recorrido `aria-label="Recorrido"` y busca los chips con `within(...)`.
 - **Nombres accesibles:** mantén los nombres de los botones de los controles ("Inicio", "Anterior", "Siguiente", "Siguiente iteración", "Reproducir", "Pausar"). Si el texto visible es "Sig. iteración", pon `aria-label="Siguiente iteración"`. Si el botón "Resolver" de la calculadora pasa a "Resolver paso a paso", ajusta `Calculadora.test.tsx` (los botones "Resolver" de Ejemplos no cambian).
 
 ## 9. Criterios de aceptación
 
 - [ ] Calculadora y Solución se ven como [calculadora.png](calculadora.png) y [solucion.png](solucion.png) a 1440 px: colores, tipografía, radios, espacios y orden de los bloques.
 - [ ] Solo se usan los colores de la §3 (más el rojo de error). No quedan clases `slate-*`, `amber-*`, `sky-*` ni `emerald-*` en `frontend/src`.
-- [ ] Todas las funciones de la §2 siguen funcionando.
+- [ ] Todas las funciones de la §2 siguen funcionando, **incluido el acordeón** (un solo grupo abierto, con animación).
 - [ ] La tabla respeta el orden Base · Cb · b(X₀) · variables y los nombres H.
 - [ ] A 390 px de ancho no hay desplazamiento horizontal de la página. La tabla se desplaza dentro de su tarjeta y los controles se acomodan en dos líneas.
 - [ ] Foco visible en todos los botones y campos. Todo se usa con teclado, y el texto tiene un contraste de al menos 4.5:1.
