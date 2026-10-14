@@ -12,7 +12,7 @@ import {
   tamanoDe,
   tieneDatos,
 } from '@/features/modelo/modelo'
-import { BOTON_PRINCIPAL, BOTON_SECUNDARIO, Recuadro } from '@/features/modelo/Recuadro'
+import { Recuadro } from '@/features/modelo/Recuadro'
 
 const SIGNOS: [Signo, string][] = [
   ['<=', '≤'],
@@ -52,8 +52,8 @@ function Termino({ control, nombre, columna, ultima, etiqueta }: PropsTermino) {
           />
         )}
       />
-      <span className="pt-1">
-        X<sub>{columna + 1}</sub>
+      <span className="pt-3 font-mono">
+        x<sub>{columna + 1}</sub>
         {!ultima && ' +'}
       </span>
     </span>
@@ -68,10 +68,7 @@ function AvisoArtificial({ control, fila }: { control: Control<ModeloFormulario>
   const aviso = avisoRestriccion(signo, String(ladoDerecho ?? ''))
   if (!aviso) return null
   return (
-    <p className="mt-1 text-sm text-sky-700">
-      <span aria-hidden>ⓘ </span>
-      {aviso}
-    </p>
+    <p className="mt-2 text-[13px] font-semibold text-grafito-texto sm:ml-11">{aviso}</p>
   )
 }
 
@@ -110,31 +107,34 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
   }
 
   return (
-    <Recuadro numero={3} titulo="Función objetivo y restricciones">
-      <form onSubmit={handleSubmit(onResolver)} noValidate>
-        <fieldset>
-          <legend className="mb-2 font-medium">Función Objetivo:</legend>
-          <div className="flex flex-wrap gap-x-3 gap-y-2">
-            {Array.from({ length: variables }, (_, columna) => (
-              <Termino
-                key={columna}
-                control={control}
-                nombre={`coef_objetivo.${columna}`}
-                columna={columna}
-                ultima={columna === variables - 1}
-                etiqueta={`Coeficiente de X${columna + 1} en la función objetivo`}
-              />
-            ))}
-          </div>
+    <form onSubmit={handleSubmit(onResolver)} noValidate className="flex flex-col gap-[18px]">
+      <Recuadro titulo="Función objetivo">
+        <fieldset className="flex flex-wrap items-start gap-x-2.5 gap-y-2">
+          <legend className="sr-only">Función objetivo</legend>
+          <span className="pt-3 font-mono text-[17px] font-bold text-grafito-texto">Z =</span>
+          {Array.from({ length: variables }, (_, columna) => (
+            <Termino
+              key={columna}
+              control={control}
+              nombre={`coef_objetivo.${columna}`}
+              columna={columna}
+              ultima={columna === variables - 1}
+              etiqueta={`Coeficiente de X${columna + 1} en la función objetivo`}
+            />
+          ))}
         </fieldset>
+      </Recuadro>
 
-        <h3 className="mt-6 mb-2 font-medium">Restricciones</h3>
-        <ol className="space-y-4">
+      <Recuadro titulo="Restricciones">
+        <ol className="flex flex-col gap-3">
           {modeloInicial.restricciones.map((_, fila) => (
             <li key={fila}>
-              <fieldset>
-                <legend className="mb-1 text-sm text-slate-600">Restricción {fila + 1}:</legend>
-                <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+              <fieldset className="rounded-[18px] bg-fondo p-3.5">
+                <legend className="sr-only">Restricción {fila + 1}</legend>
+                <div className="flex flex-wrap items-start gap-x-2.5 gap-y-2">
+                  <span aria-hidden="true" className="w-[34px] pt-3 font-bold text-apagado">
+                    R{fila + 1}
+                  </span>
                   {Array.from({ length: variables }, (_, columna) => (
                     <Termino
                       key={columna}
@@ -145,7 +145,7 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
                       etiqueta={`Coeficiente de X${columna + 1} en la restricción ${fila + 1}`}
                     />
                   ))}
-                  <span className="inline-flex items-start gap-2 whitespace-nowrap">
+                  <span className="inline-flex items-start gap-2.5 whitespace-nowrap">
                     <Controller
                       control={control}
                       name={`restricciones.${fila}.signo`}
@@ -153,7 +153,7 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
                         <select
                           {...field}
                           aria-label={`Signo de la restricción ${fila + 1}`}
-                          className="rounded-md border border-slate-300 bg-white px-2 py-1 focus-visible:border-slate-900 focus-visible:outline-2 focus-visible:outline-slate-900/30"
+                          className="min-h-12 rounded-[14px] border-2 border-borde bg-fondo px-3 font-mono focus-visible:border-grafito focus-visible:outline-none"
                         >
                           {SIGNOS.map(([valor, texto]) => (
                             <option key={valor} value={valor}>
@@ -172,6 +172,7 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
                           onChange={field.onChange}
                           onBlur={field.onBlur}
                           etiqueta={`Lado derecho de la restricción ${fila + 1}`}
+                          className="w-[92px]"
                         />
                       )}
                     />
@@ -183,31 +184,39 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
           ))}
         </ol>
 
-        <p className="mt-6 text-slate-700">
+        <p className="mt-3.5 text-sm text-apagado">
           {Array.from({ length: variables }, (_, columna) => (
             <span key={columna}>
-              X<sub>{columna + 1}</sub>
+              x<sub>{columna + 1}</sub>
               {columna < variables - 1 && ', '}
             </span>
           ))}{' '}
-          ≥ 0
+          ≥ 0 · un campo vacío vale 0 · acepta 0.5 y 3/4
         </p>
+      </Recuadro>
 
-        {hayErrores && (
-          <p role="alert" className="mt-4 text-sm text-red-600">
-            Revisa los campos marcados en rojo antes de resolver.
-          </p>
-        )}
+      {hayErrores && (
+        <p role="alert" className="text-sm font-medium text-error">
+          Revisa los campos marcados en rojo antes de resolver.
+        </p>
+      )}
 
-        <div className="mt-6 flex gap-2">
-          <button type="submit" className={BOTON_PRINCIPAL} disabled={resolviendo}>
-            {resolviendo ? 'Resolviendo…' : 'Resolver'}
-          </button>
-          <button type="button" onClick={limpiar} className={BOTON_SECUNDARIO}>
-            Limpiar
-          </button>
-        </div>
-      </form>
-    </Recuadro>
+      <div className="flex flex-wrap items-center justify-end gap-3.5 rounded-[28px] bg-tinta py-3.5 pr-3.5 pl-6 sm:rounded-full">
+        <button
+          type="button"
+          onClick={limpiar}
+          className="min-h-12 rounded-full px-[18px] font-semibold text-suave hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mostaza"
+        >
+          Limpiar
+        </button>
+        <button
+          type="submit"
+          disabled={resolviendo}
+          className="min-h-12 rounded-full bg-mostaza px-[26px] text-base font-extrabold text-tinta hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mostaza disabled:opacity-60"
+        >
+          {resolviendo ? 'Resolviendo…' : 'Resolver'}
+        </button>
+      </div>
+    </form>
   )
 }

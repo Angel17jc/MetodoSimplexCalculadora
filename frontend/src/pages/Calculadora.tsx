@@ -46,9 +46,16 @@ export function Calculadora() {
   }
 
   return (
-    <section className="space-y-6">
-      <h1 className="text-2xl font-semibold">Calculadora</h1>
-      <ImportarArchivo />
+    <section className="mx-auto flex max-w-[880px] flex-col gap-[18px] pt-6">
+      <header className="flex flex-col items-center gap-2.5 pb-1 text-center">
+        <h1 className="text-[32px] leading-tight font-extrabold sm:text-[40px]">
+          ¿Qué quieres resolver hoy?
+        </h1>
+        <p className="max-w-[560px] text-[17px] text-cuerpo">
+          Escribe tu modelo y te explicamos cada operación del método simplex, una por una.
+        </p>
+        <ImportarArchivo />
+      </header>
       <PasoTamano
         key={`tamano-${version}`}
         tamano={modelo && tamanoDe(modelo)}
@@ -68,7 +75,7 @@ export function Calculadora() {
         </>
       )}
       {resolucion.isError && (
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
+        <p role="alert" className="rounded-[18px] bg-error-suave p-4 font-medium text-error">
           {mensajeError(resolucion.error)}
         </p>
       )}
