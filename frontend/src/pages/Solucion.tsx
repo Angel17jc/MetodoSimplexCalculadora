@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { mensajeError } from '@/features/modelo/mensajeError'
-import { BotonesExportar } from '@/features/solucion/BotonesExportar'
+import { BOTON_PILDORA, BOTON_PRINCIPAL, BOTON_SECUNDARIO } from '@/features/modelo/Recuadro'
+import { BotonExportar } from '@/features/solucion/BotonesExportar'
 import { CompartirEnlace } from '@/features/solucion/CompartirEnlace'
 import { ResumenSolucion } from '@/features/solucion/ResumenSolucion'
 import { api } from '@/lib/api/cliente'
@@ -70,37 +71,37 @@ export function Solucion() {
 
   if (!respuesta) {
     return (
-      <section className="space-y-2">
-        <h1 className="text-2xl font-semibold">Solución</h1>
-        {slug && compartido.isPending && <p className="text-slate-600">Abriendo el enlace…</p>}
+      <section className="mx-auto flex max-w-[880px] flex-col gap-3 pt-6">
+        <h1 className="text-[32px] leading-tight font-extrabold">Solución</h1>
+        {slug && compartido.isPending && <p className="text-cuerpo">Abriendo el enlace…</p>}
         {slug && compartido.isError && (
-          <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
+          <p role="alert" className="rounded-[18px] bg-error-suave p-4 font-medium text-error">
             {mensajeError(compartido.error)}
           </p>
         )}
         {!slug && (
           <>
-            <p className="text-slate-600">
+            <p className="text-cuerpo">
               Todavía no hay un problema resuelto.{' '}
-              <Link to="/calculadora" className="font-medium text-slate-900 underline">
+              <Link to="/calculadora" className="font-semibold text-tinta underline">
                 Ir a la calculadora
               </Link>
             </p>
             {ultimo && (
-              <p className="text-slate-600">
+              <p className="text-cuerpo">
                 ¿Recargaste la página?{' '}
                 <button
                   type="button"
                   onClick={() => reabrir.mutate(ultimo.problema)}
                   disabled={reabrir.isPending}
-                  className="font-medium text-slate-900 underline disabled:no-underline disabled:opacity-60"
+                  className="font-semibold text-tinta underline disabled:no-underline disabled:opacity-60"
                 >
                   {reabrir.isPending ? 'Resolviendo…' : `Volver a abrir «${ultimo.titulo}»`}
                 </button>
               </p>
             )}
             {reabrir.isError && (
-              <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
+              <p role="alert" className="rounded-[18px] bg-error-suave p-4 font-medium text-error">
                 {mensajeError(reabrir.error)}
               </p>
             )}
@@ -111,24 +112,25 @@ export function Solucion() {
   }
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Solución</h1>
-        <Link
-          to="/calculadora"
-          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
-        >
-          Editar datos
-        </Link>
-      </div>
+    <section className="flex flex-col gap-6">
+      <ResumenSolucion
+        respuesta={respuesta}
+        acciones={
+          <>
+            <BotonExportar problema={respuesta.problema} formato="pdf" className={BOTON_PRINCIPAL} />
+            <CompartirEnlace
+              problema={respuesta.problema}
+              className={`${BOTON_SECUNDARIO} w-full bg-tarjeta`}
+            />
+          </>
+        }
+      />
 
-      <ResumenSolucion respuesta={respuesta} />
-
-      <div className="flex flex-wrap items-center gap-3 print:hidden">
+      <div className="flex flex-wrap items-center gap-2 print:hidden">
         <div
           role="group"
           aria-label="Modo de vista"
-          className="inline-flex rounded-md border border-slate-300 bg-white p-0.5"
+          className="inline-flex gap-1 rounded-full bg-tarjeta p-1"
         >
           {MODOS.map(({ valor, etiqueta }) => (
             <button
@@ -136,7 +138,7 @@ export function Solucion() {
               type="button"
               aria-pressed={modo === valor}
               onClick={() => setModo(valor)}
-              className="rounded px-3 py-1 text-sm font-medium text-slate-600 aria-pressed:bg-slate-900 aria-pressed:text-white"
+              className={`${BOTON_PILDORA} min-h-9`}
             >
               {etiqueta}
             </button>
@@ -146,17 +148,15 @@ export function Solucion() {
           type="button"
           aria-pressed={decimales}
           onClick={alternarDecimales}
-          className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-600 hover:bg-slate-50 aria-pressed:bg-slate-900 aria-pressed:text-white"
+          className={BOTON_PILDORA}
         >
           Ver decimales
         </button>
-        <BotonesExportar problema={respuesta.problema} />
-        <CompartirEnlace problema={respuesta.problema} />
-        <button
-          type="button"
-          onClick={imprimir}
-          className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-600 hover:bg-slate-50"
-        >
+        <Link to="/calculadora" className={BOTON_PILDORA}>
+          Editar datos
+        </Link>
+        <BotonExportar problema={respuesta.problema} formato="json" className={BOTON_PILDORA} />
+        <button type="button" onClick={imprimir} className={BOTON_PILDORA}>
           Imprimir
         </button>
       </div>

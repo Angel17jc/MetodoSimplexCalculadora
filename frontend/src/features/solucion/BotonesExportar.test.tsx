@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { BotonesExportar } from '@/features/solucion/BotonesExportar'
+import { BotonExportar } from '@/features/solucion/BotonesExportar'
 import type { Problema } from '@/lib/api/cliente'
 
 const PROBLEMA: Problema = {
@@ -18,7 +18,8 @@ function renderizar() {
   const consultas = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
   render(
     <QueryClientProvider client={consultas}>
-      <BotonesExportar problema={PROBLEMA} />
+      <BotonExportar problema={PROBLEMA} formato="json" className="" />
+      <BotonExportar problema={PROBLEMA} formato="pdf" className="" />
     </QueryClientProvider>,
   )
 }
