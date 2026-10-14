@@ -43,7 +43,7 @@ Blanco de fondo, **grafito** como color principal y **mostaza** como segundo col
 | `tinta` | `#25272B` | Texto principal, barra flotante de controles, barra de acción de la calculadora, botón primario oscuro |
 | `cuerpo` | `#4A4E56` | Texto de párrafos |
 | `texto-2` | `#5A5E66` | Texto secundario |
-| `apagado` | `#71757D` | Texto terciario (Cb, etiquetas pequeñas). Es el gris más claro permitido **para texto** sobre blanco (contraste 4.6:1) |
+| `apagado` | `#656971` | Texto terciario (Cb, etiquetas pequeñas). Es el gris más claro permitido **para texto**: pasa 4.5:1 también sobre `tarjeta`, `suave` y `mostaza-suave` (el `#71757D` de las maquetas solo pasaba sobre blanco) |
 | `tenue` | `#9EA1A8` | **Solo** bordes punteados y elementos pendientes decorativos, nunca texto que haya que leer |
 | `grafito` | `#4A4E57` | Color principal: chip actual del recorrido, pivote, botones seleccionados, ✓ |
 | `grafito-texto` | `#3E4249` | Texto en color principal (fila W, nombre de la fila que sale, avisos) |

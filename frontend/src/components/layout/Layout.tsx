@@ -27,14 +27,15 @@ export function Layout() {
             </span>
             Simplex Paso a Paso
           </NavLink>
-          <nav aria-label="Principal">
-            <ul className="flex flex-wrap gap-1 rounded-full bg-tarjeta p-[5px] shadow-pildora">
+          <nav aria-label="Principal" className="w-full sm:w-auto">
+            {/* En teléfono, cuatro columnas iguales: el menú cabe en una sola línea. */}
+            <ul className="grid grid-cols-4 gap-1 rounded-full bg-tarjeta p-[5px] shadow-pildora sm:flex">
               {ENLACES.map((enlace) => (
                 <li key={enlace.a}>
                   <NavLink
                     to={enlace.a}
                     className={({ isActive }) =>
-                      `flex min-h-10 items-center rounded-full px-4 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito ${
+                      `flex min-h-10 items-center justify-center rounded-full px-1.5 text-[13px] min-[400px]:text-sm sm:px-4 sm:text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito ${
                         isActive
                           ? 'bg-tinta font-semibold text-white'
                           : 'font-medium text-texto-2 hover:bg-suave hover:text-tinta'

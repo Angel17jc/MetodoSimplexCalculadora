@@ -32,7 +32,7 @@ export const BOTON_SECUNDARIO = `min-h-11 rounded-full border border-borde bg-fo
 
 /** Campo numérico de la calculadora: mono, alineado a la derecha y con borde de 2 px. */
 export const CAMPO =
-  'min-h-12 rounded-[14px] border-2 border-borde bg-fondo px-3 text-right font-mono text-base text-tinta tabular-nums placeholder:text-tenue focus-visible:border-grafito focus-visible:outline-none aria-invalid:border-error aria-invalid:bg-error-suave'
+  'min-h-12 rounded-[14px] border-2 border-borde bg-fondo px-3 text-right font-mono text-base text-tinta tabular-nums placeholder:text-apagado focus-visible:border-grafito focus-visible:outline-none aria-invalid:border-error aria-invalid:bg-error-suave'
 
 /** Botón píldora de las barras de opciones (Ver decimales, Exportar JSON…); admite aria-pressed. */
 export const BOTON_PILDORA = `inline-flex min-h-10 items-center rounded-full bg-tarjeta px-4 text-sm font-medium text-texto-2 hover:bg-suave hover:text-tinta disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:bg-grafito aria-pressed:text-white ${FOCO}`
