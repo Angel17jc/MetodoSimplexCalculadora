@@ -1,0 +1,123 @@
+<!doctype html>
+<!-- Maqueta de referencia del rediseño (issue de Angel). Solo diseño: los botones no hacen nada. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rediseño Grafito — Solución paso a paso</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#3E4249}a:hover{color:#2E3138}
+.tc td,.tc th{padding:12px 16px;text-align:center;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div style="min-height: 1260px; background: #FFFFFF; color: #25272B; font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; line-height: 1.55">
+
+  <header style="max-width: 1240px; margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #25272B; font-weight: 800; font-size: 19px">
+      <span aria-hidden="true" style="width: 38px; height: 38px; border-radius: 12px; background: #E2C36E; color: #25272B; display: flex; align-items: center; justify-content: center; font-size: 20px">Σ</span>Simplex Paso a Paso
+    </a>
+    <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; border-radius: 999px; background: #F7F7F8; box-shadow: 0 2px 10px -4px rgba(37,39,43,.15)">
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; text-decoration: none; color: #5A5E66; font-weight: 500">Calculadora</a>
+      <a href="#" aria-current="page" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; text-decoration: none; color: #F7F7F8; background: #25272B; font-weight: 600">Solución</a>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; text-decoration: none; color: #5A5E66; font-weight: 500">Ejemplos</a>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; text-decoration: none; color: #5A5E66; font-weight: 500">Historial</a>
+    </nav>
+  </header>
+
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 32px 140px; display: flex; flex-direction: column; gap: 24px">
+
+    <section aria-label="Resumen" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; padding: 28px 32px; border-radius: 28px; background: #ECEDEF">
+      <div style="flex: 2 1 360px; display: flex; flex-direction: column; gap: 8px">
+        <span style="align-self: flex-start; padding: 5px 12px; border-radius: 999px; background: #F7F7F8; font-size: 13px; font-weight: 600; color: #3E4249">Maximizar · Dos Fases</span>
+        <h1 style="margin: 0; font-size: 36px; font-weight: 800; line-height: 1.15">Ejemplo del profesor</h1>
+        <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #4A4E56">Max Z = 10x₁ + 15x₂ · x₁ ≤ 400 · 15x₁ + 20x₂ ≥ 500 · 8x₂ = 100</p>
+      </div>
+      <div style="flex: 1 1 260px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 20px 24px; border-radius: 20px; background: #F7F7F8">
+        <span style="font-size: 13px; color: #5A5E66">Resultado óptimo</span>
+        <strong style="font-size: 34px; font-weight: 800; color: #3E4249; font-family: 'JetBrains Mono', monospace">Z = 8375/2</strong>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px">x₁ = 400 · x₂ = 25/2</span>
+      </div>
+      <div style="display: flex; flex-direction: column; justify-content: center; gap: 8px">
+        <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #25272B; color: #F7F7F8; font: inherit; font-weight: 600">Exportar PDF</button>
+        <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(37,39,43,.2); background: #F7F7F8; color: #25272B; font: inherit; font-weight: 500">Compartir enlace</button>
+      </div>
+    </section>
+
+    <nav aria-label="Recorrido" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+      <span style="font-size: 13px; font-weight: 700; color: #5A5E66; margin-right: 6px">FASE 1</span>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; background: #F7F7F8; text-decoration: none; color: #5A5E66"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #4A4E57"></span>Planteamiento</a>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; background: #F7F7F8; text-decoration: none; color: #5A5E66"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #4A4E57"></span>Tabla inicial</a>
+      <a href="#" aria-current="step" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; background: #4A4E57; text-decoration: none; color: #F7F7F8; font-weight: 700"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #F7F7F8"></span>Iteración 1</a>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px dashed rgba(37,39,43,.25); text-decoration: none; color: #5A5E66">Iteración 2</a>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px dashed rgba(37,39,43,.25); text-decoration: none; color: #5A5E66">Conclusión</a>
+      <span aria-hidden="true" style="width: 24px; height: 1px; background: rgba(37,39,43,.25)"></span>
+      <span style="font-size: 13px; font-weight: 700; color: #5A5E66; margin-right: 6px">FASE 2</span>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1px dashed rgba(37,39,43,.25); text-decoration: none; color: #5A5E66">Tabla inicial</a>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1px dashed rgba(37,39,43,.25); text-decoration: none; color: #5A5E66">Iteración 1</a>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1px dashed rgba(37,39,43,.25); text-decoration: none; color: #5A5E66">Resultado</a>
+    </nav>
+
+    <section aria-label="Tabla simplex" style="padding: 24px 20px; border-radius: 28px; background: #F7F7F8; box-shadow: 0 20px 40px -28px rgba(37,39,43,.35); display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 800">Iteración 1 · tabla actual</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #5A5E66">
+          <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; background: #F7E9C4"></span>entra x₂</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; background: #ECEDEF"></span>sale A₂</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 50%; background: #4A4E57"></span>pivote</span>
+        </div>
+      </div>
+      <div style="overflow-x: auto">
+        <table class="tc" style="width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 15px">
+          <caption style="position: absolute; left: -9999px">Tabla del paso 12</caption>
+          <thead style="font-family: 'Figtree', sans-serif">
+            <tr style="color: #71757D; font-size: 13px"><th colspan="3" scope="row" style="text-align: right; font-weight: 600">Cj →</th><td>0</td><td style="background: #F7E9C4; border-radius: 14px 14px 0 0">0</td><td>0</td><td>0</td><td>−1</td><td>−1</td></tr>
+            <tr style="font-weight: 800; border-bottom: 2px solid #E4E5E8"><th scope="col" style="text-align: left">Base</th><th scope="col">Cb</th><th scope="col" style="border-left: 1px solid #E4E5E8">b(X₀)</th><th scope="col" style="border-left: 1px solid #E4E5E8">x₁</th><th scope="col" style="background: #F7E9C4">x₂</th><th scope="col">H₁</th><th scope="col">H₂</th><th scope="col">A₁</th><th scope="col">A₂</th></tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid #EEEFF1"><th scope="row" style="text-align: left">H₁</th><td style="color: #71757D">0</td><td style="font-weight: 700; border-left: 1px solid #E4E5E8">400</td><td style="border-left: 1px solid #E4E5E8">1</td><td style="background: #F7E9C4">0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr style="border-bottom: 1px solid #EEEFF1"><th scope="row" style="text-align: left">A₁</th><td style="color: #71757D">−1</td><td style="font-weight: 700; border-left: 1px solid #E4E5E8">500</td><td style="border-left: 1px solid #E4E5E8">15</td><td style="background: #F7E9C4">20</td><td>0</td><td>−1</td><td>1</td><td>0</td></tr>
+            <tr style="background: #ECEDEF"><th scope="row" style="text-align: left; color: #3E4249">A₂</th><td style="color: #5A5E66">−1</td><td style="font-weight: 700; border-left: 1px solid #E4E5E8">100</td><td style="border-left: 1px solid #E4E5E8">0</td><td><span style="display: inline-flex; width: 40px; height: 40px; border-radius: 50%; background: #4A4E57; color: #F7F7F8; align-items: center; justify-content: center; font-weight: 700">8</span></td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+            <tr style="font-weight: 700; color: #3E4249"><th scope="row" style="text-align: left">W</th><td></td><td style="border-left: 1px solid #E4E5E8">−600</td><td style="border-left: 1px solid #E4E5E8">−15</td><td style="background: #F7E9C4; border-radius: 0 0 14px 14px">−28</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 24px">
+      <article style="padding: 26px 28px; border-radius: 28px; background: #F7F7F8; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 13px; font-weight: 700; color: #3E4249">PASO 12 · PRUEBA DE RAZÓN</span>
+        <h3 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2">Sale A₂, con la menor razón</h3>
+        <p style="margin: 0; color: #4A4E56">Se divide cada b entre el valor de la columna x₂. Los ceros y los negativos no se consideran.</p>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px">
+          <div style="display: flex; justify-content: space-between; padding: 12px 16px; border-radius: 14px; background: #FFFFFF; color: #71757D"><span>H₁ · 400 ÷ 0</span><span>no se considera</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 16px; border-radius: 14px; background: #FFFFFF"><span>A₁ · 500 ÷ 20</span><span>25</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 16px; border-radius: 14px; background: #ECEDEF; font-weight: 700; color: #3E4249"><span>A₂ · 100 ÷ 8</span><span>25/2 · menor</span></div>
+        </div>
+      </article>
+      <section aria-label="Registro de la iteración" style="padding: 26px 28px; border-radius: 28px; background: #F7F7F8; display: flex; flex-direction: column; gap: 12px">
+        <h3 style="margin: 0; font-size: 17px; font-weight: 800">Esta iteración</h3>
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+          <li style="display: flex; align-items: center; gap: 12px; color: #5A5E66"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 50%; background: #ECEDEF; color: #3E4249; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">✓</span>Prueba de optimalidad: hay negativos</li>
+          <li style="display: flex; align-items: center; gap: 12px; color: #5A5E66"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 50%; background: #ECEDEF; color: #3E4249; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">✓</span>Entra x₂ (−28)</li>
+          <li aria-current="step" style="display: flex; align-items: center; gap: 12px; font-weight: 700"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 50%; background: #4A4E57; color: #F7F7F8; display: flex; align-items: center; justify-content: center; font-size: 13px">3</span>Prueba de razón</li>
+          <li style="display: flex; align-items: center; gap: 12px; color: #9EA1A8"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 50%; border: 1px dashed rgba(37,39,43,.3); display: flex; align-items: center; justify-content: center; font-size: 13px; box-sizing: border-box">4</span>Sale A₂ · pivote 8</li>
+          <li style="display: flex; align-items: center; gap: 12px; color: #9EA1A8"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 50%; border: 1px dashed rgba(37,39,43,.3); display: flex; align-items: center; justify-content: center; font-size: 13px; box-sizing: border-box">5</span>Fila pivote R₃′ = (1/8)·R₃</li>
+        </ol>
+      </section>
+    </div>
+
+    <nav aria-label="Controles del paso a paso" style="align-self: center; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 10px 12px; border-radius: 999px; background: #25272B; color: #F7F7F8; box-shadow: 0 18px 40px -16px rgba(37,39,43,.55)">
+      <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #ECEDEF; font: inherit">Inicio</button>
+      <button type="button" aria-label="Anterior" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(247,247,248,.1); color: #F7F7F8; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <span style="min-width: 92px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 14px">12 de 47</span>
+      <button type="button" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #E2C36E; color: #25272B; font: inherit; font-weight: 700; display: flex; align-items: center; gap: 6px">Siguiente <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"></path></svg></button>
+      <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #ECEDEF; font: inherit">Sig. iteración</button>
+      <button type="button" aria-label="Reproducir" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(247,247,248,.1); color: #F7F7F8; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"></path></svg></button>
+    </nav>
+  </main>
+</div>
+</body>
+</html>

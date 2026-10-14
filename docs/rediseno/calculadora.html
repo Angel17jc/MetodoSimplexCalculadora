@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Maqueta de referencia del rediseño (issue de Angel). Solo diseño: los botones no hacen nada. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rediseño Grafito — Calculadora</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#3E4249}a:hover{color:#2E3138}
+.num{width:76px;min-height:48px;box-sizing:border-box;padding:0 12px;border:2px solid #E4E5E8;border-radius:14px;background:#F7F7F8;font:inherit;font-family:'JetBrains Mono',monospace;font-size:16px;text-align:right;color:#25272B}
+</style>
+</head>
+<body>
+<div style="min-height: 1260px; background: #FFFFFF; color: #25272B; font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; line-height: 1.55">
+
+  <header style="max-width: 1240px; margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #25272B; font-weight: 800; font-size: 19px">
+      <span aria-hidden="true" style="width: 38px; height: 38px; border-radius: 12px; background: #E2C36E; color: #25272B; display: flex; align-items: center; justify-content: center; font-size: 20px">Σ</span>Simplex Paso a Paso
+    </a>
+    <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; border-radius: 999px; background: #F7F7F8; box-shadow: 0 2px 10px -4px rgba(37,39,43,.15)">
+      <a href="#" aria-current="page" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; text-decoration: none; color: #F7F7F8; background: #25272B; font-weight: 600">Calculadora</a>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; text-decoration: none; color: #5A5E66; font-weight: 500">Solución</a>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; text-decoration: none; color: #5A5E66; font-weight: 500">Ejemplos</a>
+      <a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; text-decoration: none; color: #5A5E66; font-weight: 500">Historial</a>
+    </nav>
+  </header>
+
+  <main style="max-width: 880px; margin: 0 auto; padding: 24px 32px 64px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+      <h1 style="margin: 0; font-size: 40px; font-weight: 800; line-height: 1.1">¿Qué quieres resolver hoy?</h1>
+      <p style="margin: 0; font-size: 17px; color: #4A4E56; max-width: 560px">Escribe tu modelo y te explicamos cada operación del método simplex, una por una.</p>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 6px">
+        <span style="font-size: 14px; color: #5A5E66; align-self: center">o empieza con</span>
+        <a href="#" style="min-height: 38px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #ECEDEF; text-decoration: none; color: #2E3138; font-weight: 600; font-size: 14px">Ejemplo del profesor</a>
+        <a href="#" style="min-height: 38px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #ECEDEF; text-decoration: none; color: #2E3138; font-weight: 600; font-size: 14px">Dos Fases al minimizar</a>
+        <a href="#" style="min-height: 38px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #ECEDEF; text-decoration: none; color: #2E3138; font-weight: 600; font-size: 14px">Infactible</a>
+      </div>
+    </div>
+
+    <form style="display: flex; flex-direction: column; gap: 18px">
+      <section style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; padding: 22px 26px; border-radius: 26px; background: #F7F7F8">
+        <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+          <label style="display: flex; align-items: center; gap: 10px; font-weight: 600">Variables <input class="num" type="number" value="2" style="width: 70px"></label>
+          <label style="display: flex; align-items: center; gap: 10px; font-weight: 600">Restricciones <input class="num" type="number" value="3" style="width: 70px"></label>
+        </div>
+        <div style="display: flex; padding: 5px; border-radius: 999px; background: #FFFFFF">
+          <button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #4A4E57; color: #F7F7F8; font: inherit; font-weight: 700">Maximizar</button>
+          <button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: transparent; color: #4A4E56; font: inherit; font-weight: 600">Minimizar</button>
+        </div>
+      </section>
+
+      <section style="padding: 24px 26px; border-radius: 26px; background: #F7F7F8; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 800">Función objetivo</h2>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 17px">
+          <span style="font-weight: 700; color: #3E4249">Z =</span>
+          <input class="num" aria-label="Coeficiente de x1 en Z" value="10"> x₁ +
+          <input class="num" aria-label="Coeficiente de x2 en Z" value="15"> x₂
+        </div>
+      </section>
+
+      <section style="padding: 24px 26px; border-radius: 26px; background: #F7F7F8; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 800">Restricciones</h2>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px; border-radius: 18px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 16px">
+          <span style="width: 34px; font-family: 'Figtree', sans-serif; font-weight: 700; color: #71757D">R1</span>
+          <input class="num" aria-label="x1 en R1" value="1"> x₁ +
+          <input class="num" aria-label="x2 en R1" placeholder="0"> x₂
+          <div role="radiogroup" aria-label="Signo de R1" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #F7F7F8">
+            <button type="button" aria-pressed="true" style="width: 44px; height: 40px; border-radius: 10px; border: 0; background: #25272B; color: #F7F7F8; font: inherit; font-weight: 700">≤</button>
+            <button type="button" aria-pressed="false" style="width: 44px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: #4A4E56; font: inherit">≥</button>
+            <button type="button" aria-pressed="false" style="width: 44px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: #4A4E56; font: inherit">=</button>
+          </div>
+          <input class="num" aria-label="b de R1" value="400" style="width: 92px">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18px; background: #FFFFFF">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 16px">
+            <span style="width: 34px; font-family: 'Figtree', sans-serif; font-weight: 700; color: #71757D">R2</span>
+            <input class="num" aria-label="x1 en R2" value="15"> x₁ +
+            <input class="num" aria-label="x2 en R2" value="20"> x₂
+            <div role="radiogroup" aria-label="Signo de R2" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #F7F7F8">
+              <button type="button" aria-pressed="false" style="width: 44px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: #4A4E56; font: inherit">≤</button>
+              <button type="button" aria-pressed="true" style="width: 44px; height: 40px; border-radius: 10px; border: 0; background: #25272B; color: #F7F7F8; font: inherit; font-weight: 700">≥</button>
+              <button type="button" aria-pressed="false" style="width: 44px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: #4A4E56; font: inherit">=</button>
+            </div>
+            <input class="num" aria-label="b de R2" value="500" style="width: 92px">
+          </div>
+          <p style="margin: 0 0 0 44px; font-size: 13px; font-weight: 600; color: #3E4249">Usará variable artificial (Dos Fases)</p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18px; background: #FFFFFF">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 16px">
+            <span style="width: 34px; font-family: 'Figtree', sans-serif; font-weight: 700; color: #71757D">R3</span>
+            <input class="num" aria-label="x1 en R3" placeholder="0"> x₁ +
+            <input class="num" aria-label="x2 en R3" value="8"> x₂
+            <div role="radiogroup" aria-label="Signo de R3" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #F7F7F8">
+              <button type="button" aria-pressed="false" style="width: 44px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: #4A4E56; font: inherit">≤</button>
+              <button type="button" aria-pressed="false" style="width: 44px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: #4A4E56; font: inherit">≥</button>
+              <button type="button" aria-pressed="true" style="width: 44px; height: 40px; border-radius: 10px; border: 0; background: #25272B; color: #F7F7F8; font: inherit; font-weight: 700">=</button>
+            </div>
+            <input class="num" aria-label="b de R3" value="100" style="width: 92px">
+          </div>
+          <p style="margin: 0 0 0 44px; font-size: 13px; font-weight: 600; color: #3E4249">Usará variable artificial (Dos Fases)</p>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: #5A5E66">x₁, x₂ ≥ 0 · un campo vacío vale 0 · acepta 0.5 y 3/4</p>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 14px 14px 24px; border-radius: 999px; background: #25272B; color: #ECEDEF">
+        <span style="font-size: 15px">Se resolverá con <strong style="color: #F7F7F8">Dos Fases</strong></span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button type="button" style="min-height: 48px; padding: 0 18px; border-radius: 999px; border: 0; background: transparent; color: #ECEDEF; font: inherit; font-weight: 600">Limpiar</button>
+          <button type="submit" style="min-height: 48px; padding: 0 26px; border-radius: 999px; border: 0; background: #E2C36E; color: #25272B; font: inherit; font-weight: 800; font-size: 16px">Resolver paso a paso</button>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+</body>
+</html>
