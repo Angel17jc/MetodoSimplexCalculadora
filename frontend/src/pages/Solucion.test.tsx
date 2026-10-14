@@ -379,7 +379,22 @@ describe('Solución', () => {
     expect(screen.queryAllByRole('button', { expanded: true })).toHaveLength(0)
   })
 
-  it('con Dos Fases muestra pestañas que llevan al inicio de cada fase', async () => {
+  it('el recorrido marca el grupo actual y lleva al primer paso de otro grupo', async () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    const recorrido = screen.getByRole('navigation', { name: 'Recorrido' })
+    const chip = (grupo: string) =>
+      within(recorrido).getByRole('button', { name: `Ir a ${grupo}` })
+
+    expect(chip('Planteamiento')).toHaveAttribute('aria-current', 'step')
+    await userEvent.click(chip('Iteración 1'))
+
+    expect(tituloDelPaso()).toHaveTextContent('Entra x1')
+    expect(chip('Iteración 1')).toHaveAttribute('aria-current', 'step')
+    expect(chip('Planteamiento')).not.toHaveAttribute('aria-current')
+  })
+
+  it('con Dos Fases el recorrido separa los grupos con FASE 1 y FASE 2', async () => {
     const conFase = (p: Paso, fase: 1 | 2 | null): Paso => ({ ...p, fase })
     useModelo.setState({
       respuesta: {
@@ -394,22 +409,22 @@ describe('Solución', () => {
       },
     })
     renderizar()
-    const fases = screen.getByRole('group', { name: 'Fases' })
-    const [fase1, fase2] = within(fases).getAllByRole('button')
+    const recorrido = screen.getByRole('navigation', { name: 'Recorrido' })
+    const chip = (grupo: string) =>
+      within(recorrido).getByRole('button', { name: `Ir a ${grupo}` })
 
-    expect(fase1).toHaveAttribute('aria-pressed', 'false')
-    await userEvent.click(fase2)
+    expect(recorrido).toHaveTextContent(/Fase 1.*Fase 2/)
+    await userEvent.click(chip('Fase 2 · Tabla inicial'))
     expect(tituloDelPaso()).toHaveTextContent('Inicio de la Fase 2')
-    expect(fase2).toHaveAttribute('aria-pressed', 'true')
-    await userEvent.click(fase1)
+    await userEvent.click(chip('Fase 1 · Tabla inicial'))
     expect(tituloDelPaso()).toHaveTextContent('Tabla inicial de la Fase 1')
   })
 
-  it('sin Dos Fases no muestra pestañas de fase', () => {
+  it('sin Dos Fases el recorrido no muestra etiquetas de fase', () => {
     useModelo.setState({ respuesta: RESPUESTA })
     renderizar()
 
-    expect(screen.queryByRole('group', { name: 'Fases' })).not.toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Recorrido' })).not.toHaveTextContent('Fase')
   })
 
   it('Ver decimales cambia las fracciones por decimales', async () => {

@@ -4,7 +4,7 @@ import { ControlesPaso } from '@/features/solucion/ControlesPaso'
 import { agruparPasos, type Grupo } from '@/features/solucion/agrupar'
 import { GrupoPlegado } from '@/features/solucion/GrupoPlegado'
 import { PanelOperacion } from '@/features/solucion/PanelOperacion'
-import { PestanasFase } from '@/features/solucion/PestanasFase'
+import { Recorrido } from '@/features/solucion/Recorrido'
 import { RegistroIteracion } from '@/features/solucion/RegistroIteracion'
 import { TablaSimplex } from '@/features/solucion/TablaSimplex'
 import type { Paso } from '@/lib/api/cliente'
@@ -27,7 +27,7 @@ function tablaAnterior(pasos: Paso[], paso: Paso): Paso['tabla'] {
 export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
   const indice = usePasoAPaso((estado) => estado.indice)
   // Acordeón: qué grupo plegado está abierto, por el índice de su primer paso. Se recuerda junto
-  // al grupo actual para que al cambiar de grupo (siguiente iteración, pestañas, flechas o pulsar
+  // al grupo actual para que al cambiar de grupo (siguiente iteración, recorrido, flechas o pulsar
   // un paso) deje de coincidir y se cierre solo.
   const [abierto, setAbierto] = useState<{ mientrasEstaba: number; id: number } | null>(null)
 
@@ -55,7 +55,7 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
 
   return (
     <section aria-label="Paso a paso" className="space-y-4">
-      <PestanasFase pasos={pasos} />
+      <Recorrido grupos={grupos} actual={actual} />
       {grupos.slice(0, actual).map(plegado)}
       {grupo && (
         <h2 className="border-b border-slate-200 pb-1 text-xl font-semibold">{grupo.titulo}</h2>
