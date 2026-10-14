@@ -20,7 +20,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** revisar y fusionar los dos PR abiertos (#2 acordeón y #3 tabla del profesor) y decidir qué pasa con `feature/sprint-4-columnas-tabla` (ver *Revisión del profesor*)
+**Siguiente paso:** revisar el [PR #2](https://github.com/Angel17jc/MetodoSimplexCalculadora/pull/2) (acordeón del paso a paso) y decidir qué pasa con `feature/sprint-4-columnas-tabla` (ver *Revisión del profesor*)
 
 ---
 
@@ -325,17 +325,18 @@ Probó la calculadora con un ejercicio de clase (**Max x1 + 2x2; x1 + 3x2 ≤ 9;
 2. **Las holguras se llaman `H`,** no `S`.
 3. **La columna del lado derecho se titula `b(X0)`.**
 
-Los tres son de presentación: el algoritmo no cambia. Hechos en la rama `feature/sprint-4-tabla-del-profesor`:
+Los tres son de presentación: el algoritmo no cambia. Hechos en `feature/sprint-4-tabla-del-profesor` e integrados a `develop` el 2026-10-14 ([PR #3](https://github.com/Angel17jc/MetodoSimplexCalculadora/pull/3)):
 
 | Commit | Qué | Responsable | Hash |
 |---|---|---|---|
-| `feat(frontend): poner la columna Base antes que Cb` | | Angel17jc | `2a93321` |
-| `feat(exportacion): poner la columna Base antes que Cb en el PDF` | | Angel17jc | `6e5753d` |
-| `test(exportacion): probar que el PDF pone Base antes que Cb` | | Angel17jc | `c4bede2` |
-| `feat(simplex): llamar H a las variables de holgura y exceso` | Nombre en el motor; se regeneró el contrato de la API | Angel17jc | `d1d27bd` |
-| `test(frontend): usar H en las pruebas que nombran las holguras` | | Angel17jc | `a9669aa` |
-| `feat(frontend): titular b(X0) la columna del lado derecho` | En la web y en el PDF | Angel17jc | `792a3d4` |
-| `docs: anotar el orden de columnas y los nombres pedidos por el profesor` | | Angel17jc | `e576955` |
+| `feat(frontend): poner la columna Base antes que Cb` | | Angel17jc | `e377e6e` |
+| `feat(exportacion): poner la columna Base antes que Cb en el PDF` | | Angel17jc | `e0d5c66` |
+| `test(exportacion): probar que el PDF pone Base antes que Cb` | | Angel17jc | `0c23935` |
+| `feat(simplex): llamar H a las variables de holgura y exceso` | Nombre en el motor; se regeneró el contrato de la API | Angel17jc | `ba043df` |
+| `test(frontend): usar H en las pruebas que nombran las holguras` | | Angel17jc | `d148153` |
+| `feat(frontend): titular b(X0) la columna del lado derecho` | En la web y en el PDF | Angel17jc | `314e8c8` |
+| `docs: anotar el orden de columnas y los nombres pedidos por el profesor` | | Angel17jc | `cc80254` |
+| `fix(backend): comprobar la fracción exacta sobre el atributo, no sobre model_dump` | No es de la tabla: pydantic 2.14 rompió esa prueba y dejaba el CI en rojo | Angel17jc | `a83b797` |
 
 - **Sobre la letra H:** en el modelo la misma letra nombra la holgura de las `≤` y el exceso de las `≥` (el exceso lleva −1). Las dos pasaron a `H`. Si el profesor quiere que el exceso siga siendo `S`, hay que separarlos y eso sí cambia la numeración.
 - **⚠️ La rama `feature/sprint-4-columnas-tabla` (Yeiker-Lopez) choca con esto.** Movía `b` al final de la tabla, que era una suposición de lo que el profesor quiso decir; ahora él aclaró que el cambio era `Base` antes que `Cb`. Hay que decidir si se descarta o si además se mueve `b`; toca los mismos archivos.
