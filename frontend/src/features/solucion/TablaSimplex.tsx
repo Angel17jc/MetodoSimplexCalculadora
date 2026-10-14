@@ -85,7 +85,7 @@ function Celda({ tipo, cambio = false, children }: PropsCelda) {
   )
 }
 
-/** Tabla simplex con Cj, Cb, Base, b, la matriz y la fila Zj − Cj. */
+/** Tabla simplex con Cj, Base, Cb, b, la matriz y la fila Zj − Cj. */
 export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
   const nombreFilaZ = tabla.nombre_objetivo === 'Z' ? 'Zj − Cj' : 'W'
   const resaltado = crearResaltador(resaltar)
@@ -110,10 +110,10 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
           </tr>
           <tr>
             <th scope="col" className={ENCABEZADO}>
-              Cb
+              Base
             </th>
             <th scope="col" className={ENCABEZADO}>
-              Base
+              Cb
             </th>
             <th scope="col" className={`${ENCABEZADO} ${color(resaltado(null, 'b'))}`}>
               b
@@ -133,9 +133,6 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
         <tbody>
           {tabla.base.map((basica, fila) => (
             <tr key={fila}>
-              <Celda tipo={resaltado(basica, null)} cambio={cambio.cb(fila)}>
-                {mostrar(tabla.cb[fila])}
-              </Celda>
               <th
                 scope="row"
                 className={[
@@ -147,6 +144,9 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
               >
                 <Variable nombre={basica} />
               </th>
+              <Celda tipo={resaltado(basica, null)} cambio={cambio.cb(fila)}>
+                {mostrar(tabla.cb[fila])}
+              </Celda>
               <Celda tipo={resaltado(basica, 'b')} cambio={cambio.b(fila)}>
                 {mostrar(tabla.b[fila])}
               </Celda>
@@ -164,10 +164,10 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
         </tbody>
         <tfoot className="bg-slate-50 font-semibold">
           <tr>
-            <Celda tipo={resaltado(objetivo, null)} />
             <th scope="row" className={`${CELDA} text-center ${color(resaltado(objetivo, null))}`}>
               {nombreFilaZ}
             </th>
+            <Celda tipo={resaltado(objetivo, null)} />
             <Celda tipo={resaltado(objetivo, 'b')} cambio={cambio.valorZ()}>
               {mostrar(tabla.valor_z)}
             </Celda>
