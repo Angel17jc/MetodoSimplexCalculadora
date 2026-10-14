@@ -131,13 +131,13 @@ def _numero(valor: Fraction) -> str:
 def _filas_de_la_tabla(tabla: TablaSimplex) -> list[list[str]]:
     """Cj arriba, una fila por restricción y la fila Z abajo, como se escribe a mano."""
     encabezado_cj = ["", "Cj →", ""] + [_numero(valor) for valor in tabla.cj]
-    encabezado = ["Cb", "Base", "b"] + [texto_pdf(nombre) for nombre in tabla.columnas]
+    encabezado = ["Base", "Cb", "b"] + [texto_pdf(nombre) for nombre in tabla.columnas]
     filas = [
-        [_numero(tabla.cb[i]), texto_pdf(tabla.base[i]), _numero(tabla.b[i])]
+        [texto_pdf(tabla.base[i]), _numero(tabla.cb[i]), _numero(tabla.b[i])]
         + [_numero(valor) for valor in fila]
         for i, fila in enumerate(tabla.matriz)
     ]
-    fila_z = ["", f"{tabla.nombre_objetivo}j - Cj", _numero(tabla.valor_z)] + [
+    fila_z = [f"{tabla.nombre_objetivo}j - Cj", "", _numero(tabla.valor_z)] + [
         _numero(valor) for valor in tabla.fila_z
     ]
     return [encabezado_cj, encabezado, *filas, fila_z]
@@ -148,7 +148,7 @@ def _resaltados(
 ) -> list[tuple[str, tuple[int, int], tuple[int, int]]]:
     """Traduce el resaltado del paso a coordenadas de la tabla del PDF.
 
-    Las tres primeras columnas son Cb, Base y b, y las dos primeras filas son los encabezados.
+    Las tres primeras columnas son Base, Cb y b, y las dos primeras filas son los encabezados.
     """
     ordenes: list[tuple[str, tuple[int, int], tuple[int, int]]] = []
     ultima_fila = len(tabla.base) + 2
@@ -194,7 +194,7 @@ def _tabla(paso: Paso) -> Table | None:
     ultima_fila = len(paso.tabla.base) + 2
     estilo = [
         ("FONTNAME", (0, 0), (-1, 1), "Helvetica-Bold"),
-        ("FONTNAME", (1, ultima_fila), (1, ultima_fila), "Helvetica-Bold"),
+        ("FONTNAME", (0, ultima_fila), (0, ultima_fila), "Helvetica-Bold"),
         ("FONTSIZE", (0, 0), (-1, -1), 7.5),
         ("ALIGN", (2, 0), (-1, -1), "RIGHT"),
         ("GRID", (0, 1), (-1, -1), 0.25, colors.HexColor("#D5DEDA")),
