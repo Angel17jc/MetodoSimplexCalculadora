@@ -12,19 +12,23 @@ interface Props {
   titulo?: string
   /** Tabla del paso anterior: las celdas que cambiaron destellan un momento. */
   anterior?: Tabla
+  /** Encabezado de la tarjeta, a la izquierda de la leyenda (por ejemplo, el título del grupo). */
+  encabezado?: ReactNode
 }
 
-const CELDA = 'border-b border-slate-200 px-3 py-1.5 text-right tabular-nums'
-const ENCABEZADO = 'border-b border-slate-300 px-3 py-1.5 font-semibold'
+const CELDA = 'h-[52px] border-b border-linea px-3 text-center font-mono tabular-nums'
+const ENCABEZADO = 'h-11 border-b-2 border-borde px-3 font-extrabold'
+/** Línea a la izquierda de b(X₀) y de la primera variable, como en el cuaderno. */
+const SEPARA = 'border-l border-l-borde'
 
 type TipoResaltado = 'pivote' | 'cruce' | 'fila' | 'columna'
 
 const COLOR: Record<TipoResaltado, string> = {
-  // El pivote lleva recuadro y negrita además del color, para verlo al imprimir en blanco y negro.
-  pivote: 'bg-amber-300 font-bold outline-2 -outline-offset-2 outline-slate-900',
-  cruce: 'bg-amber-200',
-  fila: 'bg-sky-100',
-  columna: 'bg-amber-100',
+  // El pivote va en un círculo dentro de la celda (ver Celda); la celda lleva el color de la fila.
+  pivote: 'bg-suave',
+  cruce: 'bg-mostaza-suave font-bold',
+  fila: 'bg-suave',
+  columna: 'bg-mostaza-suave',
 }
 
 function crearResaltador(resaltar: Resaltado | undefined) {
@@ -69,121 +73,204 @@ const CAMBIO = 'motion-safe:animate-cambio'
 interface PropsCelda {
   tipo: TipoResaltado | undefined
   cambio?: boolean
+  /** Clases extra: separación, negrita o esquinas redondeadas. */
+  className?: string
   children?: ReactNode
 }
 
-function Celda({ tipo, cambio = false, children }: PropsCelda) {
+function Celda({ tipo, cambio = false, className = '', children }: PropsCelda) {
   return (
     <td
-      className={`${CELDA} ${color(tipo)} ${cambio ? CAMBIO : ''}`}
+      className={`${CELDA} ${color(tipo)} ${className} ${cambio ? CAMBIO : ''}`}
       data-resaltado={tipo}
       data-cambio={cambio || undefined}
     >
-      {children}
+      {tipo === 'pivote' ? (
+        // Con borde además del fondo, para verlo también al imprimir en blanco y negro.
+        <span className="inline-flex size-10 items-center justify-center rounded-full border-2 border-grafito bg-grafito font-bold text-white print:bg-transparent print:text-tinta">
+          {children}
+        </span>
+      ) : (
+        children
+      )}
       {tipo === 'pivote' && <span className="sr-only"> (pivote)</span>}
     </td>
   )
 }
 
+const MARCA = 'flex items-center gap-1.5'
+
+/** «entra x₂ · sale A₂ · pivote»: solo cuando el paso marca el pivote. */
+function Leyenda({ resaltar }: { resaltar: Resaltado | undefined }) {
+  const [pivote] = resaltar?.celdas ?? []
+  if (!pivote) return null
+  const [fila, columna] = pivote
+  // Después de pivotear, la fila ya lleva el nombre de la variable que entró: solo hay pivote.
+  const conEntraYSale = fila !== columna && (resaltar?.columnas ?? []).includes(columna)
+  return (
+    <p className="flex flex-wrap gap-3.5 text-[13px] text-texto-2">
+      {conEntraYSale && (
+        <>
+          <span className={MARCA}>
+            <span aria-hidden="true" className="size-3.5 rounded bg-mostaza-suave" />
+            entra <Variable nombre={columna} />
+          </span>
+          <span className={MARCA}>
+            <span aria-hidden="true" className="size-3.5 rounded bg-suave" />
+            sale <Variable nombre={fila} />
+          </span>
+        </>
+      )}
+      <span className={MARCA}>
+        <span aria-hidden="true" className="size-3.5 rounded-full bg-grafito" />
+        pivote
+      </span>
+    </p>
+  )
+}
+
 /** Tabla simplex con Cj, Base, Cb, b, la matriz y la fila Zj − Cj. */
-export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
+export function TablaSimplex({ tabla, resaltar, titulo, anterior, encabezado }: Props) {
   const nombreFilaZ = tabla.nombre_objetivo === 'Z' ? 'Zj − Cj' : 'W'
   const resaltado = crearResaltador(resaltar)
   const cambio = crearComparador(tabla, anterior)
   const mostrar = useMostrarNumero()
   const objetivo = tabla.nombre_objetivo
+  const conLeyenda = (resaltar?.celdas ?? []).length > 0
+
+  /** La columna que entra se ve como una franja con las esquinas redondeadas arriba y abajo. */
+  function franja(columna: string, extremo: 'arriba' | 'abajo'): string {
+    if (resaltado(null, columna) !== 'columna') return ''
+    return extremo === 'arriba' ? 'rounded-t-[14px]' : 'rounded-b-[14px]'
+  }
+
+  /** Separación y resaltado de una columna de variable (encabezado, Cj o celda). */
+  function deVariable(columna: number, tipo: TipoResaltado | undefined): string {
+    return `${columna === 0 ? SEPARA : ''} ${color(tipo)}`
+  }
 
   return (
-    <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
-      <table className="w-full text-sm">
-        {titulo && <caption className="sr-only">{titulo}</caption>}
-        <thead className="bg-slate-50">
-          <tr>
-            <th colSpan={3} scope="row" className={`${ENCABEZADO} text-right text-slate-500`}>
-              Cj →
-            </th>
-            {tabla.cj.map((cj, columna) => (
-              <td key={columna} className={`${CELDA} text-slate-500`}>
-                {mostrar(cj)}
-              </td>
-            ))}
-          </tr>
-          <tr>
-            <th scope="col" className={ENCABEZADO}>
-              Base
-            </th>
-            <th scope="col" className={ENCABEZADO}>
-              Cb
-            </th>
-            <th scope="col" className={`${ENCABEZADO} ${color(resaltado(null, 'b'))}`}>
-              {/* El profesor escribe así el lado derecho; «b» sigue siendo su nombre interno. */}
-              b(X<sub>0</sub>)
-            </th>
-            {tabla.columnas.map((nombre) => (
-              <th
-                key={nombre}
-                scope="col"
-                className={`${ENCABEZADO} ${color(resaltado(null, nombre))}`}
-                data-resaltado={resaltado(null, nombre)}
-              >
-                <Variable nombre={nombre} />
+    <section className="flex flex-col gap-3.5 rounded-[28px] bg-tarjeta px-3 py-5 shadow-tabla sm:px-5 sm:py-6">
+      {(encabezado || conLeyenda) && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-2 sm:px-3">
+          {encabezado}
+          <Leyenda resaltar={resaltar} />
+        </div>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full border-separate border-spacing-0 text-[15px]">
+          {titulo && <caption className="sr-only">{titulo}</caption>}
+          <thead>
+            <tr className="text-[13px] text-apagado">
+              <th colSpan={3} scope="row" className="h-9 px-3 text-right font-semibold">
+                Cj →
               </th>
+              {tabla.cj.map((cj, columna) => {
+                const nombre = tabla.columnas[columna]
+                return (
+                  <td
+                    key={columna}
+                    className={`h-9 px-3 text-center font-mono ${deVariable(columna, resaltado(null, nombre))} ${franja(nombre, 'arriba')}`}
+                  >
+                    {mostrar(cj)}
+                  </td>
+                )
+              })}
+            </tr>
+            <tr>
+              <th scope="col" className={`${ENCABEZADO} text-left`}>
+                Base
+              </th>
+              <th scope="col" className={ENCABEZADO}>
+                Cb
+              </th>
+              <th scope="col" className={`${ENCABEZADO} ${SEPARA} ${color(resaltado(null, 'b'))}`}>
+                {/* El profesor escribe así el lado derecho; «b» sigue siendo su nombre interno. */}
+                b(X<sub>0</sub>)
+              </th>
+              {tabla.columnas.map((nombre, columna) => (
+                <th
+                  key={nombre}
+                  scope="col"
+                  className={`${ENCABEZADO} ${deVariable(columna, resaltado(null, nombre))}`}
+                  data-resaltado={resaltado(null, nombre)}
+                >
+                  <Variable nombre={nombre} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {tabla.base.map((basica, fila) => (
+              <tr key={fila}>
+                <th
+                  scope="row"
+                  className={[
+                    CELDA,
+                    'text-left font-sans font-extrabold',
+                    color(resaltado(basica, null)),
+                    cambio.base(fila) ? CAMBIO : '',
+                  ].join(' ')}
+                >
+                  <Variable nombre={basica} />
+                </th>
+                <Celda
+                  tipo={resaltado(basica, null)}
+                  cambio={cambio.cb(fila)}
+                  className="text-apagado"
+                >
+                  {mostrar(tabla.cb[fila])}
+                </Celda>
+                <Celda
+                  tipo={resaltado(basica, 'b')}
+                  cambio={cambio.b(fila)}
+                  className={`${SEPARA} font-bold`}
+                >
+                  {mostrar(tabla.b[fila])}
+                </Celda>
+                {tabla.matriz[fila].map((valor, columna) => (
+                  <Celda
+                    key={columna}
+                    tipo={resaltado(basica, tabla.columnas[columna])}
+                    cambio={cambio.celda(fila, columna)}
+                    className={columna === 0 ? SEPARA : ''}
+                  >
+                    {mostrar(valor)}
+                  </Celda>
+                ))}
+              </tr>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {tabla.base.map((basica, fila) => (
-            <tr key={fila}>
+          </tbody>
+          <tfoot className="font-bold text-grafito-texto">
+            <tr>
               <th
                 scope="row"
-                className={[
-                  CELDA,
-                  'text-center font-semibold',
-                  color(resaltado(basica, null)),
-                  cambio.base(fila) ? CAMBIO : '',
-                ].join(' ')}
+                className={`${CELDA} border-b-0 text-left font-sans ${color(resaltado(objetivo, null))}`}
               >
-                <Variable nombre={basica} />
+                {nombreFilaZ}
               </th>
-              <Celda tipo={resaltado(basica, null)} cambio={cambio.cb(fila)}>
-                {mostrar(tabla.cb[fila])}
+              <Celda tipo={resaltado(objetivo, null)} className="border-b-0" />
+              <Celda
+                tipo={resaltado(objetivo, 'b')}
+                cambio={cambio.valorZ()}
+                className={`border-b-0 ${SEPARA}`}
+              >
+                {mostrar(tabla.valor_z)}
               </Celda>
-              <Celda tipo={resaltado(basica, 'b')} cambio={cambio.b(fila)}>
-                {mostrar(tabla.b[fila])}
-              </Celda>
-              {tabla.matriz[fila].map((valor, columna) => (
+              {tabla.fila_z.map((valor, columna) => (
                 <Celda
                   key={columna}
-                  tipo={resaltado(basica, tabla.columnas[columna])}
-                  cambio={cambio.celda(fila, columna)}
+                  tipo={resaltado(objetivo, tabla.columnas[columna])}
+                  cambio={cambio.filaZ(columna)}
+                  className={`border-b-0 ${columna === 0 ? SEPARA : ''} ${franja(tabla.columnas[columna], 'abajo')}`}
                 >
                   {mostrar(valor)}
                 </Celda>
               ))}
             </tr>
-          ))}
-        </tbody>
-        <tfoot className="bg-slate-50 font-semibold">
-          <tr>
-            <th scope="row" className={`${CELDA} text-center ${color(resaltado(objetivo, null))}`}>
-              {nombreFilaZ}
-            </th>
-            <Celda tipo={resaltado(objetivo, null)} />
-            <Celda tipo={resaltado(objetivo, 'b')} cambio={cambio.valorZ()}>
-              {mostrar(tabla.valor_z)}
-            </Celda>
-            {tabla.fila_z.map((valor, columna) => (
-              <Celda
-                key={columna}
-                tipo={resaltado(objetivo, tabla.columnas[columna])}
-                cambio={cambio.filaZ(columna)}
-              >
-                {mostrar(valor)}
-              </Celda>
-            ))}
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+          </tfoot>
+        </table>
+      </div>
+    </section>
   )
 }
