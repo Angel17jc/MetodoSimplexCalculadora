@@ -29,7 +29,7 @@ test('recorre el ejemplo del profesor paso a paso con Dos Fases', async ({ page 
   }
   const aviso = page.getByText('Esta restricción usará variable artificial (Dos Fases).')
   await expect(aviso).toHaveCount(2)
-  await page.getByRole('button', { name: 'Resolver' }).click()
+  await page.getByRole('button', { name: 'Resolver paso a paso' }).click()
 
   await expect(page).toHaveURL(/\/solucion$/)
   const resumen = page.getByRole('region', { name: 'Resumen de la solución' })
