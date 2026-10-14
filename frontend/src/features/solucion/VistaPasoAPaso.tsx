@@ -35,10 +35,12 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
   const grupos = agruparPasos(pasos)
   const actual = paso ? grupos.findIndex((g) => g.pasos.some((p) => p.indice === paso.indice)) : -1
 
-  if (!paso) return <p className="text-slate-600">La solución no trae pasos.</p>
+  if (!paso) return <p className="text-cuerpo">La solución no trae pasos.</p>
 
   const grupo = grupos[actual]
   const conTabla = tablaVisible(pasos, paso.indice)
+  // El título del grupo encabeza la tarjeta de la tabla; sin tabla va solo.
+  const tituloGrupo = grupo && <h2 className="text-xl font-extrabold">{grupo.titulo}</h2>
 
   function plegado(otro: Grupo) {
     const id = otro.pasos[0].indice
@@ -59,9 +61,6 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
       {actual > 0 && (
         <div className="flex flex-col gap-2">{grupos.slice(0, actual).map(plegado)}</div>
       )}
-      {grupo && (
-        <h2 className="border-b border-slate-200 pb-1 text-xl font-semibold">{grupo.titulo}</h2>
-      )}
       <div
         className={
           conTabla ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : ''
@@ -74,8 +73,10 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
             anterior={conTabla === paso ? (tablaAnterior(pasos, paso) ?? undefined) : undefined}
             resaltar={conTabla === paso ? paso.resaltar : undefined}
             titulo={`Tabla del paso ${conTabla.indice + 1}`}
+            encabezado={tituloGrupo}
           />
         )}
+        {!conTabla?.tabla && tituloGrupo}
         <div className="space-y-4">
           <PanelOperacion paso={paso} total={pasos.length} />
           {grupo && grupo.pasos.length > 1 && <RegistroIteracion grupo={grupo} />}
