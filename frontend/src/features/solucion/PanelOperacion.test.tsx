@@ -12,15 +12,15 @@ const RAZON: Paso = {
   texto: 'Se divide cada b entre el valor de la columna x2.',
   razones: [
     {
-      fila: 'S1',
+      fila: 'H1',
       participa: false,
       calculo: '4 ÷ 0',
       resultado: null,
       motivo: 'división entre 0: no se considera (daría infinito)',
       menor: false,
     },
-    { fila: 'S2', participa: true, calculo: '12 ÷ 2', resultado: '6', menor: true },
-    { fila: 'S3', participa: true, calculo: '18 ÷ 2', resultado: '9', menor: false },
+    { fila: 'H2', participa: true, calculo: '12 ÷ 2', resultado: '6', menor: true },
+    { fila: 'H3', participa: true, calculo: '18 ÷ 2', resultado: '9', menor: false },
   ],
 }
 
@@ -53,9 +53,9 @@ describe('PanelOperacion', () => {
 
     const lineas = screen.getAllByRole('listitem').map((linea) => linea.textContent)
     expect(lineas).toEqual([
-      'S1: 4 ÷ 0 → división entre 0: no se considera (daría infinito)',
-      'S2: 12 ÷ 2 = 6 ← menor',
-      'S3: 18 ÷ 2 = 9',
+      'H1: 4 ÷ 0 → división entre 0: no se considera (daría infinito)',
+      'H2: 12 ÷ 2 = 6 ← menor',
+      'H3: 18 ÷ 2 = 9',
     ])
   })
 

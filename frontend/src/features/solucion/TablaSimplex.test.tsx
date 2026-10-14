@@ -6,9 +6,9 @@ import type { TablaSimplex as Tabla } from '@/lib/api/cliente'
 
 /** Caso 3 después de la primera iteración. */
 const TABLA: Tabla = {
-  columnas: ['x1', 'x2', 'S1', 'S2', 'S3'],
+  columnas: ['x1', 'x2', 'H1', 'H2', 'H3'],
   cj: ['3', '5', '0', '0', '0'],
-  base: ['S1', 'x2', 'S3'],
+  base: ['H1', 'x2', 'H3'],
   cb: ['0', '5', '0'],
   b: ['4', '6', '6'],
   matriz: [
@@ -31,15 +31,15 @@ describe('TablaSimplex', () => {
 
     expect(screen.getByRole('table', { name: 'Tabla de prueba' })).toBeInTheDocument()
     expect(filas()[0]).toHaveTextContent('Cj →35000')
-    expect(filas()[1]).toHaveTextContent('BaseCbbx1x2S1S2S3')
+    expect(filas()[1]).toHaveTextContent('BaseCbbx1x2H1H2H3')
     expect(filas()).toHaveLength(6)
   })
 
   it('escribe los negativos con el signo menos tipográfico', () => {
     render(<TablaSimplex tabla={TABLA} />)
 
-    const filaS3 = within(filas()[4]).getAllByRole('cell')
-    expect(filaS3.map((celda) => celda.textContent)).toEqual(['0', '6', '3', '0', '0', '−1', '1'])
+    const filaH3 = within(filas()[4]).getAllByRole('cell')
+    expect(filaH3.map((celda) => celda.textContent)).toEqual(['0', '6', '3', '0', '0', '−1', '1'])
   })
 
   it('termina con la fila Zj − Cj y el valor de Z', () => {
@@ -54,14 +54,14 @@ describe('TablaSimplex', () => {
     render(
       <TablaSimplex
         tabla={TABLA}
-        resaltar={{ columnas: ['x1'], filas: ['S3'], celdas: [['S3', 'x1']] }}
+        resaltar={{ columnas: ['x1'], filas: ['H3'], celdas: [['H3', 'x1']] }}
       />,
     )
 
-    const filaS3 = within(filas()[4]).getAllByRole('cell')
-    expect(filaS3[2]).toHaveAttribute('data-resaltado', 'pivote')
-    expect(filaS3[2]).toHaveTextContent('3 (pivote)')
-    expect(filaS3[1]).toHaveAttribute('data-resaltado', 'fila')
+    const filaH3 = within(filas()[4]).getAllByRole('cell')
+    expect(filaH3[2]).toHaveAttribute('data-resaltado', 'pivote')
+    expect(filaH3[2]).toHaveTextContent('3 (pivote)')
+    expect(filaH3[1]).toHaveAttribute('data-resaltado', 'fila')
     expect(within(filas()[2]).getAllByRole('cell')[2]).toHaveAttribute('data-resaltado', 'columna')
     expect(within(filas()[5]).getAllByRole('cell')[2]).toHaveAttribute('data-resaltado', 'columna')
     expect(screen.getByRole('columnheader', { name: 'x1' })).toHaveAttribute(
@@ -88,9 +88,9 @@ describe('TablaSimplex', () => {
 
 /** Caso 3 antes de la primera operación de fila. */
 const TABLA_CAMBIOS: Tabla = {
-  columnas: ['x1', 'x2', 'S1', 'S2'],
+  columnas: ['x1', 'x2', 'H1', 'H2'],
   cj: ['3', '5', '0', '0'],
-  base: ['S1', 'S2'],
+  base: ['H1', 'H2'],
   cb: ['0', '0'],
   b: ['4', '12'],
   matriz: [

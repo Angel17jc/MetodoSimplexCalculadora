@@ -13,9 +13,9 @@ import { MS_POR_PASO, usePasoAPaso } from '@/stores/pasoAPaso'
 import { useVista } from '@/stores/vista'
 
 const TABLA: TablaSimplex = {
-  columnas: ['x1', 'S1'],
+  columnas: ['x1', 'H1'],
   cj: ['1', '0'],
-  base: ['S1'],
+  base: ['H1'],
   cb: ['0'],
   b: ['4'],
   matriz: [['1', '1']],
@@ -39,7 +39,7 @@ const PASOS = [
   paso(0, null, 'Modelo original', false),
   paso(1, 0, 'Tabla inicial'),
   paso(2, 1, 'Entra x1'),
-  paso(3, 1, 'Sale S1'),
+  paso(3, 1, 'Sale H1'),
   paso(4, null, 'Lectura del resultado'),
 ]
 
@@ -53,7 +53,7 @@ const RESPUESTA: RespuestaResolver = {
   clasificacion: { tipo: 'normal', motivo: 'Solo restricciones ≤' },
   estado: 'optimo',
   pasos: PASOS,
-  resultado: { variables: { x1: '4' }, holguras: { S1: '0' }, z: '4' },
+  resultado: { variables: { x1: '4' }, holguras: { H1: '0' }, z: '4' },
 }
 
 /** Lista de pasos que controla el botón de un grupo plegado (`aria-controls`). */
@@ -101,7 +101,7 @@ describe('agruparPasos', () => {
       conFase(paso(3, null, 'Prueba de optimalidad'), 1),
       conFase(paso(4, null, 'Fin de la Fase 1'), 1),
       conFase(paso(5, 0, 'Inicio de la Fase 2'), 2),
-      conFase(paso(6, 1, 'Entra S2'), 2),
+      conFase(paso(6, 1, 'Entra H2'), 2),
       conFase(paso(7, null, 'Lectura del resultado'), 2),
     ]
 
@@ -292,7 +292,7 @@ describe('Solución', () => {
 
     const registro = screen.getByRole('region', { name: 'Registro de Iteración 1' })
     const lineas = within(registro).getAllByRole('button')
-    expect(lineas.map((linea) => linea.textContent)).toEqual(['✓Entra x1', '●Sale S1'])
+    expect(lineas.map((linea) => linea.textContent)).toEqual(['✓Entra x1', '●Sale H1'])
     expect(lineas[1]).toHaveAttribute('aria-current', 'step')
 
     await userEvent.click(lineas[0])

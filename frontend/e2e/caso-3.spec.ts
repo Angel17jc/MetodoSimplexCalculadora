@@ -42,16 +42,16 @@ test('resuelve el caso 3 desde la interfaz y muestra cada operación', async ({ 
   ])
   await expect(page.getByRole('article')).toHaveCount(29)
 
-  // Iteración 1: entra x2 (−5), la razón descarta el 0 y sale S2 con pivote 2.
+  // Iteración 1: entra x2 (−5), la razón descarta el 0 y sale H2 con pivote 2.
   await expect(
     page.getByText('Entra x2: −5 es el menor negativo (el más alejado de 0).'),
   ).toBeVisible()
-  await expect(page.getByText('S1: 4 ÷ 0 → división entre 0: no se considera')).toBeVisible()
-  await expect(page.getByText('S2: 12 ÷ 2 = 6 ← menor')).toBeVisible()
+  await expect(page.getByText('H1: 4 ÷ 0 → división entre 0: no se considera')).toBeVisible()
+  await expect(page.getByText('H2: 12 ÷ 2 = 6 ← menor')).toBeVisible()
   await expect(page.getByRole('heading', { name: "Fila pivote: R2'" })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Operación en R3', exact: true })).toBeVisible()
 
-  // La tabla del paso "Sale S2" marca el pivote.
+  // La tabla del paso "Sale H2" marca el pivote.
   const tablaSale = page.getByRole('table', { name: 'Tabla del paso 11' })
   await expect(tablaSale.locator('[data-resaltado="pivote"]')).toHaveText('2 (pivote)')
 
