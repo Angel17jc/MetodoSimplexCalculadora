@@ -5,28 +5,39 @@ import { EstadoApi } from '@/components/layout/EstadoApi.tsx'
 
 const ENLACES = [
   { a: '/calculadora', texto: 'Calculadora' },
+  { a: '/solucion', texto: 'Solución' },
   { a: '/ejemplos', texto: 'Ejemplos' },
   { a: '/historial', texto: 'Historial' },
 ]
 
 export function Layout() {
   return (
-    <div className="flex min-h-svh flex-col bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white print:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-          <NavLink to="/calculadora" className="flex items-center gap-2 font-semibold">
-            <img src="/icono.svg" alt="" className="size-7" />
+    <div className="flex min-h-svh flex-col bg-fondo text-tinta">
+      <header className="print:hidden">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-4 py-[22px] sm:px-8">
+          <NavLink
+            to="/calculadora"
+            className="flex items-center gap-2.5 rounded-xl text-[19px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito"
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-[38px] items-center justify-center rounded-xl bg-mostaza text-xl text-tinta"
+            >
+              Σ
+            </span>
             Simplex Paso a Paso
           </NavLink>
           <nav aria-label="Principal">
-            <ul className="flex gap-1">
+            <ul className="flex flex-wrap gap-1 rounded-full bg-tarjeta p-[5px] shadow-pildora">
               {ENLACES.map((enlace) => (
                 <li key={enlace.a}>
                   <NavLink
                     to={enlace.a}
                     className={({ isActive }) =>
-                      `rounded-md px-3 py-2 text-sm font-medium ${
-                        isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                      `flex min-h-10 items-center rounded-full px-4 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito ${
+                        isActive
+                          ? 'bg-tinta font-semibold text-white'
+                          : 'font-medium text-texto-2 hover:bg-suave hover:text-tinta'
                       }`
                     }
                   >
@@ -39,12 +50,12 @@ export function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pt-2 pb-12 sm:px-8">
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 bg-white print:hidden">
-        <div className="mx-auto max-w-6xl space-y-2 px-4 py-4 text-sm text-slate-500">
+      <footer className="border-t border-linea bg-fondo print:hidden">
+        <div className="mx-auto max-w-[1240px] space-y-2 px-4 py-5 text-sm text-apagado sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>Método simplex y Dos Fases · Investigación de Operaciones</span>
             <EstadoApi />

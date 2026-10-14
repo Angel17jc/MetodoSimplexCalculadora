@@ -10,7 +10,8 @@ const AUTORES: Autor[] = [
   { nombre: 'Yeiker López Pachay', usuario: 'Yeiker-Lopez' },
 ]
 
-const ENLACE = 'rounded-sm underline-offset-2 hover:text-slate-900 hover:underline'
+const ENLACE =
+  'rounded-sm underline-offset-2 hover:text-tinta hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito'
 
 /** Pie de página: quiénes hicieron el proyecto, con su usuario de GitHub. */
 export function Autores() {
@@ -28,7 +29,7 @@ export function Autores() {
               rel="noreferrer"
               className={ENLACE}
             >
-              {autor.nombre} <span className="text-slate-400">@{autor.usuario}</span>
+              {autor.nombre} <span className="text-apagado">@{autor.usuario}</span>
             </a>
           </li>
         ))}
