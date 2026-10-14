@@ -163,6 +163,27 @@ describe('Solución', () => {
     expect(resumen).toHaveTextContent('x1 = 4')
   })
 
+  it('escribe el modelo en una línea y lleva Exportar PDF en el resumen', () => {
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+
+    const resumen = screen.getByRole('region', { name: 'Resumen de la solución' })
+    expect(resumen).toHaveTextContent('Max Z = x₁ · x₁ ≤ 4')
+    expect(within(resumen).getByRole('button', { name: 'Exportar PDF' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Exportar JSON' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Editar datos' })).toHaveAttribute('href', '/calculadora')
+  })
+
+  it('sin óptimo dice «Sin solución óptima» en lugar de Z', () => {
+    useModelo.setState({ respuesta: { ...RESPUESTA, estado: 'infactible', resultado: null } })
+    renderizar()
+
+    const resumen = screen.getByRole('region', { name: 'Resumen de la solución' })
+    expect(resumen).toHaveTextContent('Estado: Infactible')
+    expect(resumen).toHaveTextContent('Sin solución óptima')
+    expect(resumen).not.toHaveTextContent('Z = 4')
+  })
+
   it('muestra todos los pasos agrupados, cada uno con su tabla', async () => {
     useModelo.setState({ respuesta: RESPUESTA })
     renderizar()
