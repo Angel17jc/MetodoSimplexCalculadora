@@ -5,7 +5,6 @@ import { EditorModelo } from '@/features/modelo/EditorModelo'
 import { ImportarArchivo } from '@/features/modelo/ImportarArchivo'
 import { mensajeError } from '@/features/modelo/mensajeError'
 import { aProblema, type ModeloFormulario, tamanoDe } from '@/features/modelo/modelo'
-import { PasoObjetivo } from '@/features/modelo/PasoObjetivo'
 import { PasoTamano } from '@/features/modelo/PasoTamano'
 import { api } from '@/lib/api/cliente'
 import { registrar } from '@/lib/historial'
@@ -59,20 +58,19 @@ export function Calculadora() {
       <PasoTamano
         key={`tamano-${version}`}
         tamano={modelo && tamanoDe(modelo)}
+        objetivo={objetivo}
+        onCambiarObjetivo={cambiarObjetivo}
         onGenerar={generar}
         onLimpiar={limpiar}
       />
       {modelo && (
-        <>
-          <PasoObjetivo objetivo={objetivo} onCambiar={cambiarObjetivo} />
-          <EditorModelo
-            key={version}
-            modeloInicial={modelo}
-            onCambio={actualizarModelo}
-            onResolver={resolver}
-            resolviendo={resolucion.isPending}
-          />
-        </>
+        <EditorModelo
+          key={version}
+          modeloInicial={modelo}
+          onCambio={actualizarModelo}
+          onResolver={resolver}
+          resolviendo={resolucion.isPending}
+        />
       )}
       {resolucion.isError && (
         <p role="alert" className="rounded-[18px] bg-error-suave p-4 font-medium text-error">

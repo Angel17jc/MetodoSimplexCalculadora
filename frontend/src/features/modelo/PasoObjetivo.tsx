@@ -1,29 +1,38 @@
 import type { Objetivo } from '@/features/modelo/modelo'
-import { Recuadro } from '@/features/modelo/Recuadro'
 
 interface Props {
   objetivo: Objetivo
   onCambiar: (objetivo: Objetivo) => void
 }
 
-/** Maximizar (por defecto) o Minimizar. */
+const OPCIONES: [Objetivo, string][] = [
+  ['max', 'Maximizar'],
+  ['min', 'Minimizar'],
+]
+
+/**
+ * Interruptor Maximizar (por defecto) / Minimizar. Son radios nativos con forma de píldora:
+ * el teclado (flechas) y los lectores de pantalla funcionan como en cualquier grupo de radio.
+ */
 export function PasoObjetivo({ objetivo, onCambiar }: Props) {
   return (
-    <Recuadro>
-      <div className="flex items-center gap-3">
-        <label htmlFor="objetivo" className="font-semibold">
-          Objetivo:
+    <fieldset className="flex rounded-full bg-fondo p-[5px]">
+      <legend className="sr-only">Objetivo</legend>
+      {OPCIONES.map(([valor, texto]) => (
+        <label key={valor} className="cursor-pointer">
+          <input
+            type="radio"
+            name="objetivo"
+            value={valor}
+            checked={objetivo === valor}
+            onChange={() => onCambiar(valor)}
+            className="peer sr-only"
+          />
+          <span className="flex min-h-11 items-center rounded-full px-5 font-semibold text-cuerpo peer-checked:bg-grafito peer-checked:font-bold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-grafito">
+            {texto}
+          </span>
         </label>
-        <select
-          id="objetivo"
-          value={objetivo}
-          onChange={(evento) => onCambiar(evento.target.value as Objetivo)}
-          className="min-h-11 w-48 rounded-[14px] border-2 border-borde bg-fondo px-3 focus-visible:border-grafito focus-visible:outline-none"
-        >
-          <option value="max">Maximizar</option>
-          <option value="min">Minimizar</option>
-        </select>
-      </div>
-    </Recuadro>
+      ))}
+    </fieldset>
   )
 }

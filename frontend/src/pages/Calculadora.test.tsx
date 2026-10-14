@@ -115,6 +115,17 @@ describe('Calculadora', () => {
     expect(screen.queryByRole('textbox', { name: /función objetivo/ })).not.toBeInTheDocument()
   })
 
+  it('elige Maximizar o Minimizar con el interruptor', async () => {
+    renderizar()
+    const minimizar = await screen.findByRole('radio', { name: 'Minimizar' })
+
+    expect(screen.getByRole('radio', { name: 'Maximizar' })).toBeChecked()
+    await userEvent.click(minimizar)
+
+    expect(minimizar).toBeChecked()
+    expect(useModelo.getState().objetivo).toBe('min')
+  })
+
   it('muestra el tamaño del modelo que ya está cargado', async () => {
     useModelo.setState({ modelo: crearModelo({ variables: 4, restricciones: 2 }), version: 1 })
     renderizar()
@@ -130,7 +141,7 @@ describe('Calculadora', () => {
 
     expect(screen.getAllByRole('textbox', { name: /función objetivo/ })).toHaveLength(2)
     expect(screen.getAllByRole('combobox', { name: /Signo de la restricción/ })).toHaveLength(3)
-    expect(screen.getByRole('combobox', { name: 'Objetivo:' })).toHaveValue('max')
+    expect(screen.getByRole('radio', { name: 'Maximizar' })).toBeChecked()
   })
 
   it('acepta hasta 6 variables y 6 restricciones', async () => {
