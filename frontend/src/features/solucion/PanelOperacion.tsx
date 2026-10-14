@@ -31,7 +31,7 @@ function Vector({ etiqueta, valores }: { etiqueta: string; valores: string[] }) 
   const ladoDerecho = valores.at(-1) ?? ''
   return (
     <tr>
-      <th scope="row" className="pr-3 text-left font-normal text-slate-500">
+      <th scope="row" className="pr-3 text-left font-sans font-normal text-apagado">
         {etiqueta}
       </th>
       {coeficientes.map((valor, indice) => (
@@ -39,7 +39,7 @@ function Vector({ etiqueta, valores }: { etiqueta: string; valores: string[] }) 
           {mostrar(valor)}
         </td>
       ))}
-      <td className="border-l border-slate-300 px-2 text-right tabular-nums">
+      <td className="border-l border-borde px-2 text-right tabular-nums">
         {mostrar(ladoDerecho)}
       </td>
     </tr>
@@ -54,34 +54,44 @@ export function PanelOperacion({ paso, total }: { paso: Paso; total?: number }) 
   return (
     <article
       aria-labelledby={`paso-${paso.indice}-titulo`}
-      className="space-y-3 rounded-md border border-slate-200 bg-white p-4"
+      className="flex min-w-0 flex-col gap-3 rounded-[28px] bg-tarjeta px-5 py-6 sm:px-7"
     >
-      <header>
-        <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+      <header className="flex flex-col gap-1.5">
+        <p className="text-[13px] font-bold tracking-wide text-grafito-texto uppercase">
           Paso {paso.indice + 1}
           {total !== undefined && ` de ${total}`} · {ETIQUETA[paso.tipo]}
         </p>
-        <h3 id={`paso-${paso.indice}-titulo`} className="text-lg font-semibold">
+        <h3 id={`paso-${paso.indice}-titulo`} className="text-2xl leading-tight font-extrabold">
           {paso.titulo}
         </h3>
       </header>
 
-      <p className="whitespace-pre-line text-slate-700">{paso.texto}</p>
+      <p className="whitespace-pre-line text-cuerpo">{paso.texto}</p>
 
       {paso.latex && <Formula latex={paso.latex} />}
 
       {razones && (
-        <ul className="space-y-1 font-mono text-sm">
+        <ul className="flex flex-col gap-2 font-mono text-sm">
           {razones.map((razon) => (
             <li
               key={razon.fila}
-              className={razon.menor ? 'font-bold text-slate-900' : 'text-slate-700'}
+              className={`flex flex-wrap justify-between gap-x-4 gap-y-1 rounded-[14px] px-4 py-3 ${
+                razon.menor
+                  ? 'bg-suave font-bold text-grafito-texto'
+                  : razon.participa
+                    ? 'bg-fondo text-tinta'
+                    : 'bg-fondo text-apagado'
+              }`}
             >
-              {razon.fila}: {razon.calculo}
-              {razon.participa && razon.resultado
-                ? ` = ${mostrar(razon.resultado)}`
-                : ` → ${razon.motivo}`}
-              {razon.menor && ' ← menor'}
+              <span>
+                {razon.fila}: {razon.calculo}
+              </span>
+              <span>
+                {razon.participa && razon.resultado
+                  ? ` = ${mostrar(razon.resultado)}`
+                  : ` → ${razon.motivo}`}
+                {razon.menor && ' ← menor'}
+              </span>
             </li>
           ))}
         </ul>
@@ -89,7 +99,7 @@ export function PanelOperacion({ paso, total }: { paso: Paso; total?: number }) 
 
       {operacion && (
         <div className="overflow-x-auto">
-          <table className="text-sm" aria-label={`Operación ${operacion.fila}`}>
+          <table className="font-mono text-sm" aria-label={`Operación ${operacion.fila}`}>
             <tbody>
               <Vector etiqueta="antes" valores={operacion.antes} />
               {operacion.suma && <Vector etiqueta="suma" valores={operacion.suma} />}

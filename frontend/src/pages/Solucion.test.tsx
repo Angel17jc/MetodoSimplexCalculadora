@@ -313,7 +313,7 @@ describe('Solución', () => {
 
     const registro = screen.getByRole('region', { name: 'Registro de Iteración 1' })
     const lineas = within(registro).getAllByRole('button')
-    expect(lineas.map((linea) => linea.textContent)).toEqual(['✓Entra x1', '●Sale H1'])
+    expect(lineas.map((linea) => linea.textContent)).toEqual(['✓Entra x1', '2Sale H1'])
     expect(lineas[1]).toHaveAttribute('aria-current', 'step')
 
     await userEvent.click(lineas[0])
