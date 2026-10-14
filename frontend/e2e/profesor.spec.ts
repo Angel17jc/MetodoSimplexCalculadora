@@ -21,10 +21,10 @@ test('recorre el ejemplo del profesor paso a paso con Dos Fases', async ({ page 
     const numero = indice + 1
     if (x1) await page.getByLabel(`Coeficiente de X1 en la restricción ${numero}`).fill(x1)
     if (x2) await page.getByLabel(`Coeficiente de X2 en la restricción ${numero}`).fill(x2)
-    await page
-      .getByRole('group', { name: `Signo de la restricción ${numero}` })
-      .getByRole('radio', { name: SIMBOLO[signo] })
-      .check()
+    // El radio va oculto bajo su botón: se pulsa el botón, como lo haría una persona.
+    const signos = page.getByRole('group', { name: `Signo de la restricción ${numero}` })
+    await signos.getByText(SIMBOLO[signo], { exact: true }).click()
+    await expect(signos.getByRole('radio', { name: SIMBOLO[signo] })).toBeChecked()
     await page.getByLabel(`Lado derecho de la restricción ${numero}`).fill(b)
   }
   const aviso = page.getByText('Esta restricción usará variable artificial (Dos Fases).')
