@@ -40,6 +40,7 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
   const grupo = grupos[actual]
   const conTabla = tablaVisible(pasos, paso.indice)
   // El título del grupo encabeza la tarjeta de la tabla; sin tabla va solo.
+  const conRegistro = grupo !== undefined && grupo.pasos.length > 1
   const tituloGrupo = grupo && <h2 className="text-xl font-extrabold">{grupo.titulo}</h2>
 
   function plegado(otro: Grupo) {
@@ -56,31 +57,25 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
   }
 
   return (
-    <section aria-label="Paso a paso" className="space-y-4">
+    <section aria-label="Paso a paso" className="flex flex-col gap-6">
       <Recorrido grupos={grupos} actual={actual} />
       {actual > 0 && (
         <div className="flex flex-col gap-2">{grupos.slice(0, actual).map(plegado)}</div>
       )}
-      <div
-        className={
-          conTabla ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : ''
-        }
-      >
-        {conTabla?.tabla && (
-          <TablaSimplex
-            key={conTabla.indice}
-            tabla={conTabla.tabla}
-            anterior={conTabla === paso ? (tablaAnterior(pasos, paso) ?? undefined) : undefined}
-            resaltar={conTabla === paso ? paso.resaltar : undefined}
-            titulo={`Tabla del paso ${conTabla.indice + 1}`}
-            encabezado={tituloGrupo}
-          />
-        )}
-        {!conTabla?.tabla && tituloGrupo}
-        <div className="space-y-4">
-          <PanelOperacion paso={paso} total={pasos.length} />
-          {grupo && grupo.pasos.length > 1 && <RegistroIteracion grupo={grupo} />}
-        </div>
+      {conTabla?.tabla && (
+        <TablaSimplex
+          key={conTabla.indice}
+          tabla={conTabla.tabla}
+          anterior={conTabla === paso ? (tablaAnterior(pasos, paso) ?? undefined) : undefined}
+          resaltar={conTabla === paso ? paso.resaltar : undefined}
+          titulo={`Tabla del paso ${conTabla.indice + 1}`}
+          encabezado={tituloGrupo}
+        />
+      )}
+      {!conTabla?.tabla && tituloGrupo}
+      <div className={`grid items-start gap-6 ${conRegistro ? 'md:grid-cols-2' : ''}`}>
+        <PanelOperacion paso={paso} total={pasos.length} />
+        {conRegistro && <RegistroIteracion grupo={grupo} />}
       </div>
       {actual < grupos.length - 1 && (
         <div className="flex flex-col gap-2">{grupos.slice(actual + 1).map(plegado)}</div>

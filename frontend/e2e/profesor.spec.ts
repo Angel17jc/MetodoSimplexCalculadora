@@ -67,7 +67,10 @@ test('recorre el ejemplo del profesor paso a paso con Dos Fases', async ({ page 
   await expect(panel.getByRole('heading')).toHaveText('Sale A2')
   await expect(page.locator('[data-resaltado="pivote"]')).toHaveText('8 (pivote)')
   const registro = page.getByRole('region', { name: 'Registro de Fase 1 · Iteración 1' })
-  await expect(registro.getByRole('button')).toHaveCount(4)
+  await expect(registro.getByRole('button', { name: /Sale A2/ })).toHaveAttribute(
+    'aria-current',
+    'step',
+  )
 
   // Recorrido, Fase 2: Cj originales.
   await page
