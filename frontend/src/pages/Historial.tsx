@@ -3,15 +3,14 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { mensajeError } from '@/features/modelo/mensajeError'
+import { BOTON_SECUNDARIO } from '@/features/modelo/Recuadro'
 import { ESTADO } from '@/features/solucion/estado'
 import { api } from '@/lib/api/cliente'
 import { type EntradaHistorial, leerHistorial, limpiarHistorial, quitar, registrar } from '@/lib/historial'
 import { useTitulo } from '@/lib/titulo'
 import { useModelo } from '@/stores/modelo'
 
-const BOTON =
-  'rounded-md border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-600 ' +
-  'hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60'
+const BOTON = `${BOTON_SECUNDARIO} min-h-10 px-4 text-sm disabled:cursor-not-allowed disabled:opacity-60`
 
 function fechaLegible(iso: string): string {
   const fecha = new Date(iso)
@@ -37,11 +36,11 @@ export function Historial() {
 
   if (entradas.length === 0) {
     return (
-      <section className="space-y-2">
-        <h1 className="text-2xl font-semibold">Historial</h1>
-        <p className="text-slate-600">
+      <section className="mx-auto flex max-w-[880px] flex-col gap-4 pt-6">
+        <h1 className="text-[32px] leading-tight font-extrabold">Historial</h1>
+        <p className="text-cuerpo">
           Todavía no has resuelto ningún problema en este navegador.{' '}
-          <Link to="/calculadora" className="font-medium text-slate-900 underline">
+          <Link to="/calculadora" className="font-semibold text-tinta underline">
             Ir a la calculadora
           </Link>
         </p>
@@ -50,9 +49,9 @@ export function Historial() {
   }
 
   return (
-    <section className="space-y-4">
+    <section className="mx-auto flex max-w-[880px] flex-col gap-4 pt-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Historial</h1>
+        <h1 className="text-[32px] leading-tight font-extrabold">Historial</h1>
         <button
           type="button"
           className={BOTON}
@@ -66,22 +65,25 @@ export function Historial() {
         </button>
       </div>
 
-      <p className="text-sm text-slate-500">
+      <p className="text-cuerpo">
         Los últimos {entradas.length} problemas resueltos. Se guardan solo en este navegador.
       </p>
 
       {apertura.isError && (
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
+        <p role="alert" className="rounded-[18px] bg-error-suave p-4 font-medium text-error">
           {mensajeError(apertura.error)}
         </p>
       )}
 
-      <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+      <ul className="flex flex-col gap-2">
         {entradas.map((entrada) => (
-          <li key={entrada.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <li
+            key={entrada.id}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-tarjeta px-5 py-4 sm:px-6"
+          >
             <div className="space-y-1">
-              <p className="font-medium">{entrada.titulo}</p>
-              <p className="text-sm text-slate-500">
+              <p className="font-mono font-bold">{entrada.titulo}</p>
+              <p className="text-sm text-texto-2">
                 {fechaLegible(entrada.fecha)} · {ESTADO[entrada.estado]}
                 {entrada.z !== null && ` · Z = ${entrada.z}`}
               </p>

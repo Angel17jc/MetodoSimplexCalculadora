@@ -8,19 +8,18 @@ export function VistaCompleta({ pasos }: { pasos: Paso[] }) {
   const total = pasos.length
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-10">
       {agruparPasos(pasos).map((grupo) => (
-        <section key={`${grupo.titulo}-${grupo.pasos[0].indice}`} className="space-y-4">
-          <h2 className="border-b border-slate-200 pb-1 text-xl font-semibold">{grupo.titulo}</h2>
-          <ol className="space-y-6">
+        <section
+          key={`${grupo.titulo}-${grupo.pasos[0].indice}`}
+          className="flex flex-col gap-4"
+        >
+          <h2 className="text-2xl font-extrabold">{grupo.titulo}</h2>
+          <ol className="flex flex-col gap-6">
             {grupo.pasos.map((paso) => (
               <li
                 key={paso.indice}
-                className={
-                  paso.tabla
-                    ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
-                    : ''
-                }
+                className="flex flex-col gap-4"
               >
                 {paso.tabla && (
                   <TablaSimplex
