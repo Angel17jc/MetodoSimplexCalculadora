@@ -135,7 +135,7 @@ def test_la_tabla_empieza_por_base_y_despues_cb() -> None:
     )
 
     # Fila 0: Cj. Fila 1: encabezados. Fila 2 en adelante: una por variable básica.
-    assert primera._cellvalues[1][:3] == ["Base", "Cb", "b"]
+    assert primera._cellvalues[1][:3] == ["Base", "Cb", "b(X0)"]
     assert primera._cellvalues[2][:2] == ["H1", "0"]
     assert primera._cellvalues[-1][:2] == ["Wj - Cj", ""]
 
