@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -115,6 +115,18 @@ describe('Calculadora', () => {
     expect(screen.queryByRole('textbox', { name: /función objetivo/ })).not.toBeInTheDocument()
   })
 
+  it('elige el signo de cada restricción con botones', async () => {
+    renderizar()
+    await generarModelo('2', '2')
+    const signo1 = screen.getByRole('group', { name: 'Signo de la restricción 1' })
+
+    expect(within(signo1).getByRole('radio', { name: '≤' })).toBeChecked()
+    await userEvent.click(within(signo1).getByRole('radio', { name: '=' }))
+
+    expect(within(signo1).getByRole('radio', { name: '=' })).toBeChecked()
+    expect(within(signo1).getByRole('radio', { name: '≤' })).not.toBeChecked()
+  })
+
   it('elige Maximizar o Minimizar con el interruptor', async () => {
     renderizar()
     const minimizar = await screen.findByRole('radio', { name: 'Minimizar' })
@@ -140,7 +152,7 @@ describe('Calculadora', () => {
     await generarModelo()
 
     expect(screen.getAllByRole('textbox', { name: /función objetivo/ })).toHaveLength(2)
-    expect(screen.getAllByRole('combobox', { name: /Signo de la restricción/ })).toHaveLength(3)
+    expect(screen.getAllByRole('group', { name: /Signo de la restricción/ })).toHaveLength(3)
     expect(screen.getByRole('radio', { name: 'Maximizar' })).toBeChecked()
   })
 
@@ -163,7 +175,7 @@ describe('Calculadora', () => {
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getAllByRole('textbox', { name: /función objetivo/ })).toHaveLength(6)
-    expect(screen.getAllByRole('combobox', { name: /Signo de la restricción/ })).toHaveLength(6)
+    expect(screen.getAllByRole('group', { name: /Signo de la restricción/ })).toHaveLength(6)
   })
 
   it('avisa la variable artificial al elegir ≥ o =', async () => {
@@ -172,10 +184,8 @@ describe('Calculadora', () => {
     const aviso = 'Esta restricción usará variable artificial (Dos Fases).'
     expect(screen.queryByText(aviso)).not.toBeInTheDocument()
 
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: 'Signo de la restricción 2' }),
-      '>=',
-    )
+    const signo2 = screen.getByRole('group', { name: 'Signo de la restricción 2' })
+    await userEvent.click(within(signo2).getByRole('radio', { name: '≥' }))
     expect(screen.getByText(aviso)).toBeInTheDocument()
 
     await userEvent.type(campo('Lado derecho de la restricción 2'), '-5')

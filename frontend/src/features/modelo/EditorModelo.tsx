@@ -60,6 +60,39 @@ function Termino({ control, nombre, columna, ultima, etiqueta }: PropsTermino) {
   )
 }
 
+interface PropsSigno {
+  fila: number
+  valor: Signo
+  onCambiar: (signo: Signo) => void
+}
+
+/**
+ * Signo de la restricción con tres botones (≤ ≥ =). Son radios nativos con forma de botón: las
+ * flechas del teclado cambian de signo y el grupo se anuncia como «Signo de la restricción N».
+ */
+function SelectorSigno({ fila, valor, onCambiar }: PropsSigno) {
+  return (
+    <fieldset className="flex gap-1 rounded-[14px] bg-tarjeta p-1">
+      <legend className="sr-only">Signo de la restricción {fila + 1}</legend>
+      {SIGNOS.map(([signo, texto]) => (
+        <label key={signo} className="cursor-pointer">
+          <input
+            type="radio"
+            name={`signo-${fila}`}
+            value={signo}
+            checked={valor === signo}
+            onChange={() => onCambiar(signo)}
+            className="peer sr-only"
+          />
+          <span className="flex h-10 w-11 items-center justify-center rounded-[10px] font-mono text-cuerpo peer-checked:bg-tinta peer-checked:font-bold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-grafito">
+            {texto}
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
 function AvisoArtificial({ control, fila }: { control: Control<ModeloFormulario>; fila: number }) {
   const [signo, ladoDerecho] = useWatch({
     control,
@@ -150,17 +183,7 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
                       control={control}
                       name={`restricciones.${fila}.signo`}
                       render={({ field }) => (
-                        <select
-                          {...field}
-                          aria-label={`Signo de la restricción ${fila + 1}`}
-                          className="min-h-12 rounded-[14px] border-2 border-borde bg-fondo px-3 font-mono focus-visible:border-grafito focus-visible:outline-none"
-                        >
-                          {SIGNOS.map(([valor, texto]) => (
-                            <option key={valor} value={valor}>
-                              {texto}
-                            </option>
-                          ))}
-                        </select>
+                        <SelectorSigno fila={fila} valor={field.value} onCambiar={field.onChange} />
                       )}
                     />
                     <Controller
