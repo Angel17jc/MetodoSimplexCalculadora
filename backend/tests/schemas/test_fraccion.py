@@ -40,4 +40,14 @@ def test_serializa_como_texto_en_json() -> None:
 
 
 def test_conserva_fraccion_en_python() -> None:
-    assert Modelo(valor="0.5").model_dump() == {"valor": Fraction(1, 2)}
+    """Dentro de Python el valor sigue siendo una fracción exacta, no texto ni decimal.
+
+    Se comprueba sobre el atributo y no sobre `model_dump()`: hasta pydantic 2.13 el volcado
+    en modo python devolvía la `Fraction`, y desde 2.14 aplica también ahí el serializador
+    marcado con `when_used="json"`. Lo que el motor necesita es el atributo.
+    """
+    valor = Modelo(valor="0.5").valor
+
+    assert valor == Fraction(1, 2)
+    assert isinstance(valor, Fraction)
+    assert valor * 2 == 1
