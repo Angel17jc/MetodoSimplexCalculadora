@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-13 (revisión del profesor; mejoras de interfaz en `develop`)
+**Última actualización:** 2026-10-13 (revisión del profesor; mejoras de interfaz y acordeón del paso a paso)
 
 ## Resumen
 
@@ -16,7 +16,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 283 ✅ · frontend 111 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 283 ✅ · frontend 113 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
@@ -341,6 +341,20 @@ En `develop`, mientras llega la respuesta del profesor:
 
 Antes, el 2026-10-08: los campos del paso 1 ya no traen 2 variables y 3 restricciones puestas, y el tiempo límite de cada prueba del frontend subió a 15 s.
 
+### Issue #1 · Acordeón de los grupos plegados (2026-10-13)
+
+[Issue #1](https://github.com/Angel17jc/MetodoSimplexCalculadora/issues/1), abierta por AntonioMedranda10 y asignada a Angel17jc. Rama `feature/sprint-2-acordeon-exclusivo`, desde `develop`.
+
+| Commit | Qué | Responsable | Hash |
+|---|---|---|---|
+| `feat(frontend): abrir un solo grupo plegado a la vez` | Los grupos ya no son `<details>`: quién está abierto lo decide `VistaPasoAPaso` | Angel17jc | `fec8a18` |
+| `feat(frontend): animar al abrir y cerrar grupos plegados` | 300 ms de altura y opacidad, la flecha gira, `inert` al cerrar | Angel17jc | `5927e25` |
+| `test(frontend): probar el acordeón de grupos plegados` | | Angel17jc | `a8cc551` |
+| `fix(frontend): no dejar una franja visible al cerrar un grupo plegado` | El relleno de la lista ocupaba 17 px con el grupo cerrado | Angel17jc | `72329a0` |
+
+- **Cómo se guarda el estado:** el grupo abierto se recuerda junto al grupo actual, así que al cambiar de grupo (siguiente iteración, pestañas de fase, flechas o pulsar un paso) deja de coincidir y se cierra solo. Sin `useEffect`.
+- **Comprobado en el navegador** con el ejemplo del profesor: abrir uno cierra el otro con animación, cerrado mide 0 px, lleva `inert` y sus botones no reciben el foco.
+
 ### Qué falta, en orden
 
 | # | Commit | Por qué |
@@ -374,6 +388,7 @@ Antes, el 2026-10-08: los campos del paso 1 ya no traen 2 variables y 3 restricc
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-13 | Angel17jc | Issue #1: los grupos plegados del paso a paso funcionan como acordeón, con animación y accesibles con teclado (frontend 113 pruebas) |
 | 2026-10-13 | Angel17jc | Pie de página con los autores, título de pestaña por pantalla, barra de avance del paso a paso y volver a abrir el último problema al recargar. Se comprobó el ejercicio del profesor contra la calculadora de referencia: mismas tablas (frontend 111 pruebas) |
 | 2026-10-09 | Yeiker-Lopez | Revisión del profesor: columna del lado derecho al final de la tabla, en la app y en el PDF (rama `feature/sprint-4-columnas-tabla`, sin integrar) |
 | 2026-10-08 | Angel17jc | Corrección vista en producción: el paso 1 ya no trae 2 variables y 3 restricciones puestas; los campos empiezan vacíos y el tamaño lo elige la persona (frontend 108 pruebas) |

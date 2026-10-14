@@ -1,5 +1,7 @@
+import { useState } from 'react'
+
 import { ControlesPaso } from '@/features/solucion/ControlesPaso'
-import { agruparPasos } from '@/features/solucion/agrupar'
+import { agruparPasos, type Grupo } from '@/features/solucion/agrupar'
 import { GrupoPlegado } from '@/features/solucion/GrupoPlegado'
 import { PanelOperacion } from '@/features/solucion/PanelOperacion'
 import { PestanasFase } from '@/features/solucion/PestanasFase'
@@ -24,20 +26,37 @@ function tablaAnterior(pasos: Paso[], paso: Paso): Paso['tabla'] {
 /** «Paso a paso»: una operación a la vez, con la tabla y el panel de la operación. */
 export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
   const indice = usePasoAPaso((estado) => estado.indice)
-  if (pasos.length === 0) return <p className="text-slate-600">La solución no trae pasos.</p>
+  // Acordeón: qué grupo plegado está abierto, por el índice de su primer paso. Se recuerda junto
+  // al grupo actual para que al cambiar de grupo (siguiente iteración, pestañas, flechas o pulsar
+  // un paso) deje de coincidir y se cierre solo.
+  const [abierto, setAbierto] = useState<{ mientrasEstaba: number; id: number } | null>(null)
 
-  const paso = pasos[Math.min(indice, pasos.length - 1)]
+  const paso = pasos.length > 0 ? pasos[Math.min(indice, pasos.length - 1)] : undefined
   const grupos = agruparPasos(pasos)
-  const actual = grupos.findIndex((g) => g.pasos.some((p) => p.indice === paso.indice))
+  const actual = paso ? grupos.findIndex((g) => g.pasos.some((p) => p.indice === paso.indice)) : -1
+
+  if (!paso) return <p className="text-slate-600">La solución no trae pasos.</p>
+
   const grupo = grupos[actual]
   const conTabla = tablaVisible(pasos, paso.indice)
+
+  function plegado(otro: Grupo) {
+    const id = otro.pasos[0].indice
+    const estaAbierto = abierto?.mientrasEstaba === actual && abierto.id === id
+    return (
+      <GrupoPlegado
+        key={id}
+        grupo={otro}
+        abierto={estaAbierto}
+        onAlternar={() => setAbierto(estaAbierto ? null : { mientrasEstaba: actual, id })}
+      />
+    )
+  }
 
   return (
     <section aria-label="Paso a paso" className="space-y-4">
       <PestanasFase pasos={pasos} />
-      {grupos.slice(0, actual).map((anterior) => (
-        <GrupoPlegado key={anterior.pasos[0].indice} grupo={anterior} />
-      ))}
+      {grupos.slice(0, actual).map(plegado)}
       {grupo && (
         <h2 className="border-b border-slate-200 pb-1 text-xl font-semibold">{grupo.titulo}</h2>
       )}
@@ -60,9 +79,7 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
           {grupo && grupo.pasos.length > 1 && <RegistroIteracion grupo={grupo} />}
         </div>
       </div>
-      {grupos.slice(actual + 1).map((siguiente) => (
-        <GrupoPlegado key={siguiente.pasos[0].indice} grupo={siguiente} />
-      ))}
+      {grupos.slice(actual + 1).map(plegado)}
       <ControlesPaso pasos={pasos} />
     </section>
   )
