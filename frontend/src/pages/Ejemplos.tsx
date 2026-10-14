@@ -2,14 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 
 import { mensajeError } from '@/features/modelo/mensajeError'
+import { BOTON_PRINCIPAL, BOTON_SECUNDARIO } from '@/features/modelo/Recuadro'
 import { useResolverYMostrar } from '@/features/modelo/useResolverYMostrar'
 import { api, type Ejemplo, type Problema } from '@/lib/api/cliente'
 import { useTitulo } from '@/lib/titulo'
 import { useModelo } from '@/stores/modelo'
 
-const BOTON =
-  'rounded-md border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-600 ' +
-  'hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60'
+const BOTON = `${BOTON_SECUNDARIO} min-h-10 px-4 text-sm disabled:cursor-not-allowed disabled:opacity-60`
+const BOTON_FUERTE = `${BOTON_PRINCIPAL} min-h-10 px-4 text-sm disabled:cursor-not-allowed`
 
 export function Ejemplos() {
   useTitulo('Ejemplos')
@@ -25,41 +25,41 @@ export function Ejemplos() {
   }
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">Ejemplos</h1>
-      <p className="text-slate-600">
+    <section className="mx-auto flex max-w-[880px] flex-col gap-4 pt-6">
+      <h1 className="text-[32px] leading-tight font-extrabold">Ejemplos</h1>
+      <p className="text-[17px] text-cuerpo">
         Problemas listos para resolver, incluidos los que dictó el profesor en clase.
       </p>
 
-      {ejemplos.isPending && <p className="text-slate-500">Cargando ejemplos…</p>}
+      {ejemplos.isPending && <p className="text-apagado">Cargando ejemplos…</p>}
       {ejemplos.isError && (
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
+        <p role="alert" className="rounded-[18px] bg-error-suave p-4 font-medium text-error">
           {mensajeError(ejemplos.error)}
         </p>
       )}
       {resolucion.isError && (
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
+        <p role="alert" className="rounded-[18px] bg-error-suave p-4 font-medium text-error">
           {mensajeError(resolucion.error)}
         </p>
       )}
 
       {ejemplos.data && (
-        <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+        <ul className="flex flex-col gap-2">
           {ejemplos.data.map((ejemplo: Ejemplo) => (
             <li
               key={ejemplo.id}
-              className="flex flex-wrap items-center justify-between gap-3 p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-tarjeta px-5 py-4 sm:px-6"
             >
               <div className="max-w-xl space-y-1">
-                <p className="font-medium">{ejemplo.titulo}</p>
+                <p className="font-bold">{ejemplo.titulo}</p>
                 {ejemplo.descripcion && (
-                  <p className="text-sm text-slate-500">{ejemplo.descripcion}</p>
+                  <p className="text-sm text-texto-2">{ejemplo.descripcion}</p>
                 )}
               </div>
               <div className="flex gap-2">
                 <button
                   type="button"
-                  className={BOTON}
+                  className={BOTON_FUERTE}
                   disabled={resolucion.isPending}
                   onClick={() => resolucion.mutate(ejemplo.problema)}
                 >
