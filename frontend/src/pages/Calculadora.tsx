@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 
+import { AtajosEjemplos } from '@/features/modelo/AtajosEjemplos'
 import { EditorModelo } from '@/features/modelo/EditorModelo'
 import { ImportarArchivo } from '@/features/modelo/ImportarArchivo'
 import { mensajeError } from '@/features/modelo/mensajeError'
@@ -53,6 +54,7 @@ export function Calculadora() {
         <p className="max-w-[560px] text-[17px] text-cuerpo">
           Escribe tu modelo y te explicamos cada operación del método simplex, una por una.
         </p>
+        <AtajosEjemplos />
         <ImportarArchivo />
       </header>
       <PasoTamano

@@ -1,9 +1,9 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 
 import { mensajeError } from '@/features/modelo/mensajeError'
+import { useResolverYMostrar } from '@/features/modelo/useResolverYMostrar'
 import { api, type Ejemplo, type Problema } from '@/lib/api/cliente'
-import { registrar } from '@/lib/historial'
 import { useTitulo } from '@/lib/titulo'
 import { useModelo } from '@/stores/modelo'
 
@@ -15,18 +15,9 @@ export function Ejemplos() {
   useTitulo('Ejemplos')
   const navegar = useNavigate()
   const cargarProblema = useModelo((estado) => estado.cargarProblema)
-  const guardarRespuesta = useModelo((estado) => estado.guardarRespuesta)
   const ejemplos = useQuery({ queryKey: ['ejemplos'], queryFn: api.ejemplos })
 
-  const resolucion = useMutation({
-    mutationFn: api.resolver,
-    onSuccess: (respuesta) => {
-      cargarProblema(respuesta.problema)
-      guardarRespuesta(respuesta)
-      registrar(respuesta)
-      navegar('/solucion')
-    },
-  })
+  const resolucion = useResolverYMostrar()
 
   function editar(problema: Problema) {
     cargarProblema(problema)

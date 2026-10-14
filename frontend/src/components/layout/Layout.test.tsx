@@ -19,8 +19,15 @@ function renderizarEn(ruta: string) {
 
 describe('navegación', () => {
   beforeEach(() => {
-    const respuesta = new Response(JSON.stringify({ estado: 'ok' }), { status: 200 })
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respuesta))
+    // Una respuesta nueva por llamada (el cuerpo solo se puede leer una vez): la calculadora
+    // pide /health y también /ejemplos para sus atajos.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const cuerpo = String(url).endsWith('/ejemplos') ? [] : { estado: 'ok' }
+        return Promise.resolve(new Response(JSON.stringify(cuerpo), { status: 200 }))
+      }),
+    )
   })
 
   afterEach(() => {
