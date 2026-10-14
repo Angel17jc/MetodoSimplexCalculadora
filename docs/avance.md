@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-13 (revisión del profesor; mejoras de interfaz y acordeón del paso a paso)
+**Última actualización:** 2026-10-14 (correcciones del profesor en la tabla, ya en `develop`)
 
 ## Resumen
 
@@ -16,11 +16,11 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 283 ✅ · frontend 113 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 284 ✅ · frontend 113 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** revisar el [PR #2](https://github.com/Angel17jc/MetodoSimplexCalculadora/pull/2) (acordeón del paso a paso) y decidir qué pasa con `feature/sprint-4-columnas-tabla` (ver *Revisión del profesor*)
+**Siguiente paso:** decidir qué pasa con `feature/sprint-4-columnas-tabla`, que choca con lo que pidió el profesor, y esperar su respuesta sobre qué más agregar a la tabla (ver *Revisión del profesor*)
 
 ---
 
