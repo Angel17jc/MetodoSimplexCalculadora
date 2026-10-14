@@ -1,10 +1,13 @@
 import { useState, type FormEvent } from 'react'
 
-import { MAX_RESTRICCIONES, MAX_VARIABLES, type Tamano } from '@/features/modelo/modelo'
+import { MAX_RESTRICCIONES, MAX_VARIABLES, type Objetivo, type Tamano } from '@/features/modelo/modelo'
+import { PasoObjetivo } from '@/features/modelo/PasoObjetivo'
 import { BOTON_PRINCIPAL, BOTON_SECUNDARIO, CAMPO, Recuadro } from '@/features/modelo/Recuadro'
 
 interface Props {
   tamano: Tamano | null
+  objetivo: Objetivo
+  onCambiarObjetivo: (objetivo: Objetivo) => void
   onGenerar: (tamano: Tamano) => void
   onLimpiar: () => void
 }
@@ -15,13 +18,13 @@ function leerCantidad(texto: string, maximo: number): number | null {
 }
 
 /**
- * Tamaño del modelo: cantidad de variables y de restricciones. Se rearma (con `key`) al limpiar.
+ * Tamaño del modelo y objetivo (Maximizar o Minimizar). Se rearma (con `key`) al limpiar.
  *
  * Los campos empiezan vacíos: el tamaño lo elige la persona, no la aplicación. Solo traen
  * valores cuando ya hay un modelo (al volver a la calculadora, importar un archivo o abrir un
  * ejemplo).
  */
-export function PasoTamano({ tamano, onGenerar, onLimpiar }: Props) {
+export function PasoTamano({ tamano, objetivo, onCambiarObjetivo, onGenerar, onLimpiar }: Props) {
   const [variables, setVariables] = useState(tamano ? String(tamano.variables) : '')
   const [restricciones, setRestricciones] = useState(tamano ? String(tamano.restricciones) : '')
   const [error, setError] = useState<string | null>(null)
@@ -75,14 +78,15 @@ export function PasoTamano({ tamano, onGenerar, onLimpiar }: Props) {
               Máx. {MAX_VARIABLES} y {MAX_RESTRICCIONES}
             </span>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" className={BOTON_PRINCIPAL}>
-              Generar Modelo
-            </button>
-            <button type="button" onClick={onLimpiar} className={BOTON_SECUNDARIO}>
-              Limpiar
-            </button>
-          </div>
+          <PasoObjetivo objetivo={objetivo} onCambiar={onCambiarObjetivo} />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" className={BOTON_PRINCIPAL}>
+            Generar Modelo
+          </button>
+          <button type="button" onClick={onLimpiar} className={BOTON_SECUNDARIO}>
+            Limpiar
+          </button>
         </div>
         {error && (
           <p role="alert" className="text-sm font-medium text-error">

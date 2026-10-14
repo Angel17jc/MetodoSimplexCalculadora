@@ -7,7 +7,7 @@ test('resuelve el caso 3 desde la interfaz y muestra cada operación', async ({ 
   await page.getByLabel('Cantidad de variables').fill('2')
   await page.getByLabel('Cantidad de restricciones').fill('3')
   await page.getByRole('button', { name: 'Generar Modelo' }).click()
-  await expect(page.getByLabel('Objetivo:')).toHaveValue('max')
+  await expect(page.getByRole('radio', { name: 'Maximizar' })).toBeChecked()
 
   await page.getByLabel('Coeficiente de X1 en la función objetivo').fill('3')
   await page.getByLabel('Coeficiente de X2 en la función objetivo').fill('5')
