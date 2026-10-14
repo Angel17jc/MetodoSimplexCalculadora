@@ -20,7 +20,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** esperar la respuesta del profesor sobre qué agregar a la tabla e integrar `feature/sprint-4-columnas-tabla` a `develop` (ver *Revisión del profesor*, más abajo)
+**Siguiente paso:** revisar y fusionar los dos PR abiertos (#2 acordeón y #3 tabla del profesor) y decidir qué pasa con `feature/sprint-4-columnas-tabla` (ver *Revisión del profesor*)
 
 ---
 
@@ -317,9 +317,29 @@ Rama `feature/sprint-4-entrega`, desde `develop`. Lista completa en [PLAN.md §1
 
 Probó la calculadora con un ejercicio de clase (**Max x1 + 2x2; x1 + 3x2 ≤ 9; 2x1 + x2 ≤ 8**, PDF `max-x1-2x2.pdf`) y dijo que **la resolución está bien**. Pidió dos cosas: **cambiar de posición las columnas** y **agregar ciertas cosas necesarias**.
 
-- **Comprobado:** ese mismo ejercicio en la [calculadora de referencia](https://www.plandemejora.com/calculadora-metodo-simplex-online/) da **las mismas tres tablas**, con las mismas fracciones y Z = 7. La referencia ordena `Cb | Base | X1 | X2 | S1 | S2 | R`: el lado derecho va al final y lo llama **R**.
-- **Columnas:** ya está hecho en la rama `feature/sprint-4-columnas-tabla` (Yeiker-Lopez), **pendiente de integrar a `develop`**.
-- **Lo que falta:** saber qué hay que agregar. Se le mandaron preguntas concretas (orden exacto de columnas, columna de razón, fila `Zj` aparte, nombre de cada fila, cómo titular el lado derecho y la fila Z, y si en la Fase 1 va igual).
+- **Comprobado:** ese mismo ejercicio en la [calculadora de referencia](https://www.plandemejora.com/calculadora-metodo-simplex-online/) da **las mismas tres tablas**, con las mismas fracciones y Z = 7.
+
+**Lo que pidió exactamente (2026-10-14):**
+
+1. **Primero `Base`, después `Cb`.** No mover nada más de sitio.
+2. **Las holguras se llaman `H`,** no `S`.
+3. **La columna del lado derecho se titula `b(X0)`.**
+
+Los tres son de presentación: el algoritmo no cambia. Hechos en la rama `feature/sprint-4-tabla-del-profesor`:
+
+| Commit | Qué | Responsable | Hash |
+|---|---|---|---|
+| `feat(frontend): poner la columna Base antes que Cb` | | Angel17jc | `2a93321` |
+| `feat(exportacion): poner la columna Base antes que Cb en el PDF` | | Angel17jc | `6e5753d` |
+| `test(exportacion): probar que el PDF pone Base antes que Cb` | | Angel17jc | `c4bede2` |
+| `feat(simplex): llamar H a las variables de holgura y exceso` | Nombre en el motor; se regeneró el contrato de la API | Angel17jc | `d1d27bd` |
+| `test(frontend): usar H en las pruebas que nombran las holguras` | | Angel17jc | `a9669aa` |
+| `feat(frontend): titular b(X0) la columna del lado derecho` | En la web y en el PDF | Angel17jc | `792a3d4` |
+| `docs: anotar el orden de columnas y los nombres pedidos por el profesor` | | Angel17jc | `e576955` |
+
+- **Sobre la letra H:** en el modelo la misma letra nombra la holgura de las `≤` y el exceso de las `≥` (el exceso lleva −1). Las dos pasaron a `H`. Si el profesor quiere que el exceso siga siendo `S`, hay que separarlos y eso sí cambia la numeración.
+- **⚠️ La rama `feature/sprint-4-columnas-tabla` (Yeiker-Lopez) choca con esto.** Movía `b` al final de la tabla, que era una suposición de lo que el profesor quiso decir; ahora él aclaró que el cambio era `Base` antes que `Cb`. Hay que decidir si se descarta o si además se mueve `b`; toca los mismos archivos.
+- **Lo que falta:** saber qué más hay que agregar. Se le mandaron preguntas concretas (columna de razón, fila `Zj` aparte, nombre de cada fila y cómo titular la fila Z).
 
 ### Mejoras de interfaz (2026-10-13)
 
