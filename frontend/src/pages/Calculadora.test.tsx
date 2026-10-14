@@ -51,10 +51,10 @@ function campo(nombre: string) {
  * Se rellenan con `fireEvent` porque el tamaño no es lo que prueba cada caso y teclear es lento.
  */
 async function generarModelo(variables = '2', restricciones = '3') {
-  fireEvent.change(await screen.findByLabelText('Cantidad de Variables:'), {
+  fireEvent.change(await screen.findByLabelText('Cantidad de variables'), {
     target: { value: variables },
   })
-  fireEvent.change(screen.getByLabelText('Cantidad de Restricciones:'), {
+  fireEvent.change(screen.getByLabelText('Cantidad de restricciones'), {
     target: { value: restricciones },
   })
   await userEvent.click(screen.getByRole('button', { name: 'Generar Modelo' }))
@@ -104,8 +104,8 @@ describe('Calculadora', () => {
   it('empieza con los campos de tamaño vacíos', async () => {
     renderizar()
 
-    expect(await screen.findByLabelText('Cantidad de Variables:')).toHaveValue(null)
-    expect(screen.getByLabelText('Cantidad de Restricciones:')).toHaveValue(null)
+    expect(await screen.findByLabelText('Cantidad de variables')).toHaveValue(null)
+    expect(screen.getByLabelText('Cantidad de restricciones')).toHaveValue(null)
 
     await userEvent.click(screen.getByRole('button', { name: 'Generar Modelo' }))
 
@@ -119,8 +119,8 @@ describe('Calculadora', () => {
     useModelo.setState({ modelo: crearModelo({ variables: 4, restricciones: 2 }), version: 1 })
     renderizar()
 
-    expect(await screen.findByLabelText('Cantidad de Variables:')).toHaveValue(4)
-    expect(screen.getByLabelText('Cantidad de Restricciones:')).toHaveValue(2)
+    expect(await screen.findByLabelText('Cantidad de variables')).toHaveValue(4)
+    expect(screen.getByLabelText('Cantidad de restricciones')).toHaveValue(2)
   })
 
   it('genera la cuadrícula con el tamaño elegido', async () => {
@@ -135,8 +135,8 @@ describe('Calculadora', () => {
 
   it('acepta hasta 6 variables y 6 restricciones', async () => {
     renderizar()
-    const variables = await screen.findByLabelText('Cantidad de Variables:')
-    const restricciones = screen.getByLabelText('Cantidad de Restricciones:')
+    const variables = await screen.findByLabelText('Cantidad de variables')
+    const restricciones = screen.getByLabelText('Cantidad de restricciones')
 
     await userEvent.type(variables, '7')
     await userEvent.type(restricciones, '6')
@@ -177,8 +177,8 @@ describe('Calculadora', () => {
     await generarModelo()
     await userEvent.type(campo('Coeficiente de X1 en la función objetivo'), '10')
 
-    await userEvent.clear(screen.getByLabelText('Cantidad de Variables:'))
-    await userEvent.type(screen.getByLabelText('Cantidad de Variables:'), '3')
+    await userEvent.clear(screen.getByLabelText('Cantidad de variables'))
+    await userEvent.type(screen.getByLabelText('Cantidad de variables'), '3')
     await userEvent.click(screen.getByRole('button', { name: 'Generar Modelo' }))
 
     expect(screen.getAllByRole('textbox', { name: /función objetivo/ })).toHaveLength(3)

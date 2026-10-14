@@ -9,8 +9,8 @@ const RESTRICCIONES = [
 
 test('recorre el ejemplo del profesor paso a paso con Dos Fases', async ({ page }) => {
   await page.goto('/calculadora')
-  await page.getByLabel('Cantidad de Variables:').fill('2')
-  await page.getByLabel('Cantidad de Restricciones:').fill('3')
+  await page.getByLabel('Cantidad de variables').fill('2')
+  await page.getByLabel('Cantidad de restricciones').fill('3')
   await page.getByRole('button', { name: 'Generar Modelo' }).click()
 
   await page.getByLabel('Coeficiente de X1 en la función objetivo').fill('10')

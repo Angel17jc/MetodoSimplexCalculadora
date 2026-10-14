@@ -38,14 +38,14 @@ export function ImportarArchivo() {
   }
 
   return (
-    <div className="space-y-2">
-      <p className="text-sm text-slate-600">
+    <div className="flex flex-col items-center gap-2">
+      <p className="text-sm text-texto-2">
         ¿Ya tienes un problema guardado?{' '}
         <button
           type="button"
           onClick={() => entrada.current?.click()}
           disabled={importacion.isPending}
-          className="font-medium text-slate-900 underline disabled:no-underline disabled:opacity-60"
+          className="rounded-sm font-semibold text-tinta underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito disabled:no-underline disabled:opacity-60"
         >
           {importacion.isPending ? 'Importando…' : 'Importar JSON'}
         </button>
@@ -59,7 +59,7 @@ export function ImportarArchivo() {
         aria-label="Archivo .simplex.json"
       />
       {importacion.isError && (
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-red-700">
+        <p role="alert" className="rounded-[18px] bg-error-suave p-3 font-medium text-error">
           {mensajeImportacion(importacion.error)}
         </p>
       )}

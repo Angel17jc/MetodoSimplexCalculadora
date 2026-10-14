@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test'
 test('resuelve el caso 3 desde la interfaz y muestra cada operación', async ({ page }) => {
   await page.goto('/calculadora')
 
-  await page.getByLabel('Cantidad de Variables:').fill('2')
-  await page.getByLabel('Cantidad de Restricciones:').fill('3')
+  await page.getByLabel('Cantidad de variables').fill('2')
+  await page.getByLabel('Cantidad de restricciones').fill('3')
   await page.getByRole('button', { name: 'Generar Modelo' }).click()
   await expect(page.getByLabel('Objetivo:')).toHaveValue('max')
 

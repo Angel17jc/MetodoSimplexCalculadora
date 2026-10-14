@@ -30,7 +30,7 @@ describe('navegación', () => {
   it('redirige la raíz a la calculadora', async () => {
     renderizarEn('/')
 
-    expect(await screen.findByRole('heading', { name: 'Calculadora' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '¿Qué quieres resolver hoy?' })).toBeInTheDocument()
   })
 
   it('cambia de página desde el menú y marca el enlace activo', async () => {
@@ -76,7 +76,7 @@ describe('navegación', () => {
 
   it('pone el título de la pestaña en cada pantalla', async () => {
     renderizarEn('/calculadora')
-    await screen.findByRole('heading', { name: 'Calculadora' })
+    await screen.findByRole('heading', { name: '¿Qué quieres resolver hoy?' })
     expect(document.title).toBe('Calculadora · Simplex Paso a Paso')
 
     await userEvent.click(screen.getByRole('link', { name: 'Historial' }))
