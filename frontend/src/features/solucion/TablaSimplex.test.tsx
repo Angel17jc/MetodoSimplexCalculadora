@@ -31,7 +31,7 @@ describe('TablaSimplex', () => {
 
     expect(screen.getByRole('table', { name: 'Tabla de prueba' })).toBeInTheDocument()
     expect(filas()[0]).toHaveTextContent('Cj →35000')
-    expect(filas()[1]).toHaveTextContent('BaseCbbx1x2H1H2H3')
+    expect(filas()[1]).toHaveTextContent('BaseCbb(X0)x1x2H1H2H3')
     expect(filas()).toHaveLength(6)
   })
 

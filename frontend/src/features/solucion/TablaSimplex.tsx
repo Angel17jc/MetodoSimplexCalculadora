@@ -116,7 +116,8 @@ export function TablaSimplex({ tabla, resaltar, titulo, anterior }: Props) {
               Cb
             </th>
             <th scope="col" className={`${ENCABEZADO} ${color(resaltado(null, 'b'))}`}>
-              b
+              {/* El profesor escribe así el lado derecho; «b» sigue siendo su nombre interno. */}
+              b(X<sub>0</sub>)
             </th>
             {tabla.columnas.map((nombre) => (
               <th
