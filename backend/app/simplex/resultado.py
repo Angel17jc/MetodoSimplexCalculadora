@@ -24,10 +24,10 @@ def leer_valores(tabla: Tabla) -> dict[str, Fraction]:
 
 
 def leer_resultado(tabla: Tabla) -> ResultadoFinal:
-    """Separa las variables de decisión (x1, x2…) de las holguras y excesos (S1, S2…)."""
+    """Separa las variables de decisión (x1, x2…) de las holguras y excesos (H1, H2…)."""
     valores = leer_valores(tabla)
     return ResultadoFinal(
         variables={nombre: valor for nombre, valor in valores.items() if nombre.startswith("x")},
-        holguras={nombre: valor for nombre, valor in valores.items() if nombre.startswith("S")},
+        holguras={nombre: valor for nombre, valor in valores.items() if nombre.startswith("H")},
         z=tabla.valor_z,
     )

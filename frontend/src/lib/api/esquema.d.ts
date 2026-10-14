@@ -491,7 +491,7 @@ export interface components {
         TablaSimplex: {
             /**
              * Columnas
-             * @description Variables en orden: x1, x2, S1, S2, A1…
+             * @description Variables en orden: x1, x2, H1, H2, A1…
              */
             columnas: string[];
             /**

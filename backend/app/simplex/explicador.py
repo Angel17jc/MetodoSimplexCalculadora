@@ -48,7 +48,7 @@ TITULO_NORMAL_MIN = "Simplex normal (minimización sin variables artificiales)"
 
 
 def variable_latex(nombre: str) -> str:
-    """x1 → x_{1}, S2 → S_{2}, R3'' → R_{3}''."""
+    """x1 → x_{1}, H2 → H_{2}, R3'' → R_{3}''."""
     return re.sub(r"^([A-Za-z]+)(\d+)", r"\1_{\2}", nombre)
 
 

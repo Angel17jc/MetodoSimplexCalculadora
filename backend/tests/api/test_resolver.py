@@ -24,7 +24,7 @@ def test_resuelve_el_caso_3_de_punta_a_punta() -> None:
     assert datos["estado"] == "optimo"
     assert datos["resultado"] == {
         "variables": {"x1": "2", "x2": "6"},
-        "holguras": {"S1": "2", "S2": "0", "S3": "0"},
+        "holguras": {"H1": "2", "H2": "0", "H3": "0"},
         "z": "36",
     }
 
@@ -38,7 +38,7 @@ def test_cada_paso_trae_su_tabla_con_fracciones_como_texto() -> None:
     assert tipos[-1] == "lectura_resultado"
     assert pivote["latex"] == r"R_{2}' = \frac{1}{2}\,R_{2}"
     assert pivote["operacion"]["despues"] == ["0", "1", "0", "1/2", "0", "6"]
-    assert pivote["tabla"]["base"] == ["S1", "x2", "S3"]
+    assert pivote["tabla"]["base"] == ["H1", "x2", "H3"]
     assert pivote["tabla"]["cb"] == ["0", "5", "0"]
     assert pasos[-1]["tabla"]["valor_z"] == "36"
 
@@ -48,7 +48,7 @@ def test_la_razon_viaja_con_las_filas_que_no_se_consideran() -> None:
     razon = next(paso for paso in pasos if paso["tipo"] == "prueba_razon")
 
     assert razon["razones"][0] == {
-        "fila": "S1",
+        "fila": "H1",
         "participa": False,
         "calculo": "4 ÷ 0",
         "resultado": None,

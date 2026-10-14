@@ -56,7 +56,7 @@ def test_maximizar_da_el_resultado_del_plan() -> None:
     assert desarrollo.estado == Estado.OPTIMO
     assert desarrollo.resultado is not None
     assert desarrollo.resultado.variables == {"x1": 400, "x2": Fraction(25, 2)}
-    assert desarrollo.resultado.holguras == {"S1": 0, "S2": 5750}
+    assert desarrollo.resultado.holguras == {"H1": 0, "H2": 5750}
     assert desarrollo.resultado.z == Fraction(8375, 2)
 
 
@@ -64,7 +64,7 @@ def test_maximizar_sigue_las_iteraciones_del_profesor() -> None:
     desarrollo = resolver_dos_fases(ejemplo("max"))
 
     assert entran_y_salen(desarrollo, 1) == [("x2", "A2"), ("x1", "A1")]
-    assert entran_y_salen(desarrollo, 2) == [("S2", "S1")]
+    assert entran_y_salen(desarrollo, 2) == [("H2", "H1")]
 
 
 def test_la_fase_1_empieza_con_la_tabla_del_profesor() -> None:
@@ -74,7 +74,7 @@ def test_la_fase_1_empieza_con_la_tabla_del_profesor() -> None:
     assert inicial.fase == 1
     assert inicial.tabla is not None
     assert inicial.tabla.cj == v(0, 0, 0, 0, -1, -1)
-    assert inicial.tabla.base == ("S1", "A1", "A2")
+    assert inicial.tabla.base == ("H1", "A1", "A2")
 
 
 def test_al_pasar_a_la_fase_2_se_eliminan_las_artificiales() -> None:
@@ -86,7 +86,7 @@ def test_al_pasar_a_la_fase_2_se_eliminan_las_artificiales() -> None:
     assert fin.eliminadas == ("A1", "A2")
     assert inicio.fase == 2
     assert inicio.tabla is not None
-    assert inicio.tabla.columnas == ("x1", "x2", "S1", "S2")
+    assert inicio.tabla.columnas == ("x1", "x2", "H1", "H2")
     assert inicio.cj == v(10, 15, 0, 0)
     assert inicio.tabla.cb == v(0, 10, 15)
 

@@ -51,9 +51,9 @@ def test_fase_1_tiene_cj_menos_uno_en_las_artificiales() -> None:
     tabla = construir_tabla_fase_1(construir_forma_extendida(ejemplo_profesor()))
 
     assert tabla.nombre_objetivo == "W"
-    assert tabla.columnas == ("x1", "x2", "S1", "S2", "A1", "A2")
+    assert tabla.columnas == ("x1", "x2", "H1", "H2", "A1", "A2")
     assert tabla.cj == v(0, 0, 0, 0, -1, -1)
-    assert tabla.base == ("S1", "A1", "A2")
+    assert tabla.base == ("H1", "A1", "A2")
     assert tabla.cb == v(0, -1, -1)
     assert tabla.b == v(400, 500, 100)
 
@@ -112,7 +112,7 @@ def test_fase_1_del_ejemplo_del_profesor_termina_factible_en_dos_iteraciones() -
 
     assert resultado.fin == "factible"
     assert resultado.iteraciones == 2
-    assert resultado.tabla.base == ("S1", "x1", "x2")
+    assert resultado.tabla.base == ("H1", "x1", "x2")
     assert resultado.tabla.b == v("1150/3", "50/3", "25/2")
     assert resultado.tabla.fila_z_completa() == v(0, 0, 0, 0, 1, 1, 0)
 

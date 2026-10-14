@@ -66,13 +66,13 @@ def test_primera_iteracion_del_caso_3() -> None:
     ultimo = resultado.pasos[-1]
 
     assert isinstance(sale, PasoVariableSale)
-    assert sale.sale == "S2"
+    assert sale.sale == "H2"
     assert sale.pivote == 2
-    assert resultado.tabla.base == ("S1", "x2", "S3")
+    assert resultado.tabla.base == ("H1", "x2", "H3")
     assert resultado.tabla.fila_completa(2) == v(3, 0, 0, -1, 1, 6)
     assert resultado.tabla.fila_z_completa() == v(-3, 0, 0, "5/2", 0, 30)
     assert isinstance(ultimo, PasoSolucionActual)
-    assert ultimo.valores == {"S1": 4, "x2": 6, "S3": 6}
+    assert ultimo.valores == {"H1": 4, "x2": 6, "H3": 6}
     assert ultimo.valor_z == 30
 
 

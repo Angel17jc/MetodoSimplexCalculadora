@@ -19,9 +19,9 @@ def v(*valores: int | str) -> tuple[Fraction, ...]:
 
 def tabla_profesor() -> Tabla:
     return Tabla(
-        columnas=("x1", "x2", "S1", "S2", "A1", "A2"),
+        columnas=("x1", "x2", "H1", "H2", "A1", "A2"),
         cj=v(0, 0, 0, 0, -1, -1),
-        base=("S1", "A1", "A2"),
+        base=("H1", "A1", "A2"),
         cb=v(0, -1, -1),
         b=v(400, 500, 100),
         matriz=(v(1, 0, 1, 0, 0, 0), v(15, 20, 0, -1, 1, 0), v(0, 8, 0, 0, 0, 1)),
@@ -44,7 +44,7 @@ def test_fila_pivote_multiplica_por_el_inverso_del_pivote() -> None:
 def test_fila_pivote_cambia_la_base_y_el_cb_en_la_misma_fila() -> None:
     tabla = aplicar_fila_pivote(tabla_profesor(), 2, 1).tabla
 
-    assert tabla.base == ("S1", "A1", "x2")
+    assert tabla.base == ("H1", "A1", "x2")
     assert tabla.cb == v(0, -1, 0)
 
 
@@ -102,7 +102,7 @@ def test_segunda_iteracion_del_profesor_llega_a_w_igual_a_cero() -> None:
     assert fila_1.despues == v(0, 0, 1, "1/15", "-1/15", "1/6", "1150/3")
     assert fila_w.factor == 15
     assert fila_w.despues == v(0, 0, 0, 0, 1, 1, 0)
-    assert fila_w.tabla.base == ("S1", "x1", "x2")
+    assert fila_w.tabla.base == ("H1", "x1", "x2")
 
 
 def test_comprobacion_zj_coincide_con_la_operacion_de_fila() -> None:

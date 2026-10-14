@@ -179,7 +179,7 @@ def test_caso_11_elimina_la_restriccion_repetida() -> None:
 
 
 def test_caso_12_empate_en_entrada_y_en_salida() -> None:
-    """Max 3x1 + 3x2; x1 ≤ 2; x1 + x2 ≤ 2: x1 y x2 empatan al entrar y S1 y S2 al salir."""
+    """Max 3x1 + 3x2; x1 ≤ 2; x1 + x2 ≤ 2: x1 y x2 empatan al entrar y H1 y H2 al salir."""
     problema = Problema.model_validate(
         {
             "objetivo": "max",
@@ -197,7 +197,7 @@ def test_caso_12_empate_en_entrada_y_en_salida() -> None:
     sale = next(p for p in respuesta.pasos if p.tipo == TipoPaso.VARIABLE_SALE)
     assert "x1 y x2 empatan con −3. Se elige x1 por estar primero." in entra.texto
     assert "el valor óptimo de Z es el mismo" in entra.texto
-    assert "S1 y S2 empatan con razón 2. Se elige la primera fila (S1)." in sale.texto
+    assert "H1 y H2 empatan con razón 2. Se elige la primera fila (H1)." in sale.texto
     assert respuesta.resultado is not None
     assert respuesta.resultado.z == 6
 
