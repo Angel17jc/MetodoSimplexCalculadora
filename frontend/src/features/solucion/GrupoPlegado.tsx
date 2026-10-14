@@ -20,22 +20,22 @@ export function GrupoPlegado({ grupo, abierto, onAlternar }: Props) {
   const idContenido = `grupo-${grupo.pasos[0].indice}`
 
   return (
-    <div className="rounded-md border border-slate-200 bg-white">
+    <div className="rounded-[18px] bg-tarjeta">
       <button
         type="button"
         aria-expanded={abierto}
         aria-controls={idContenido}
         onClick={onAlternar}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left font-medium text-slate-700 hover:bg-slate-50"
+        className="flex min-h-[52px] w-full items-center gap-2.5 rounded-[18px] px-[18px] text-left font-bold text-tinta hover:bg-suave/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito"
       >
         <ChevronRight
           aria-hidden
-          className={`size-4 motion-safe:transition-transform motion-safe:duration-300 ${
-            abierto ? 'rotate-90' : ''
+          className={`size-[18px] shrink-0 motion-safe:transition-transform motion-safe:duration-300 ${
+            abierto ? 'rotate-90 text-grafito' : 'text-apagado'
           }`}
         />
         {grupo.titulo}
-        <span className="text-sm font-normal text-slate-500">
+        <span className="text-sm font-medium text-apagado">
           ({cantidad} {cantidad === 1 ? 'paso' : 'pasos'})
         </span>
       </button>
@@ -51,13 +51,13 @@ export function GrupoPlegado({ grupo, abierto, onAlternar }: Props) {
         }`}
       >
         <div className="overflow-hidden">
-          <ol className="space-y-1 border-t border-slate-200 px-3 py-2 text-sm">
+          <ol className="flex flex-col gap-0.5 border-t border-linea pt-2 pr-2.5 pb-3 pl-[34px]">
             {grupo.pasos.map((paso) => (
               <li key={paso.indice}>
                 <button
                   type="button"
                   onClick={() => irA(paso.indice)}
-                  className="w-full rounded px-1 text-left text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  className="min-h-10 w-full rounded-xl px-3 text-left text-texto-2 hover:bg-suave hover:text-tinta focus-visible:outline-2 focus-visible:outline-grafito"
                 >
                   {paso.indice + 1}. {paso.titulo}
                 </button>

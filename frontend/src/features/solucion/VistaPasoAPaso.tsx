@@ -56,7 +56,9 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
   return (
     <section aria-label="Paso a paso" className="space-y-4">
       <Recorrido grupos={grupos} actual={actual} />
-      {grupos.slice(0, actual).map(plegado)}
+      {actual > 0 && (
+        <div className="flex flex-col gap-2">{grupos.slice(0, actual).map(plegado)}</div>
+      )}
       {grupo && (
         <h2 className="border-b border-slate-200 pb-1 text-xl font-semibold">{grupo.titulo}</h2>
       )}
@@ -79,7 +81,9 @@ export function VistaPasoAPaso({ pasos }: { pasos: Paso[] }) {
           {grupo && grupo.pasos.length > 1 && <RegistroIteracion grupo={grupo} />}
         </div>
       </div>
-      {grupos.slice(actual + 1).map(plegado)}
+      {actual < grupos.length - 1 && (
+        <div className="flex flex-col gap-2">{grupos.slice(actual + 1).map(plegado)}</div>
+      )}
       <ControlesPaso pasos={pasos} />
     </section>
   )
