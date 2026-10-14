@@ -22,7 +22,7 @@ test('resuelve el caso 3 desde la interfaz y muestra cada operación', async ({ 
     await page.getByLabel(`Coeficiente de X2 en la restricción ${numero}`).fill(x2)
     await page.getByLabel(`Lado derecho de la restricción ${numero}`).fill(b)
   }
-  await page.getByRole('button', { name: 'Resolver' }).click()
+  await page.getByRole('button', { name: 'Resolver paso a paso' }).click()
 
   await expect(page).toHaveURL(/\/solucion$/)
   const resumen = page.getByRole('region', { name: 'Resumen de la solución' })

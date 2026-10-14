@@ -6,6 +6,7 @@ import { CampoFraccion } from '@/features/modelo/CampoFraccion'
 import { esquemaModelo } from '@/features/modelo/esquema'
 import {
   avisoRestriccion,
+  usaDosFases,
   crearModelo,
   type ModeloFormulario,
   type Signo,
@@ -90,6 +91,19 @@ function SelectorSigno({ fila, valor, onCambiar }: PropsSigno) {
         </label>
       ))}
     </fieldset>
+  )
+}
+
+/** «Se resolverá con Dos Fases» o «con simplex normal», según los signos de las restricciones. */
+function MetodoPrevisto({ control }: { control: Control<ModeloFormulario> }) {
+  const restricciones = useWatch({ control, name: 'restricciones' })
+  return (
+    <span aria-live="polite" className="mr-auto text-[15px] text-suave">
+      Se resolverá con{' '}
+      <strong className="text-white">
+        {usaDosFases(restricciones) ? 'Dos Fases' : 'simplex normal'}
+      </strong>
+    </span>
   )
 }
 
@@ -225,6 +239,7 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
       )}
 
       <div className="flex flex-wrap items-center justify-end gap-3.5 rounded-[28px] bg-tinta py-3.5 pr-3.5 pl-6 sm:rounded-full">
+        <MetodoPrevisto control={control} />
         <button
           type="button"
           onClick={limpiar}
@@ -237,7 +252,7 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
           disabled={resolviendo}
           className="min-h-12 rounded-full bg-mostaza px-[26px] text-base font-extrabold text-tinta hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mostaza disabled:opacity-60"
         >
-          {resolviendo ? 'Resolviendo…' : 'Resolver'}
+          {resolviendo ? 'Resolviendo…' : 'Resolver paso a paso'}
         </button>
       </div>
     </form>

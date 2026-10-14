@@ -65,16 +65,28 @@ export function aFormulario(problema: Problema): { objetivo: Objetivo; modelo: M
   }
 }
 
+/** Signo con el que el motor tratará la restricción: con b < 0 la multiplica por −1 (≤ ↔ ≥). */
+export function signoEfectivo(signo: Signo, ladoDerecho: string): Signo {
+  const negativo = /^\s*-/.test(ladoDerecho) && /[1-9]/.test(ladoDerecho)
+  if (!negativo || signo === '=') return signo
+  return signo === '<=' ? '>=' : '<='
+}
+
+/** Dos Fases si alguna restricción, ya con su signo efectivo, es ≥ o =. */
+export function usaDosFases(restricciones: { signo: Signo; lado_derecho: string }[]): boolean {
+  return restricciones.some((r) => signoEfectivo(r.signo, r.lado_derecho) !== '<=')
+}
+
 /** Aviso según cómo quedará la restricción: con b < 0 el motor la multiplica por −1 (≤ ↔ ≥). */
 export function avisoRestriccion(signo: Signo, ladoDerecho: string): string | null {
-  const negativo = /^s*-/.test(ladoDerecho) && /[1-9]/.test(ladoDerecho)
-  if (negativo && signo === '<=') {
+  const efectivo = signoEfectivo(signo, ladoDerecho)
+  if (efectivo !== signo && efectivo === '>=') {
     return (
       'Su lado derecho es negativo: se multiplicará por −1, pasará a ≥ y usará variable ' +
       'artificial (Dos Fases).'
     )
   }
-  if (negativo && signo === '>=') {
+  if (efectivo !== signo) {
     return 'Su lado derecho es negativo: se multiplicará por −1 y pasará a ≤ (sin variable artificial).'
   }
   if (signo === '>=' || signo === '=') {

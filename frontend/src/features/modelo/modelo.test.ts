@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { avisoRestriccion } from '@/features/modelo/modelo'
+import { avisoRestriccion, signoEfectivo, usaDosFases } from '@/features/modelo/modelo'
 
 describe('avisoRestriccion', () => {
   it('avisa la variable artificial en ≥ y =', () => {
@@ -24,5 +24,22 @@ describe('avisoRestriccion', () => {
     expect(avisoRestriccion('=', '-3')).toBe(
       'Esta restricción usará variable artificial (Dos Fases).',
     )
+  })
+})
+
+describe('signoEfectivo y usaDosFases', () => {
+  it('invierte ≤ y ≥ cuando el lado derecho es negativo, aunque tenga espacios', () => {
+    expect(signoEfectivo('<=', ' -5')).toBe('>=')
+    expect(signoEfectivo('>=', '-1/2')).toBe('<=')
+    expect(signoEfectivo('=', '-3')).toBe('=')
+    expect(signoEfectivo('<=', '-0')).toBe('<=')
+    expect(signoEfectivo('<=', '4')).toBe('<=')
+  })
+
+  it('usa Dos Fases si alguna restricción queda como ≥ o =', () => {
+    expect(usaDosFases([{ signo: '<=', lado_derecho: '4' }])).toBe(false)
+    expect(usaDosFases([{ signo: '<=', lado_derecho: '4' }, { signo: '=', lado_derecho: '1' }])).toBe(true)
+    expect(usaDosFases([{ signo: '>=', lado_derecho: '-2' }])).toBe(false)
+    expect(usaDosFases([{ signo: '<=', lado_derecho: '-2' }])).toBe(true)
   })
 })

@@ -211,7 +211,7 @@ describe('Calculadora', () => {
     await generarModelo()
     await userEvent.type(campo('Coeficiente de X1 en la función objetivo'), 'abc')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Resolver' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Resolver paso a paso' }))
 
     expect(await screen.findByText(/Revisa los campos marcados/)).toBeInTheDocument()
     expect(fetchSimulado).not.toHaveBeenCalledWith('/api/v1/resolver', expect.anything())
@@ -221,7 +221,7 @@ describe('Calculadora', () => {
     renderizar()
     await escribirCaso3()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Resolver' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Resolver paso a paso' }))
 
     expect(await screen.findByRole('heading', { name: 'Solución' })).toBeInTheDocument()
     const llamada = fetchSimulado.mock.calls.find(([url]) => url === '/api/v1/resolver')
@@ -242,7 +242,7 @@ describe('Calculadora', () => {
     renderizar()
     await generarModelo()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Resolver' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Resolver paso a paso' }))
 
     expect(await screen.findByText('Hay restricciones ≥: se usarán Dos Fases')).toBeInTheDocument()
   })
