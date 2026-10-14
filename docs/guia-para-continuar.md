@@ -154,7 +154,7 @@ Los pasos nuevos del Sprint 2 usan tipos que ya estaban en el contrato (`TipoPas
 | Tema | Qué se hizo | Por qué |
 |---|---|---|
 | Tamaño máximo | **6 variables × 6 restricciones** (antes 20 × 50) | Decisión del equipo del 2026-10-06. Backend y frontend usan `MAX_VARIABLES` y `MAX_RESTRICCIONES` |
-| Numeración de S y A | Contadores separados. Ej.: con `=`, `≥`, `≤`, la R3 recibe **S2** | Coincide con el ejemplo del profesor. **Falta confirmarlo con la calculadora de referencia** |
+| Numeración de H y A | Contadores separados. Ej.: con `=`, `≥`, `≤`, la R3 recibe **H2** | Coincide con el ejemplo del profesor. **Falta confirmarlo con la calculadora de referencia** |
 | Artificial básica en 0 | Entra la primera columna no artificial ≠ 0 de su fila (pivote negativo permitido porque b = 0). Si no hay, la fila es redundante y se elimina | Teoría estándar de la Fase 1 |
 | Ciclos | Si una base se repite, se cambia a la regla de Bland y se explica | El ejemplo de Beale ciclaba hasta el límite de 500 iteraciones |
 | Animación de celdas | Animación CSS (`animate-cambio` en `index.css`) en lugar de la librería Motion | Sin dependencias nuevas; respeta «reducir movimiento» |

@@ -75,13 +75,13 @@ La tabla queda fija a la izquierda; la operación actual y el registro de la ite
 │  ▸ Preparación de la tabla (5 pasos)                                         │
 │  ▾ Iteración 1                                                               │
 │  ┌──────────────────────────────────────────┐ ┌───────────────────────────┐  │
-│  │        Cj →   0    0    0    0   −1   −1 │ │ Paso 12 de 58             │  │
-│  │ Cb Base   b   x₁  [x₂]  S₁   S₂  A₁   A₂ │ │ PRUEBA DE RAZÓN           │  │
-│  │ 0  S₁   400    1  [ 0]   1    0   0    0 │ │                           │  │
-│  │ −1 A₁   500   15  [20]   0   −1   1    0 │ │ Se divide cada b entre el │  │
-│  │ −1 A₂   100    0  [▓8▓]  0    0   0    1 │ │ valor de la columna x₂.   │  │
+│  │          Cj →  0    0    0    0   −1   −1│ │ Paso 12 de 58             │  │
+│  │ Base Cb b(X₀) x₁  [x₂]  H₁   H₂  A₁   A₂ │ │ PRUEBA DE RAZÓN           │  │
+│  │ H₁    0   400  1  [ 0]   1    0   0    0 │ │                           │  │
+│  │ A₁   −1   500 15  [20]   0   −1   1    0 │ │ Se divide cada b entre el │  │
+│  │ A₂   −1   100  0  [▓8▓]  0    0   0    1 │ │ valor de la columna x₂.   │  │
 │  │ ──────────────────────────────────────── │ │                           │  │
-│  │    W   −600  −15 [−28]   0    1   0    0 │ │ S₁: 400 ÷ 0 → no se       │  │
+│  │ W       −600 −15 [−28]   0    1   0    0 │ │ H₁: 400 ÷ 0 → no se       │  │
 │  └──────────────────────────────────────────┘ │     considera (infinito)  │  │
 │    [ ] columna que entra   ▓ pivote            │ A₁: 500 ÷ 20 = 25         │  │
 │                                               │ A₂: 100 ÷ 8 = 25/2 ← menor│  │
@@ -127,14 +127,14 @@ La tabla queda fija a la izquierda; la operación actual y el registro de la ite
 ├──────────────────────────────┤
 │ ◀ desplazar tabla ▶          │
 │ ┌──────────────────────────┐ │
-│ │Base  b   x₁ [x₂] S₁  …   │ │
-│ │S₁   400   1 [ 0]  1  …   │ │
-│ │A₁   500  15 [20]  0  …   │ │
-│ │A₂   100   0 [▓8▓] 0  …   │ │
-│ │W   −600 −15 [−28] 0  …   │ │
+│ │Base b(X₀) x₁ [x₂] H₁  …  │ │
+│ │H₁     400  1 [ 0]  1  …  │ │
+│ │A₁     500 15 [20]  0  …  │ │
+│ │A₂     100  0 [▓8▓] 0  …  │ │
+│ │W     −600 −15[−28] 0  …  │ │
 │ └──────────────────────────┘ │
 │ PRUEBA DE RAZÓN              │
-│ S₁: 400 ÷ 0 → no se considera│
+│ H₁: 400 ÷ 0 → no se considera│
 │ A₁: 500 ÷ 20 = 25            │
 │ A₂: 100 ÷ 8 = 25/2 ← menor   │
 ├──────────────────────────────┤
