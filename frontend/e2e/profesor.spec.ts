@@ -67,7 +67,7 @@ test('recorre el ejemplo del profesor paso a paso con Dos Fases', async ({ page 
   // Pestaña Fase 2: Cj originales.
   await page.getByRole('group', { name: 'Fases' }).getByRole('button', { name: 'Fase 2' }).click()
   await expect(panel.getByRole('heading')).toHaveText('Inicio de la Fase 2')
-  await expect(panel).toContainText('(x1 = 10, x2 = 15, S1 = 0, S2 = 0)')
+  await expect(panel).toContainText('(x1 = 10, x2 = 15, H1 = 0, H2 = 0)')
 
   // Ver decimales solo cambia la vista.
   await page.getByRole('button', { name: 'Ver decimales' }).click()
