@@ -7,20 +7,36 @@ import { MS_POR_PASO, usePasoAPaso } from '@/stores/pasoAPaso'
 
 const VELOCIDADES = [0.5, 1, 2]
 
-const BOTON =
-  'inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:opacity-40'
+const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mostaza'
+const DESACTIVADO = 'disabled:cursor-not-allowed disabled:opacity-40'
 
-function Boton({
-  onClick,
-  disabled,
-  children,
-}: {
+const ESTILO = {
+  /** Botón de texto, sin fondo: Inicio, Sig. iteración. */
+  texto: `min-h-11 rounded-full px-4 text-suave hover:bg-white/10 hover:text-white ${FOCO} ${DESACTIVADO}`,
+  /** Botón redondo de solo icono: Anterior, Reproducir. */
+  icono: `size-11 justify-center rounded-full bg-white/10 text-white hover:bg-white/20 ${FOCO} ${DESACTIVADO}`,
+  /** El botón principal: Siguiente. */
+  principal: `min-h-11 rounded-full bg-mostaza px-[22px] font-bold text-tinta hover:bg-mostaza-suave ${FOCO} ${DESACTIVADO}`,
+}
+
+interface PropsBoton {
   onClick: () => void
   disabled: boolean
+  estilo: keyof typeof ESTILO
+  /** Nombre accesible si el texto visible es un icono o una abreviatura. */
+  etiqueta?: string
   children: ReactNode
-}) {
+}
+
+function Boton({ onClick, disabled, estilo, etiqueta, children }: PropsBoton) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={BOTON}>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={etiqueta}
+      className={`inline-flex shrink-0 items-center gap-1.5 ${ESTILO[estilo]}`}
+    >
       {children}
     </button>
   )
@@ -74,48 +90,47 @@ export function ControlesPaso({ pasos }: { pasos: Paso[] }) {
   return (
     <nav
       aria-label="Controles del paso a paso"
-      className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white/95 p-3 shadow-sm backdrop-blur"
+      className="sticky bottom-4 z-10 flex w-full flex-col gap-2.5 self-center rounded-[28px] bg-tinta px-3 pt-2.5 pb-3 text-white shadow-flotante sm:w-auto sm:rounded-[32px] sm:px-4 print:hidden"
     >
-      {/* Cuánto queda del desarrollo. El dato en palabras ya lo da «Paso X de Y». */}
-      <div aria-hidden="true" className="h-1 w-full overflow-hidden rounded-full bg-slate-200">
-        <div
-          className="h-full rounded-full bg-slate-900 motion-safe:transition-[width]"
-          style={{ width: `${total > 0 ? ((indice + 1) / total) * 100 : 0}%` }}
-        />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Boton onClick={inicio} disabled={alInicio}>
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
+        <Boton onClick={inicio} disabled={alInicio} estilo="texto">
           <SkipBack aria-hidden className="size-4" /> Inicio
         </Boton>
-        <Boton onClick={anterior} disabled={alInicio}>
-          <ChevronLeft aria-hidden className="size-4" /> Anterior
+        <Boton onClick={anterior} disabled={alInicio} estilo="icono" etiqueta="Anterior">
+          <ChevronLeft aria-hidden className="size-[18px]" />
         </Boton>
-        <Boton onClick={siguiente} disabled={alFinal}>
-          Siguiente <ChevronRight aria-hidden className="size-4" />
+        <p aria-live="polite" className="min-w-[110px] text-center font-mono text-sm tabular-nums">
+          Paso {indice + 1} de {total}
+        </p>
+        <Boton onClick={siguiente} disabled={alFinal} estilo="principal">
+          Siguiente <ChevronRight aria-hidden className="size-[18px]" />
         </Boton>
         <Boton
           onClick={() => proximoGrupo !== undefined && irA(proximoGrupo)}
           disabled={proximoGrupo === undefined}
+          estilo="texto"
+          etiqueta="Siguiente iteración"
         >
-          Siguiente iteración <SkipForward aria-hidden className="size-4" />
+          Sig. iteración <SkipForward aria-hidden className="size-4" />
         </Boton>
-        <Boton onClick={alternarReproduccion} disabled={total < 2}>
+        <Boton
+          onClick={alternarReproduccion}
+          disabled={total < 2}
+          estilo="icono"
+          etiqueta={reproduciendo ? 'Pausar' : 'Reproducir'}
+        >
           {reproduciendo ? (
-            <>
-              <Pause aria-hidden className="size-4" /> Pausar
-            </>
+            <Pause aria-hidden className="size-[18px]" />
           ) : (
-            <>
-              <Play aria-hidden className="size-4" /> Reproducir
-            </>
+            <Play aria-hidden className="size-[18px]" />
           )}
         </Boton>
-        <label className="inline-flex items-center gap-1 text-sm text-slate-600">
+        <label className="inline-flex items-center gap-1.5 text-sm text-suave">
           Velocidad
           <select
             value={velocidad}
             onChange={(evento) => cambiarVelocidad(Number(evento.target.value))}
-            className="rounded-md border border-slate-300 bg-white px-1 py-1"
+            className={`min-h-9 rounded-full bg-white/10 px-2 text-white [&>option]:text-tinta ${FOCO}`}
           >
             {VELOCIDADES.map((valor) => (
               <option key={valor} value={valor}>
@@ -125,13 +140,17 @@ export function ControlesPaso({ pasos }: { pasos: Paso[] }) {
           </select>
         </label>
       </div>
-      <div className="flex items-center gap-4 text-sm text-slate-600">
-        <p className="hidden sm:block">
-          Atajos: <kbd className="rounded border border-slate-300 px-1">←</kbd>{' '}
-          <kbd className="rounded border border-slate-300 px-1">→</kbd>
-        </p>
-        <p aria-live="polite" className="tabular-nums">
-          Paso {indice + 1} de {total}
+      <div className="flex items-center gap-3 px-2">
+        {/* Cuánto queda del desarrollo. El dato en palabras ya lo da «Paso X de Y». */}
+        <div aria-hidden="true" className="h-1 flex-1 overflow-hidden rounded-full bg-white/15">
+          <div
+            className="h-full rounded-full bg-mostaza motion-safe:transition-[width]"
+            style={{ width: `${total > 0 ? ((indice + 1) / total) * 100 : 0}%` }}
+          />
+        </div>
+        <p className="hidden text-xs text-tenue lg:block">
+          Atajos: <kbd className="rounded border border-white/25 px-1">←</kbd>{' '}
+          <kbd className="rounded border border-white/25 px-1">→</kbd>
         </p>
       </div>
     </nav>
