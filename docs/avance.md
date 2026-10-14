@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-14 (correcciones del profesor en la tabla, ya en `develop`)
+**Última actualización:** 2026-10-14 (rediseño Grafito de la interfaz, issue #4)
 
 ## Resumen
 
@@ -16,11 +16,11 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 284 ✅ · frontend 113 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 284 ✅ · frontend 124 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** decidir qué pasa con `feature/sprint-4-columnas-tabla`, que choca con lo que pidió el profesor, y esperar su respuesta sobre qué más agregar a la tabla (ver *Revisión del profesor*)
+**Siguiente paso:** revisar e integrar a `develop` el PR del rediseño Grafito (`feature/sprint-4-rediseno-grafito`, issue #4). Después: decidir qué pasa con `feature/sprint-4-columnas-tabla` y esperar la respuesta del profesor sobre qué más agregar a la tabla (ver *Revisión del profesor*)
 
 ---
 
@@ -376,6 +376,40 @@ Antes, el 2026-10-08: los campos del paso 1 ya no traen 2 variables y 3 restricc
 - **Cómo se guarda el estado:** el grupo abierto se recuerda junto al grupo actual, así que al cambiar de grupo (siguiente iteración, pestañas de fase, flechas o pulsar un paso) deja de coincidir y se cierra solo. Sin `useEffect`.
 - **Comprobado en el navegador** con el ejemplo del profesor: abrir uno cierra el otro con animación, cerrado mide 0 px, lleva `inert` y sus botones no reciben el foco.
 
+### Issue #4 · Rediseño Grafito (2026-10-14)
+
+[Issue #4](https://github.com/Angel17jc/MetodoSimplexCalculadora/issues/4): la interfaz con el diseño elegido (blanco, grafito y mostaza), según [docs/rediseno/README.md](rediseno/README.md). Primero se asignó a Angel17jc; la tomó AntonioMedranda10. Rama `feature/sprint-4-rediseno-grafito`, desde `develop`.
+
+| Commit | Qué | Responsable | Hash |
+|---|---|---|---|
+| `build(frontend): agregar las fuentes Figtree y JetBrains Mono` |  | AntonioMedranda10 | `a373002` |
+| `feat(frontend): definir la paleta Grafito como colores de Tailwind` | Tokens en `@theme` de `index.css`; se quita Geist | AntonioMedranda10 | `058851a` |
+| `feat(frontend): rediseñar el encabezado y el pie` | Menú píldora con el enlace nuevo **Solución** | AntonioMedranda10 | `4575d20` |
+| `feat(frontend): rediseñar la calculadora en una sola columna` |  | AntonioMedranda10 | `59f4063` |
+| `feat(frontend): elegir Maximizar o Minimizar con un interruptor` | Radios nativos con forma de botón | AntonioMedranda10 | `7e2bc43` |
+| `feat(frontend): elegir el signo de cada restricción con botones` |  | AntonioMedranda10 | `28c9186` |
+| `feat(frontend): agregar atajos a los ejemplos en la calculadora` | Hook `useResolverYMostrar`, compartido con Ejemplos | AntonioMedranda10 | `b788207` |
+| `feat(frontend): mostrar en la barra de acción con qué método se resolverá` | Corrige la expresión que detectaba el lado derecho negativo | AntonioMedranda10 | `fe58f4e` |
+| `feat(frontend): rediseñar el resumen de la solución` |  | AntonioMedranda10 | `1b52205` |
+| `test(frontend): probar el modelo, los botones y el caso sin óptimo del resumen` |  | AntonioMedranda10 | `7ab1d31` |
+| `feat(frontend): agregar el recorrido de fases e iteraciones` | Reemplaza a las pestañas de fase | AntonioMedranda10 | `2ac5028` |
+| `feat(frontend): aplicar el rediseño al acordeón de grupos plegados` | Solo estilo; sus pruebas no cambian | AntonioMedranda10 | `c49dde5` |
+| `feat(frontend): rediseñar la tabla simplex` |  | AntonioMedranda10 | `e35d1df` |
+| `feat(frontend): rediseñar el panel de la operación y el registro de la iteración` |  | AntonioMedranda10 | `c5af444` |
+| `feat(frontend): llevar los controles del paso a paso a una barra flotante` |  | AntonioMedranda10 | `cae0076` |
+| `feat(frontend): aplicar el rediseño a Ver todo, Ejemplos e Historial` |  | AntonioMedranda10 | `c27389b` |
+| `fix(frontend): revisar contraste, foco visible y teléfono del rediseño` | `apagado` pasa a `#656971` | AntonioMedranda10 | `d2cd78f` |
+| `test(frontend): actualizar las pruebas de Playwright al rediseño` |  | AntonioMedranda10 | `6abaea0` |
+
+- **Lo que no cambió:** el acordeón (uno abierto a la vez, animación, `inert`), los nombres accesibles de los controles y que el frontend no calcula nada.
+- **Diferencias con la especificación:**
+  - *Importar JSON* se quedó en el encabezado de la calculadora, no en la barra de acción.
+  - Los chips del recorrido se llaman «Ir a …» (por ejemplo «Ir a Fase 2 · Tabla inicial») para no chocar con los encabezados del acordeón, que tienen el mismo texto.
+  - La leyenda de la tabla (entra, sale, pivote) solo aparece cuando el paso marca el pivote: el motor resalta filas y columnas por otros motivos, y ahí «sale» sería falso.
+  - El contador de la barra dice «Paso 12 de 47», no «12 de 47», porque las pruebas buscan ese texto.
+- **Comprobado** en Chrome a 1440 px y a 390 px: sin desplazamiento horizontal de la página, con el menú en una línea en el teléfono. Contraste AA de todos los textos sobre sus fondos.
+- **De «Qué falta», esto avanza** los puntos 1 a 3 (formulario y paso a paso en el teléfono, foco y contraste). Falta su prueba Playwright en móvil (punto 4).
+
 ### Qué falta, en orden
 
 | # | Commit | Por qué |
@@ -409,6 +443,7 @@ Antes, el 2026-10-08: los campos del paso 1 ya no traen 2 variables y 3 restricc
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-14 | AntonioMedranda10 | Issue #4: rediseño Grafito de toda la interfaz en 18 commits, con el recorrido de fases, la barra flotante de controles y la tabla nueva (frontend 124 pruebas, Playwright 5) |
 | 2026-10-13 | Angel17jc | Issue #1: los grupos plegados del paso a paso funcionan como acordeón, con animación y accesibles con teclado (frontend 113 pruebas) |
 | 2026-10-13 | Angel17jc | Pie de página con los autores, título de pestaña por pantalla, barra de avance del paso a paso y volver a abrir el último problema al recargar. Se comprobó el ejercicio del profesor contra la calculadora de referencia: mismas tablas (frontend 111 pruebas) |
 | 2026-10-09 | Yeiker-Lopez | Revisión del profesor: columna del lado derecho al final de la tabla, en la app y en el PDF (rama `feature/sprint-4-columnas-tabla`, sin integrar) |
