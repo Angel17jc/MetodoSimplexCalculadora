@@ -81,6 +81,16 @@ describe('navegación', () => {
     )
   })
 
+  it('muestra la universidad y su logo en el pie', async () => {
+    renderizarEn('/calculadora')
+    await screen.findByRole('heading', { name: '¿Qué quieres resolver hoy?' })
+
+    const pie = screen.getByRole('contentinfo')
+    expect(pie).toHaveTextContent('Universidad Laica Eloy Alfaro de Manabí')
+    expect(pie).toHaveTextContent('Manta · Manabí · Ecuador')
+    expect(screen.getAllByRole('img', { name: 'Universidad Laica Eloy Alfaro de Manabí' })).toHaveLength(1)
+  })
+
   it('pone el título de la pestaña en cada pantalla', async () => {
     renderizarEn('/calculadora')
     await screen.findByRole('heading', { name: '¿Qué quieres resolver hoy?' })
