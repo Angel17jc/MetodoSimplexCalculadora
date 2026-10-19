@@ -107,6 +107,7 @@ describe('navegación', () => {
       'Solución',
       'Ejemplos',
       'Historial',
+      'Nosotros',
     ])
     expect(explorar.getByRole('link', { name: 'Ejemplos' })).toHaveAttribute('href', '/ejemplos')
   })

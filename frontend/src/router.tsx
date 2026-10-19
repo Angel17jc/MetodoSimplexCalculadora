@@ -5,6 +5,7 @@ import { Calculadora } from '@/pages/Calculadora.tsx'
 import { Ejemplos } from '@/pages/Ejemplos.tsx'
 import { Historial } from '@/pages/Historial.tsx'
 import { NoEncontrada } from '@/pages/NoEncontrada.tsx'
+import { Nosotros } from '@/pages/Nosotros.tsx'
 import { Solucion } from '@/pages/Solucion.tsx'
 
 export const rutas = [
@@ -17,6 +18,7 @@ export const rutas = [
       { path: 'solucion/:slug?', element: <Solucion /> },
       { path: 'historial', element: <Historial /> },
       { path: 'ejemplos', element: <Ejemplos /> },
+      { path: 'nosotros', element: <Nosotros /> },
       { path: '*', element: <NoEncontrada /> },
     ],
   },

@@ -15,6 +15,7 @@ const ENLACES = [
   { a: '/solucion', texto: 'Solución' },
   { a: '/ejemplos', texto: 'Ejemplos' },
   { a: '/historial', texto: 'Historial' },
+  { a: '/nosotros', texto: 'Nosotros' },
 ]
 
 export function Layout() {
@@ -54,14 +55,14 @@ export function Layout() {
             </NavLink>
           </div>
           <nav aria-label="Principal" className="w-full sm:w-auto">
-            {/* En teléfono, cuatro columnas iguales: el menú cabe en una sola línea. */}
-            <ul className="grid grid-cols-4 gap-1 rounded-full bg-white/[0.06] p-[5px] sm:flex">
+            {/* En teléfono, cinco columnas iguales: el menú cabe en una sola línea. */}
+            <ul className="grid grid-cols-5 gap-0.5 rounded-full bg-white/[0.06] p-1 sm:flex sm:gap-1 sm:p-[5px]">
               {ENLACES.map((enlace) => (
                 <li key={enlace.a}>
                   <NavLink
                     to={enlace.a}
                     className={({ isActive }) =>
-                      `flex min-h-10 items-center justify-center rounded-full px-1.5 text-[13px] transition-colors min-[400px]:text-sm sm:px-4 sm:text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mostaza ${
+                      `flex min-h-10 items-center justify-center rounded-full px-1 text-[12px] transition-colors min-[420px]:text-[13px] sm:px-4 sm:text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mostaza ${
                         isActive
                           ? 'bg-mostaza font-bold text-tinta'
                           : 'font-medium text-white/80 hover:bg-white/10 hover:text-white'
