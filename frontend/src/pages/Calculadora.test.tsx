@@ -107,9 +107,12 @@ describe('Calculadora', () => {
     const ayuda = await screen.findByRole('complementary', { name: 'Ayuda' })
     expect(within(ayuda).getByRole('heading', { name: 'Cómo se usa' })).toBeInTheDocument()
     expect(within(ayuda).getAllByRole('listitem')[0]).toHaveTextContent('Elige el tamaño')
+    expect(within(ayuda).getByRole('heading', { name: 'Conceptos clave' })).toBeInTheDocument()
+    expect(within(ayuda).getByText('Holgura')).toBeInTheDocument()
     const metodo = screen.getByRole('complementary', { name: 'Cómo avanza el método' })
     expect(within(metodo).getByText('Óptimo: ya no mejora')).toBeInTheDocument()
-    expect(within(metodo).getByText('Prueba de razón')).toBeInTheDocument()
+    const carrusel = within(metodo).getByRole('region', { name: 'Los pasos de cada iteración' })
+    expect(within(carrusel).getAllByRole('listitem')).toHaveLength(6)
 
     const pausa = within(metodo).getByRole('button', { name: 'Pausar animaciones' })
     await userEvent.click(pausa)
