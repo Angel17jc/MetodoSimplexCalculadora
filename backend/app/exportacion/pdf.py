@@ -28,6 +28,7 @@ from reportlab.platypus import (
 )
 from reportlab.platypus.doctemplate import BaseDocTemplate
 
+from app.proyecto import ASIGNATURA, AUTORES, UNIVERSIDAD
 from app.schemas.archivo import ArchivoSimplex
 from app.schemas.pasos import Paso, TipoPaso
 from app.schemas.solucion import RespuestaResolver
@@ -100,9 +101,14 @@ def _resumen(archivo: ArchivoSimplex, solucion: RespuestaResolver) -> list[Flowa
             f"{nombre} = {valor}" for nombre, valor in solucion.resultado.variables.items()
         )
         lineas += [f"Solución: {variables}", f"Z = {solucion.resultado.z}"]
+    creditos = (
+        f"{UNIVERSIDAD} · {ASIGNATURA}\n"
+        f"Autores: {', '.join(AUTORES)}\n"
+        f"Generado el {fecha:%d/%m/%Y a las %H:%M} · Simplex Paso a Paso"
+    )
     return [
         Paragraph(texto_pdf(archivo.titulo), ESTILO_TITULO),
-        _parrafo(f"Generado el {fecha:%d/%m/%Y a las %H:%M} · Simplex Paso a Paso", ESTILO_SUAVE),
+        _parrafo(creditos, ESTILO_SUAVE),
         Spacer(1, 3 * mm),
         _parrafo("\n".join(lineas)),
     ]
@@ -366,7 +372,7 @@ def construir_pdf(archivo: ArchivoSimplex) -> bytes:
         memoria,
         pagesize=tamano_de_pagina(archivo.solucion),
         title=archivo.titulo,
-        author="Simplex Paso a Paso",
+        author=", ".join(AUTORES),
         subject="Método simplex paso a paso",
         leftMargin=15 * mm,
         rightMargin=15 * mm,
