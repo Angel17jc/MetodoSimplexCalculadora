@@ -171,7 +171,49 @@ describe('Solución', () => {
     expect(resumen).toHaveTextContent('Max Z = x₁ · x₁ ≤ 4')
     expect(within(resumen).getByRole('button', { name: 'Exportar PDF' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Exportar JSON' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Editar datos' })).toHaveAttribute('href', '/calculadora')
+    expect(screen.getByRole('button', { name: 'Editar modelo' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
+  it('edita el modelo desde la solución y lo vuelve a resolver', async () => {
+    const corregida: RespuestaResolver = {
+      ...RESPUESTA,
+      problema: {
+        ...RESPUESTA.problema,
+        restricciones: [{ coeficientes: ['1'], signo: '<=', lado_derecho: '6' }],
+      },
+      resultado: { variables: { x1: '6' }, holguras: { H1: '0' }, z: '6' },
+    }
+    const peticion = vi.fn((url: string) => {
+      const cuerpo = String(url).endsWith('/resolver') ? corregida : { estado: 'ok' }
+      return Promise.resolve(new Response(JSON.stringify(cuerpo), { status: 200 }))
+    })
+    vi.stubGlobal('fetch', peticion)
+    useModelo.getState().cargarProblema(RESPUESTA.problema)
+    useModelo.setState({ respuesta: RESPUESTA })
+    renderizar()
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Editar modelo' }))
+    const panel = screen.getByRole('region', { name: 'Edita tu modelo' })
+    const ladoDerecho = within(panel).getByLabelText('Lado derecho de la restricción 1')
+    expect(ladoDerecho).toHaveValue('4')
+    await userEvent.clear(ladoDerecho)
+    await userEvent.type(ladoDerecho, '6')
+    await userEvent.click(
+      within(panel).getByRole('button', { name: 'Volver a resolver paso a paso' }),
+    )
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Solución actualizada')
+    expect(screen.queryByRole('region', { name: 'Edita tu modelo' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Resumen de la solución' })).toHaveTextContent(
+      'Z = 6',
+    )
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
+    const llamada = peticion.mock.calls.find(([url]) => String(url).endsWith('/resolver'))
+    expect(llamada).toBeDefined()
   })
 
   it('sin óptimo dice «Sin solución óptima» en lugar de Z', () => {
@@ -328,7 +370,11 @@ describe('Solución', () => {
     await userEvent.click(saltar)
 
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Iteración 1')
-    const plegados = screen.getAllByRole('button', { expanded: false })
+    // Solo los del acordeón: «Editar modelo» también lleva aria-expanded.
+    const plegados = within(screen.getByRole('region', { name: 'Paso a paso' })).getAllByRole(
+      'button',
+      { expanded: false },
+    )
     expect(plegados.map((boton) => boton.textContent)).toEqual([
       'Planteamiento(1 paso)',
       'Tabla inicial(1 paso)',
