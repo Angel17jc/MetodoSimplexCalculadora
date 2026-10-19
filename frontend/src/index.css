@@ -405,6 +405,45 @@
   transform: rotateY(180deg);
 }
 
+/* Carrusel de los seis pasos de una iteración: un anillo de tarjetas que gira en 3D. */
+.carrusel-escena {
+  display: flex;
+  height: 250px;
+  align-items: center;
+  justify-content: center;
+  perspective: 1000px;
+}
+.carrusel-anillo {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  animation: carrusel-girar 28s linear infinite;
+}
+@keyframes carrusel-girar {
+  from {
+    transform: rotateX(-12deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-12deg) rotateY(-360deg);
+  }
+}
+.carrusel-carta {
+  position: absolute;
+  left: -64px;
+  top: -42px;
+  width: 128px;
+  height: 84px;
+  transform: rotateY(calc(var(--posicion) * 60deg)) translateZ(122px);
+}
+/* Entre 1360 y 1500 px el lateral es más angosto: el anillo se achica para no tapar el centro. */
+@media (max-width: 1499px) {
+  .carrusel-escena {
+    height: 220px;
+    scale: 0.88;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lateral-entrar,
   .lateral-paso-numero,
@@ -413,7 +452,8 @@
   .cubo-arista,
   .cubo-punto,
   .vertice-paso,
-  .tarjeta-giro {
+  .tarjeta-giro,
+  .carrusel-anillo {
     animation: none;
   }
   .cubo-arista {
@@ -430,6 +470,24 @@
     position: static;
   }
   .tarjeta-reverso {
+    transform: none;
+  }
+  /* Sin giro, el carrusel pasa a una cuadrícula de dos columnas. */
+  .carrusel-escena {
+    height: auto;
+    scale: none;
+  }
+  .carrusel-anillo {
+    display: grid;
+    width: 100%;
+    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    transform: none;
+  }
+  .carrusel-carta {
+    position: static;
+    width: auto;
     transform: none;
   }
 }
