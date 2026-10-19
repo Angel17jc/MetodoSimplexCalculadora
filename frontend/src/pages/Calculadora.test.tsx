@@ -101,6 +101,24 @@ describe('Calculadora', () => {
     vi.unstubAllGlobals()
   })
 
+  it('muestra los laterales de ayuda y deja pausar sus animaciones', async () => {
+    renderizar()
+
+    const ayuda = await screen.findByRole('complementary', { name: 'Ayuda' })
+    expect(within(ayuda).getByRole('heading', { name: 'Cómo se usa' })).toBeInTheDocument()
+    expect(within(ayuda).getAllByRole('listitem')[0]).toHaveTextContent('Elige el tamaño')
+    const metodo = screen.getByRole('complementary', { name: 'Cómo avanza el método' })
+    expect(within(metodo).getByText('Óptimo: ya no mejora')).toBeInTheDocument()
+    expect(within(metodo).getByText('Prueba de razón')).toBeInTheDocument()
+
+    const pausa = within(metodo).getByRole('button', { name: 'Pausar animaciones' })
+    await userEvent.click(pausa)
+
+    expect(pausa).toHaveAttribute('aria-pressed', 'true')
+    expect(pausa).toHaveTextContent('Reanudar animaciones')
+    expect(metodo.closest('[data-pausado]')).toHaveAttribute('data-pausado', 'true')
+  })
+
   it('empieza con los campos de tamaño vacíos', async () => {
     renderizar()
 

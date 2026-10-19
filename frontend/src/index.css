@@ -171,3 +171,265 @@
 @utility animate-cambio {
   animation: destello-cambio 1.2s ease-out;
 }
+
+/* --------------------------------------------------------------------------------------------
+   Laterales de la calculadora (pantallas anchas): «Cómo se usa», el cubo por cuyos vértices
+   camina el simplex y las tarjetas de conceptos que se voltean. Todo es CSS: se detiene con el
+   botón de pausa (data-pausado) y con «reducir movimiento» del sistema.
+   -------------------------------------------------------------------------------------------- */
+[data-pausado='true'] .lateral-anim,
+.lateral-pila:hover .lateral-anim,
+.lateral-pila:focus-within .lateral-anim {
+  animation-play-state: paused;
+}
+
+/* «Cómo se usa»: entran uno tras otro y luego el paso activo va pasando de 1 a 3. */
+@keyframes lateral-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.lateral-entrar {
+  animation: lateral-entrar 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--retraso, 0s);
+}
+@keyframes lateral-paso-activo {
+  0%,
+  30% {
+    background-color: var(--color-grafito);
+    color: #fff;
+    box-shadow: 0 0 0 6px var(--color-mostaza-suave);
+  }
+  34%,
+  100% {
+    background-color: var(--color-suave);
+    color: var(--color-grafito-texto);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.lateral-paso-numero {
+  animation: lateral-paso-activo 9s ease-in-out infinite;
+  animation-delay: var(--retraso, 0s);
+}
+@keyframes lateral-linea {
+  0% {
+    transform: scaleY(0);
+  }
+  60%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.lateral-linea {
+  transform-origin: top;
+  animation: lateral-linea 9s ease-in-out infinite;
+}
+
+/* El cubo: gira despacio y un punto salta de vértice en vértice hasta el óptimo. */
+.cubo-escena {
+  perspective: 900px;
+}
+.cubo {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  animation: cubo-girar 22s linear infinite;
+}
+@keyframes cubo-girar {
+  from {
+    transform: rotateX(-24deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-24deg) rotateY(360deg);
+  }
+}
+.cubo-cara {
+  position: absolute;
+  left: -70px;
+  top: -70px;
+  width: 140px;
+  height: 140px;
+  border: 1.5px solid rgb(74 78 87 / 0.45);
+  background: rgb(236 237 239 / 0.35);
+}
+.cubo-cara:nth-child(odd) {
+  background: rgb(247 233 196 / 0.3);
+}
+.cubo-arista {
+  position: absolute;
+  border-radius: 2px;
+  background: var(--color-mostaza);
+  opacity: 0.15;
+  animation: 8s linear infinite;
+}
+.cubo-arista-1 {
+  left: -70px;
+  top: -2px;
+  width: 140px;
+  height: 4px;
+  transform: translate3d(0, 70px, 70px);
+  animation-name: cubo-arista-1;
+}
+.cubo-arista-2 {
+  left: -2px;
+  top: -70px;
+  width: 4px;
+  height: 140px;
+  transform: translate3d(70px, 0, 70px);
+  animation-name: cubo-arista-2;
+}
+.cubo-arista-3 {
+  left: -70px;
+  top: -2px;
+  width: 140px;
+  height: 4px;
+  transform: translate3d(70px, -70px, 0) rotateY(90deg);
+  animation-name: cubo-arista-3;
+}
+@keyframes cubo-arista-1 {
+  25%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes cubo-arista-2 {
+  0%,
+  43% {
+    opacity: 0.15;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes cubo-arista-3 {
+  0%,
+  68% {
+    opacity: 0.15;
+  }
+  75%,
+  100% {
+    opacity: 1;
+  }
+}
+.cubo-punto {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--color-mostaza);
+  border-radius: 50%;
+  background: var(--color-tinta);
+  animation: cubo-camino 8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes cubo-camino {
+  0%,
+  18% {
+    transform: translate3d(-70px, 70px, 70px);
+  }
+  25%,
+  43% {
+    transform: translate3d(70px, 70px, 70px);
+  }
+  50%,
+  68% {
+    transform: translate3d(70px, -70px, 70px);
+  }
+  75%,
+  94% {
+    transform: translate3d(70px, -70px, -70px);
+    box-shadow:
+      0 0 0 8px rgb(226 195 110 / 0.45),
+      0 0 28px 6px rgb(226 195 110 / 0.8);
+  }
+  97% {
+    transform: translate3d(70px, -70px, -70px);
+    opacity: 0;
+  }
+  98% {
+    transform: translate3d(-70px, 70px, 70px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(-70px, 70px, 70px);
+    opacity: 1;
+  }
+}
+/* La lista bajo el cubo se ilumina a la par del punto: un cuarto del ciclo cada línea. */
+@keyframes vertice-activo {
+  0%,
+  24% {
+    background-color: var(--color-mostaza-suave);
+    color: var(--color-tinta);
+  }
+  25%,
+  100% {
+    background-color: transparent;
+  }
+}
+.vertice-paso {
+  animation: vertice-activo 8s linear infinite;
+  animation-delay: var(--retraso, 0s);
+}
+
+/* Tarjetas de conceptos: el frente dice el nombre y, al voltearse, la explicación. */
+.tarjeta-giro {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: tarjeta-voltear 10s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+  animation-delay: var(--retraso, 0s);
+}
+@keyframes tarjeta-voltear {
+  0%,
+  40% {
+    transform: rotateY(0deg);
+  }
+  50%,
+  90% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+.tarjeta-cara {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.tarjeta-reverso {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lateral-entrar,
+  .lateral-paso-numero,
+  .lateral-linea,
+  .cubo,
+  .cubo-arista,
+  .cubo-punto,
+  .vertice-paso,
+  .tarjeta-giro {
+    animation: none;
+  }
+  .cubo-arista {
+    opacity: 1;
+  }
+  .cubo-punto {
+    transform: translate3d(70px, -70px, -70px);
+  }
+  /* Sin giro, la tarjeta muestra el nombre y debajo la explicación. */
+  .tarjeta-giro {
+    height: auto;
+  }
+  .tarjeta-cara {
+    position: static;
+  }
+  .tarjeta-reverso {
+    transform: none;
+  }
+}
