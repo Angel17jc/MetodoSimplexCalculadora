@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-14 (rediseño Grafito de la interfaz, issue #4)
+**Última actualización:** 2026-10-19 (rediseño Grafito integrado y publicado)
 
 ## Resumen
 
@@ -20,7 +20,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** revisar e integrar a `develop` el PR del rediseño Grafito (`feature/sprint-4-rediseno-grafito`, issue #4). Después: decidir qué pasa con `feature/sprint-4-columnas-tabla` y esperar la respuesta del profesor sobre qué más agregar a la tabla (ver *Revisión del profesor*)
+**Siguiente paso:** dar acceso a AntonioMedranda10 en el proyecto de Vercel (sin eso sus commits no despliegan), decidir qué pasa con `feature/sprint-4-columnas-tabla` y esperar la respuesta del profesor sobre qué más agregar a la tabla (ver *Revisión del profesor*)
 
 ---
 
@@ -313,6 +313,10 @@ Rama `feature/sprint-4-entrega`, desde `develop`. Lista completa en [PLAN.md §1
 
 **El despliegue ya no es parte de este sprint:** la app está en línea en <https://metodo-simplex-calculadora.vercel.app> desde el 2026-10-08.
 
+**Integrado y publicado el 2026-10-19** ([PR #5](https://github.com/Angel17jc/MetodoSimplexCalculadora/pull/5), rebase sobre `develop` y de ahí a `main`). Comprobado antes de integrar: 124 pruebas de frontend, 284 de backend, 5 de punta a punta, `tsc`, `oxlint` y `build`; y en el navegador, que el rediseño conserva el formato que pidió el profesor (`Base | Cb | b(X0) | x1 … | H1 …`) y que el ejemplo sigue dando Z = 8375/2.
+
+> **Ojo con Vercel:** los commits de AntonioMedranda10 **no despliegan**. Vercel responde *«Git author AntonioMedranda10 must have access to the project on Vercel to create deployments»*. Hay que invitarlo al proyecto desde Vercel → Settings → Members. Mientras tanto, el despliegue solo arranca si el último commit de `main` es de alguien con acceso.
+
 ### Revisión del profesor (2026-10-09)
 
 Probó la calculadora con un ejercicio de clase (**Max x1 + 2x2; x1 + 3x2 ≤ 9; 2x1 + x2 ≤ 8**, PDF `max-x1-2x2.pdf`) y dijo que **la resolución está bien**. Pidió dos cosas: **cambiar de posición las columnas** y **agregar ciertas cosas necesarias**.
@@ -376,7 +380,7 @@ Antes, el 2026-10-08: los campos del paso 1 ya no traen 2 variables y 3 restricc
 - **Cómo se guarda el estado:** el grupo abierto se recuerda junto al grupo actual, así que al cambiar de grupo (siguiente iteración, pestañas de fase, flechas o pulsar un paso) deja de coincidir y se cierra solo. Sin `useEffect`.
 - **Comprobado en el navegador** con el ejemplo del profesor: abrir uno cierra el otro con animación, cerrado mide 0 px, lleva `inert` y sus botones no reciben el foco.
 
-### Issue #4 · Rediseño Grafito (2026-10-14)
+### Issue #4 · Rediseño Grafito (2026-10-14, publicado el 2026-10-19)
 
 [Issue #4](https://github.com/Angel17jc/MetodoSimplexCalculadora/issues/4): la interfaz con el diseño elegido (blanco, grafito y mostaza), según [docs/rediseno/README.md](rediseno/README.md). Primero se asignó a Angel17jc; la tomó AntonioMedranda10. Rama `feature/sprint-4-rediseno-grafito`, desde `develop`.
 
