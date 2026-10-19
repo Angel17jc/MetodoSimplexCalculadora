@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-19 (identidad de la Uleam, pie nuevo y avisos propios)
+**Última actualización:** 2026-10-19 (laterales animados, editar desde la solución, encabezado y pie oscuros y página Nosotros)
 
 ## Resumen
 
@@ -16,11 +16,11 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 285 ✅ · frontend 131 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 285 ✅ · frontend 138 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** dar acceso a AntonioMedranda10 en el proyecto de Vercel (sin eso sus commits no despliegan), decidir qué pasa con `feature/sprint-4-columnas-tabla` y esperar la respuesta del profesor sobre qué más agregar a la tabla (ver *Revisión del profesor*)
+**Siguiente paso:** revisar e integrar a `develop` el PR de `feature/sprint-4-laterales-y-edicion`; después, dar acceso a AntonioMedranda10 en el proyecto de Vercel (sin eso sus commits no despliegan), decidir qué pasa con `feature/sprint-4-columnas-tabla` y esperar la respuesta del profesor sobre qué más agregar a la tabla (ver *Revisión del profesor*)
 
 ---
 
@@ -433,6 +433,26 @@ Antes, el 2026-10-08: los campos del paso 1 ya no traen 2 variables y 3 restricc
 - **Comprobado** en Chrome a 1440 px y a 390 px: sin desplazamiento horizontal de la página, con el menú en una línea en el teléfono. Contraste AA de todos los textos sobre sus fondos.
 - **De «Qué falta», esto avanza** los puntos 1 a 3 (formulario y paso a paso en el teléfono, foco y contraste). Falta su prueba Playwright en móvil (punto 4).
 
+### Laterales, edición, encabezado, pie y Nosotros (2026-10-19)
+
+Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos de diseño. Rama `feature/sprint-4-laterales-y-edicion`, desde `develop`. Por pedido suyo, **un commit por pedido**: cada `feat` lleva sus pruebas dentro.
+
+| Commit | Qué | Responsable | Hash |
+|---|---|---|---|
+| `feat(frontend): agregar laterales animados a la calculadora` | «Cómo se usa», el cubo por cuyos vértices camina el simplex y tarjetas de conceptos que se voltean; botón de pausa | AntonioMedranda10 | `f64ef92` |
+| `feat(frontend): editar el modelo desde la solución y volver a resolverlo` | Botón «Editar modelo» en la solución; el formulario pasa a `FormularioModelo` | AntonioMedranda10 | `a256f1d` |
+| `feat(frontend): agregar el carrusel de pasos y reordenar los laterales` | Anillo 3D con los seis pasos de una iteración; los conceptos pasan a la izquierda | AntonioMedranda10 | `ce23170` |
+| `feat(frontend): rediseñar el encabezado en oscuro con acento mostaza` | Logo de la Uleam en pastilla blanca y «Ingeniería de Software · Uleam» | AntonioMedranda10 | `4122471` |
+| `feat(frontend): rediseñar el pie de página en oscuro y en cuatro columnas` | La app, la universidad, el equipo con iniciales y «Explorar» | AntonioMedranda10 | `1a1c5ee` |
+| `feat(frontend): agregar la página Nosotros` | Ruta `/nosotros`: portada con el cubo, tarjetas 3D del equipo que se voltean, docente y universidad | AntonioMedranda10 | `9c50a48` |
+| `feat(frontend): separar los laterales de la calculadora y alinearlos` | 72 px a cada lado y los cuatro bloques alineados con subgrid | AntonioMedranda10 | `8b1ff73` |
+
+- **Laterales:** solo desde 1360 px de ancho; todo es CSS, se pausa con un botón y queda quieto con «reducir movimiento».
+- **Editar desde la solución:** reemplaza a «Editar datos», que solo llevaba a la calculadora. Comprobado: el ejemplo del profesor cambiado a Minimizar da x1 = 50/3, x2 = 25/2, Z = 2125/6.
+- **Pruebas ajustadas:** las del menú buscan los enlaces dentro del menú principal y las de Playwright buscan los títulos de grupo dentro de `<main>`, porque el pie repite los enlaces y tiene títulos propios.
+- **Comprobado** en Chrome a 1920, 1440, 1366 y 390 px, sin desplazamiento horizontal.
+- **Por revisar:** los roles y aportes de la página Nosotros están en `frontend/src/lib/proyecto.ts`; la portada dice «tres estudiantes».
+
 ### Qué falta, en orden
 
 | # | Commit | Por qué |
@@ -466,6 +486,7 @@ Antes, el 2026-10-08: los campos del paso 1 ya no traen 2 variables y 3 restricc
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-19 | AntonioMedranda10 | Laterales animados en la calculadora (cubo, carrusel y conceptos), editar el modelo desde la solución, encabezado y pie oscuros y página Nosotros (frontend 138 pruebas, Playwright 5) |
 | 2026-10-19 | Angel17jc | Identidad de la Uleam (logo y colores en el encabezado y el pie), pie con la universidad y los autores con su marca de GitHub, avisos del navegador cambiados por una tarjeta propia y PDF firmado con los autores |
 | 2026-10-14 | AntonioMedranda10 | Issue #4: rediseño Grafito de toda la interfaz en 18 commits, con el recorrido de fases, la barra flotante de controles y la tabla nueva (frontend 124 pruebas, Playwright 5) |
 | 2026-10-13 | Angel17jc | Issue #1: los grupos plegados del paso a paso funcionan como acordeón, con animación y accesibles con teclado (frontend 113 pruebas) |
