@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-19 (rediseño Grafito integrado y publicado)
+**Última actualización:** 2026-10-19 (identidad de la Uleam, pie nuevo y avisos propios)
 
 ## Resumen
 
@@ -16,7 +16,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 284 ✅ · frontend 124 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 285 ✅ · frontend 131 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
@@ -317,6 +317,25 @@ Rama `feature/sprint-4-entrega`, desde `develop`. Lista completa en [PLAN.md §1
 
 > **Ojo con Vercel:** los commits de AntonioMedranda10 **no despliegan**. Vercel responde *«Git author AntonioMedranda10 must have access to the project on Vercel to create deployments»*. Hay que invitarlo al proyecto desde Vercel → Settings → Members. Mientras tanto, el despliegue solo arranca si el último commit de `main` es de alguien con acceso.
 
+### Identidad de la Uleam y detalles de interfaz (2026-10-19)
+
+Rama `feature/sprint-4-identidad-uleam`, desde `develop`.
+
+| Commit | Qué | Responsable |
+|---|---|---|
+| `build(frontend): agregar el logo de la Uleam` | `frontend/public/uleam.png`, recortado a 312 × 256 | Angel17jc |
+| `feat(frontend): agregar los colores de la Uleam a la paleta` | Rojo `#e30614`, verde `#95c11e` y gris `#565656`, sacados del logo | Angel17jc |
+| `feat(frontend): poner la identidad de la Uleam en el encabezado y el pie` | Franja de color y logo arriba; pie con universidad, ciudad, asignatura y autores con la marca de GitHub | Angel17jc |
+| `feat(frontend): cambiar los avisos del navegador por una tarjeta de confirmación` | Los tres `window.confirm` | Angel17jc |
+| `test(frontend): probar la tarjeta de confirmación` | | Angel17jc |
+| `feat(exportacion): firmar el PDF con la universidad y los autores` | Debajo del título y en los datos del archivo | Angel17jc |
+| `test(exportacion): probar que el PDF lleva la universidad y los autores` | | Angel17jc |
+| `test(frontend): probar la universidad y el logo del pie` | | Angel17jc |
+
+- **Dónde están los datos del equipo:** `frontend/src/lib/proyecto.ts` y `backend/app/proyecto.py`. Son dos listas iguales en dos lenguajes: si cambia una, cambia la otra.
+- **La marca de GitHub va dibujada** en `components/IconoGitHub.tsx`: lucide 1.x ya no trae iconos de marcas.
+- **La tarjeta de confirmación no usa `<dialog>`** porque jsdom no implementa `showModal()` y las pruebas no podrían abrirlo; el foco, Esc y el ciclo del tabulador se manejan en el componente.
+
 ### Revisión del profesor (2026-10-09)
 
 Probó la calculadora con un ejercicio de clase (**Max x1 + 2x2; x1 + 3x2 ≤ 9; 2x1 + x2 ≤ 8**, PDF `max-x1-2x2.pdf`) y dijo que **la resolución está bien**. Pidió dos cosas: **cambiar de posición las columnas** y **agregar ciertas cosas necesarias**.
@@ -447,6 +466,7 @@ Antes, el 2026-10-08: los campos del paso 1 ya no traen 2 variables y 3 restricc
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-19 | Angel17jc | Identidad de la Uleam (logo y colores en el encabezado y el pie), pie con la universidad y los autores con su marca de GitHub, avisos del navegador cambiados por una tarjeta propia y PDF firmado con los autores |
 | 2026-10-14 | AntonioMedranda10 | Issue #4: rediseño Grafito de toda la interfaz en 18 commits, con el recorrido de fases, la barra flotante de controles y la tabla nueva (frontend 124 pruebas, Playwright 5) |
 | 2026-10-13 | Angel17jc | Issue #1: los grupos plegados del paso a paso funcionan como acordeón, con animación y accesibles con teclado (frontend 113 pruebas) |
 | 2026-10-13 | Angel17jc | Pie de página con los autores, título de pestaña por pantalla, barra de avance del paso a paso y volver a abrir el último problema al recargar. Se comprobó el ejercicio del profesor contra la calculadora de referencia: mismas tablas (frontend 111 pruebas) |
