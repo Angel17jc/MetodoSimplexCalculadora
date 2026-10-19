@@ -358,6 +358,16 @@
     opacity: 1;
   }
 }
+/* Variante del cubo sobre fondo oscuro (la portada de Nosotros). */
+.cubo-claro .cubo-cara {
+  border-color: rgb(255 255 255 / 0.5);
+  background: rgb(255 255 255 / 0.04);
+}
+.cubo-claro .cubo-cara:nth-child(odd) {
+  border-color: rgb(226 195 110 / 0.8);
+  background: rgb(226 195 110 / 0.14);
+}
+
 /* La lista bajo el cubo se ilumina a la par del punto: un cuarto del ciclo cada línea. */
 @keyframes vertice-activo {
   0%,
