@@ -4,6 +4,7 @@ export const UNIVERSIDAD = 'Universidad Laica Eloy Alfaro de Manabí'
 export const UNIVERSIDAD_CORTA = 'Uleam'
 export const CIUDAD = 'Manta · Manabí · Ecuador'
 export const ASIGNATURA = 'Investigación de Operaciones'
+export const CARRERA = 'Ingeniería de Software'
 
 export interface Autor {
   nombre: string

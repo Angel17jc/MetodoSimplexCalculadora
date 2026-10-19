@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -56,6 +56,17 @@ describe('navegación', () => {
 
     expect(await screen.findByRole('heading', { name: 'Solución' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Solución' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('muestra el logo de la Uleam y la carrera en el encabezado', async () => {
+    renderizarEn('/calculadora')
+    await screen.findByRole('heading', { name: '¿Qué quieres resolver hoy?' })
+
+    const [encabezado] = screen.getAllByRole('banner')
+    expect(
+      within(encabezado).getByRole('img', { name: 'Universidad Laica Eloy Alfaro de Manabí' }),
+    ).toHaveAttribute('src', '/uleam.png')
+    expect(encabezado).toHaveTextContent('Ingeniería de Software · Uleam')
   })
 
   it('muestra el estado de la API en el pie de página', async () => {

@@ -2,7 +2,13 @@ import { NavLink, Outlet } from 'react-router'
 
 import { Autores } from '@/components/layout/Autores.tsx'
 import { EstadoApi } from '@/components/layout/EstadoApi.tsx'
-import { ASIGNATURA, CIUDAD, UNIVERSIDAD } from '@/lib/proyecto'
+import {
+  ASIGNATURA,
+  CARRERA,
+  CIUDAD,
+  UNIVERSIDAD,
+  UNIVERSIDAD_CORTA,
+} from '@/lib/proyecto'
 
 const ENLACES = [
   { a: '/calculadora', texto: 'Calculadora' },
@@ -14,47 +20,51 @@ const ENLACES = [
 export function Layout() {
   return (
     <div className="flex min-h-svh flex-col bg-fondo text-tinta">
-      <header className="print:hidden">
-        {/* Franja con los colores de la Uleam, los mismos de su logo. */}
-        <div aria-hidden="true" className="flex h-1">
-          <div className="w-2/3 bg-uleam-rojo" />
-          <div className="w-1/3 bg-uleam-verde" />
-        </div>
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-4 py-[22px] sm:px-8">
-          <div className="flex items-center gap-3">
-            <img
-              src="/uleam.png"
-              alt="Universidad Laica Eloy Alfaro de Manabí"
-              width={54}
-              height={44}
-              className="h-11 w-auto"
-            />
-            <span aria-hidden="true" className="h-8 w-px bg-borde" />
+      {/* Encabezado oscuro: hace marco con el pie. El logo de la Uleam va en una pastilla blanca
+          para que se lea sobre el fondo, y la franja de abajo lleva los colores de su logo. */}
+      <header className="bg-tinta text-white print:hidden">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
+          <div className="flex items-center gap-3 sm:gap-3.5">
+            <span className="inline-flex shrink-0 rounded-xl bg-white px-2 py-1.5">
+              <img
+                src="/uleam.png"
+                alt="Universidad Laica Eloy Alfaro de Manabí"
+                width={39}
+                height={32}
+                className="h-8 w-auto"
+              />
+            </span>
+            <span aria-hidden="true" className="h-8 w-px bg-white/20" />
             <NavLink
               to="/calculadora"
-              className="flex items-center gap-2.5 rounded-xl text-[19px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito"
+              className="flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mostaza"
             >
               <span
                 aria-hidden="true"
-                className="hidden size-[38px] items-center justify-center rounded-xl bg-mostaza text-xl text-tinta min-[380px]:flex"
+                className="hidden size-[38px] items-center justify-center rounded-xl bg-mostaza text-xl font-extrabold text-tinta min-[380px]:flex"
               >
                 Σ
               </span>
-              Simplex Paso a Paso
+              <span className="flex flex-col leading-tight">
+                <span className="text-lg font-extrabold sm:text-[19px]">Simplex Paso a Paso</span>
+                <span className="hidden text-[13px] text-white/70 sm:block">
+                  {CARRERA} · {UNIVERSIDAD_CORTA}
+                </span>
+              </span>
             </NavLink>
           </div>
           <nav aria-label="Principal" className="w-full sm:w-auto">
             {/* En teléfono, cuatro columnas iguales: el menú cabe en una sola línea. */}
-            <ul className="grid grid-cols-4 gap-1 rounded-full bg-tarjeta p-[5px] shadow-pildora sm:flex">
+            <ul className="grid grid-cols-4 gap-1 rounded-full bg-white/[0.06] p-[5px] sm:flex">
               {ENLACES.map((enlace) => (
                 <li key={enlace.a}>
                   <NavLink
                     to={enlace.a}
                     className={({ isActive }) =>
-                      `flex min-h-10 items-center justify-center rounded-full px-1.5 text-[13px] min-[400px]:text-sm sm:px-4 sm:text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito ${
+                      `flex min-h-10 items-center justify-center rounded-full px-1.5 text-[13px] transition-colors min-[400px]:text-sm sm:px-4 sm:text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mostaza ${
                         isActive
-                          ? 'bg-tinta font-semibold text-white'
-                          : 'font-medium text-texto-2 hover:bg-suave hover:text-tinta'
+                          ? 'bg-mostaza font-bold text-tinta'
+                          : 'font-medium text-white/80 hover:bg-white/10 hover:text-white'
                       }`
                     }
                   >
@@ -65,9 +75,14 @@ export function Layout() {
             </ul>
           </nav>
         </div>
+        {/* Franja con los colores de la Uleam, los mismos de su logo. */}
+        <div aria-hidden="true" className="flex h-[3px]">
+          <div className="w-2/3 bg-uleam-rojo" />
+          <div className="w-1/3 bg-uleam-verde" />
+        </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pt-2 pb-12 sm:px-8">
+      <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pt-4 pb-12 sm:px-8">
         <Outlet />
       </main>
 
