@@ -14,7 +14,7 @@ export function EstadoApi() {
     ? ['bg-tenue', 'Conectando con la API…']
     : isError
       ? ['bg-error', 'API sin conexión']
-      : ['bg-grafito', 'API conectada']
+      : ['bg-uleam-verde', 'API conectada']
 
   return (
     <span className="inline-flex items-center gap-2" role="status">

@@ -1,6 +1,6 @@
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 
-import { Autores } from '@/components/layout/Autores.tsx'
+import { Autores, ENLACE_PIE, TITULO_PIE } from '@/components/layout/Autores.tsx'
 import { EstadoApi } from '@/components/layout/EstadoApi.tsx'
 import {
   ASIGNATURA,
@@ -86,29 +86,62 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="mt-8 border-t border-linea bg-tarjeta print:hidden">
-        <div className="mx-auto max-w-[1240px] px-4 py-7 text-sm text-apagado sm:px-8">
-          <div className="flex flex-col gap-6 sm:flex-row sm:justify-between">
-            <div className="flex items-start gap-3">
-              <img
-                src="/uleam.png"
-                alt=""
-                width={66}
-                height={54}
-                className="h-[54px] w-auto shrink-0 rounded-md bg-white p-1"
-              />
-              <div>
-                <p className="font-semibold text-tinta">{UNIVERSIDAD}</p>
-                <p>{CIUDAD}</p>
-                <p className="mt-1">{ASIGNATURA} · Método simplex y Dos Fases</p>
-              </div>
+      {/* Pie oscuro en cuatro columnas: la app, la universidad, el equipo y los enlaces. */}
+      <footer className="mt-8 bg-tinta text-white/80 print:hidden">
+        <div className="mx-auto grid max-w-[1240px] gap-8 px-4 pt-11 pb-7 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.1fr_1.3fr_1.4fr_0.7fr]">
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="flex size-9 items-center justify-center rounded-[11px] bg-mostaza text-[19px] font-extrabold text-tinta"
+              >
+                Σ
+              </span>
+              <span className="text-[17px] font-bold text-white">Simplex Paso a Paso</span>
             </div>
-            <Autores />
-          </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-borde pt-4">
-            <span>Proyecto estudiantil, sin relación oficial con la universidad.</span>
-            <EstadoApi />
-          </div>
+            <p className="text-sm leading-relaxed">
+              Calculadora del método simplex y de Dos Fases que explica cada operación con
+              fracciones exactas.
+            </p>
+          </section>
+          <section aria-labelledby="pie-universidad" className="flex flex-col gap-3">
+            <h2 id="pie-universidad" className={TITULO_PIE}>
+              Universidad
+            </h2>
+            <div className="flex items-center gap-3">
+              <span className="inline-flex shrink-0 rounded-[14px] bg-white px-2.5 py-2">
+                <img src="/uleam.png" alt="" width={49} height={40} className="h-10 w-auto" />
+              </span>
+              <p className="text-sm leading-snug">
+                <span className="block font-semibold text-white">{UNIVERSIDAD}</span>
+                {CIUDAD}
+              </p>
+            </div>
+            <p className="text-sm">{ASIGNATURA} · Método simplex y Dos Fases</p>
+          </section>
+          <Autores />
+          <nav aria-labelledby="pie-explorar" className="flex flex-col gap-3">
+            <h2 id="pie-explorar" className={TITULO_PIE}>
+              Explorar
+            </h2>
+            <ul className="flex flex-col gap-2 text-sm">
+              {ENLACES.map((enlace) => (
+                <li key={enlace.a}>
+                  <Link to={enlace.a} className={ENLACE_PIE}>
+                    {enlace.texto}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <div aria-hidden="true" className="flex h-[3px]">
+          <div className="w-2/3 bg-uleam-rojo" />
+          <div className="w-1/3 bg-uleam-verde" />
+        </div>
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-white/70 sm:px-8">
+          <span>Proyecto estudiantil, sin relación oficial con la universidad.</span>
+          <EstadoApi />
         </div>
       </footer>
     </div>

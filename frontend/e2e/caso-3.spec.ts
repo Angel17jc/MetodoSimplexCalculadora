@@ -33,7 +33,8 @@ test('resuelve el caso 3 desde la interfaz y muestra cada operación', async ({ 
   await expect(resumen).toContainText('x2 = 6')
 
   await page.getByRole('button', { name: 'Ver todo' }).click()
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+  const titulosDeGrupo = page.getByRole('main').getByRole('heading', { level: 2 })
+  await expect(titulosDeGrupo).toHaveText([
     'Planteamiento',
     'Tabla inicial',
     'Iteración 1',
