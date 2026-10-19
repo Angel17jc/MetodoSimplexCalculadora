@@ -6,6 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { rutas } from '@/router.tsx'
 
+/** El menú principal: el pie repite sus enlaces en «Explorar». */
+function menu() {
+  return within(screen.getByRole('navigation', { name: 'Principal' }))
+}
+
 function renderizarEn(ruta: string) {
   const router = createMemoryRouter(rutas, { initialEntries: [ruta] })
   const clienteConsultas = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -43,19 +48,19 @@ describe('navegación', () => {
   it('cambia de página desde el menú y marca el enlace activo', async () => {
     renderizarEn('/calculadora')
 
-    await userEvent.click(screen.getByRole('link', { name: 'Ejemplos' }))
+    await userEvent.click(menu().getByRole('link', { name: 'Ejemplos' }))
 
     expect(await screen.findByRole('heading', { name: 'Ejemplos' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Ejemplos' })).toHaveAttribute('aria-current', 'page')
+    expect(menu().getByRole('link', { name: 'Ejemplos' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('lleva a la última solución desde el menú', async () => {
     renderizarEn('/calculadora')
 
-    await userEvent.click(screen.getByRole('link', { name: 'Solución' }))
+    await userEvent.click(menu().getByRole('link', { name: 'Solución' }))
 
     expect(await screen.findByRole('heading', { name: 'Solución' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Solución' })).toHaveAttribute('aria-current', 'page')
+    expect(menu().getByRole('link', { name: 'Solución' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('muestra el logo de la Uleam y la carrera en el encabezado', async () => {
@@ -92,6 +97,20 @@ describe('navegación', () => {
     )
   })
 
+  it('repite los enlaces del menú en el pie', async () => {
+    renderizarEn('/calculadora')
+    await screen.findByRole('heading', { name: '¿Qué quieres resolver hoy?' })
+
+    const explorar = within(screen.getByRole('navigation', { name: 'Explorar' }))
+    expect(explorar.getAllByRole('link').map((enlace) => enlace.textContent)).toEqual([
+      'Calculadora',
+      'Solución',
+      'Ejemplos',
+      'Historial',
+    ])
+    expect(explorar.getByRole('link', { name: 'Ejemplos' })).toHaveAttribute('href', '/ejemplos')
+  })
+
   it('muestra la universidad y su logo en el pie', async () => {
     renderizarEn('/calculadora')
     await screen.findByRole('heading', { name: '¿Qué quieres resolver hoy?' })
@@ -107,7 +126,7 @@ describe('navegación', () => {
     await screen.findByRole('heading', { name: '¿Qué quieres resolver hoy?' })
     expect(document.title).toBe('Calculadora · Simplex Paso a Paso')
 
-    await userEvent.click(screen.getByRole('link', { name: 'Historial' }))
+    await userEvent.click(menu().getByRole('link', { name: 'Historial' }))
 
     await screen.findByRole('heading', { name: 'Historial' })
     expect(document.title).toBe('Historial · Simplex Paso a Paso')

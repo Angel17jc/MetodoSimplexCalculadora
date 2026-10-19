@@ -47,7 +47,9 @@ test('recorre el ejemplo del profesor paso a paso con Dos Fases', async ({ page 
   // Tabla inicial de la Fase 1, fila W y anulación de las artificiales.
   const saltar = controles.getByRole('button', { name: 'Siguiente iteración' })
   await saltar.click()
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Fase 1 · Tabla inicial')
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(
+    'Fase 1 · Tabla inicial',
+  )
   await expect(panel.getByRole('heading')).toHaveText('Tabla inicial de la Fase 1')
   await page.keyboard.press('ArrowRight')
   await expect(panel.getByRole('heading')).toHaveText('Fila W inicial: 0 − W')
@@ -58,7 +60,9 @@ test('recorre el ejemplo del profesor paso a paso con Dos Fases', async ({ page 
 
   // Iteración 1: entra x2 (−28) y sale A2 con pivote 8.
   await saltar.click()
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Fase 1 · Iteración 1')
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(
+    'Fase 1 · Iteración 1',
+  )
   await page.keyboard.press('ArrowRight')
   await expect(panel).toContainText('Entra x2: −28 es el menor negativo')
   await page.keyboard.press('ArrowRight')
