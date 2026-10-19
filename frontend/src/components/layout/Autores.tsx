@@ -1,35 +1,23 @@
-interface Autor {
-  nombre: string
-  /** Usuario de GitHub; es el mismo que firma los commits. */
-  usuario: string
-}
-
-const AUTORES: Autor[] = [
-  { nombre: 'Angel Conforme Anchundia', usuario: 'Angel17jc' },
-  { nombre: 'Antonio Medranda Flores', usuario: 'AntonioMedranda10' },
-  { nombre: 'Yeiker López Pachay', usuario: 'Yeiker-Lopez' },
-]
+import { IconoGitHub } from '@/components/IconoGitHub'
+import { AUTORES, perfilDeGitHub } from '@/lib/proyecto'
 
 const ENLACE =
-  'rounded-sm underline-offset-2 hover:text-tinta hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito'
+  'inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-texto-2 hover:bg-suave hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito'
 
-/** Pie de página: quiénes hicieron el proyecto, con su usuario de GitHub. */
+/** Quiénes hicieron el proyecto, cada uno enlazado a su perfil de GitHub. */
 export function Autores() {
   return (
-    // Sin separadores entre nombres: al envolverse en el teléfono dejaban un «·» suelto
-    // al principio de la línea. La separación la da el espacio entre elementos.
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <span>Hecho por</span>
-      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+    <div className="space-y-1.5">
+      <p className="text-xs font-semibold tracking-wide text-apagado uppercase">Hecho por</p>
+      {/* Sin separadores entre nombres: al envolverse en el teléfono dejaban un «·» suelto
+          al principio de la línea. La separación la da el espacio entre elementos. */}
+      <ul className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-x-5">
         {AUTORES.map((autor) => (
           <li key={autor.usuario}>
-            <a
-              href={`https://github.com/${autor.usuario}`}
-              target="_blank"
-              rel="noreferrer"
-              className={ENLACE}
-            >
-              {autor.nombre} <span className="text-apagado">@{autor.usuario}</span>
+            <a href={perfilDeGitHub(autor.usuario)} target="_blank" rel="noreferrer" className={ENLACE}>
+              <span className="font-medium">{autor.nombre}</span>
+              <IconoGitHub className="size-3.5 shrink-0 text-tenue" />
+              <span className="text-apagado">{autor.usuario}</span>
             </a>
           </li>
         ))}
