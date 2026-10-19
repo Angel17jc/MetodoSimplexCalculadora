@@ -25,6 +25,12 @@ const VERTICES = [
 export function CaminoVertices() {
   return (
     <section aria-labelledby="camino-vertices" className="flex flex-col gap-4">
+      <h2
+        id="camino-vertices"
+        className="text-[13px] font-bold tracking-wider text-apagado uppercase"
+      >
+        El simplex salta de esquina en esquina
+      </h2>
       <div aria-hidden="true" className="cubo-escena flex h-[230px] items-center justify-center">
         <div className="cubo lateral-anim">
           {CARAS.map((transformacion) => (
@@ -36,12 +42,6 @@ export function CaminoVertices() {
           <div className="cubo-punto lateral-anim" />
         </div>
       </div>
-      <h2
-        id="camino-vertices"
-        className="text-[13px] font-bold tracking-wider text-apagado uppercase"
-      >
-        El simplex salta de esquina en esquina
-      </h2>
       <ol className="flex flex-col gap-1 text-sm text-apagado">
         {VERTICES.map(({ texto, retraso }) => (
           <li
