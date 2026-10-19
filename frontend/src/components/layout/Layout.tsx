@@ -6,6 +6,7 @@ import {
   ASIGNATURA,
   CARRERA,
   CIUDAD,
+  DOCENTE,
   UNIVERSIDAD,
   UNIVERSIDAD_CORTA,
 } from '@/lib/proyecto'
@@ -119,6 +120,10 @@ export function Layout() {
               </p>
             </div>
             <p className="text-sm">{ASIGNATURA} · Método simplex y Dos Fases</p>
+            <p className="flex flex-col gap-0.5 text-sm">
+              <span className="text-xs font-semibold text-white/70">Docente</span>
+              <span className="font-semibold text-white">{DOCENTE}</span>
+            </p>
           </section>
           <Autores />
           <nav aria-labelledby="pie-explorar" className="flex flex-col gap-3">
