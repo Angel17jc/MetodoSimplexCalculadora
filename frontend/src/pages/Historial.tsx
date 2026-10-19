@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
+import { Confirmacion } from '@/components/Confirmacion'
 import { mensajeError } from '@/features/modelo/mensajeError'
 import { BOTON_SECUNDARIO } from '@/features/modelo/Recuadro'
 import { ESTADO } from '@/features/solucion/estado'
@@ -20,6 +21,7 @@ function fechaLegible(iso: string): string {
 export function Historial() {
   useTitulo('Historial')
   const [entradas, setEntradas] = useState<EntradaHistorial[]>(() => leerHistorial())
+  const [confirmarBorrado, setConfirmarBorrado] = useState(false)
   const navegar = useNavigate()
   const cargarProblema = useModelo((estado) => estado.cargarProblema)
   const guardarRespuesta = useModelo((estado) => estado.guardarRespuesta)
@@ -55,11 +57,7 @@ export function Historial() {
         <button
           type="button"
           className={BOTON}
-          onClick={() => {
-            if (window.confirm('¿Borrar todo el historial de este navegador?')) {
-              setEntradas(limpiarHistorial())
-            }
-          }}
+          onClick={() => setConfirmarBorrado(true)}
         >
           Borrar historial
         </button>
@@ -108,6 +106,17 @@ export function Historial() {
           </li>
         ))}
       </ul>
+      <Confirmacion
+        abierto={confirmarBorrado}
+        titulo="¿Borrar todo el historial?"
+        detalle="Se quitan los problemas guardados en este navegador. No afecta a los enlaces compartidos."
+        textoConfirmar="Borrar historial"
+        onConfirmar={() => {
+          setEntradas(limpiarHistorial())
+          setConfirmarBorrado(false)
+        }}
+        onCancelar={() => setConfirmarBorrado(false)}
+      />
     </section>
   )
 }
