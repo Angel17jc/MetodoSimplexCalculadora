@@ -28,6 +28,8 @@ interface Props {
   onCambio: (modelo: ModeloFormulario) => void
   onResolver: (modelo: ModeloFormulario) => void
   resolviendo?: boolean
+  /** Texto del botón de resolver; en la solución dice «Volver a resolver paso a paso». */
+  textoResolver?: string
 }
 
 interface PropsTermino {
@@ -121,7 +123,13 @@ function AvisoArtificial({ control, fila }: { control: Control<ModeloFormulario>
 }
 
 /** Paso 3: función objetivo y restricciones. */
-export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo = false }: Props) {
+export function EditorModelo({
+  modeloInicial,
+  onCambio,
+  onResolver,
+  resolviendo = false,
+  textoResolver = 'Resolver paso a paso',
+}: Props) {
   const {
     control,
     handleSubmit,
@@ -260,7 +268,7 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
           disabled={resolviendo}
           className="min-h-12 rounded-full bg-mostaza px-[26px] text-base font-extrabold text-tinta hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mostaza disabled:opacity-60"
         >
-          {resolviendo ? 'Resolviendo…' : 'Resolver paso a paso'}
+          {resolviendo ? 'Resolviendo…' : textoResolver}
         </button>
       </div>
       <Confirmacion

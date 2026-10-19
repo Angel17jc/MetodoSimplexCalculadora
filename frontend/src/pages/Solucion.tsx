@@ -1,7 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { Pencil } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
+import { FormularioModelo } from '@/features/modelo/FormularioModelo'
 import { mensajeError } from '@/features/modelo/mensajeError'
 import { BOTON_PILDORA, BOTON_PRINCIPAL, BOTON_SECUNDARIO } from '@/features/modelo/Recuadro'
 import { BotonExportar } from '@/features/solucion/BotonesExportar'
@@ -30,6 +32,10 @@ export function Solucion() {
   const guardarRespuesta = useModelo((estado) => estado.guardarRespuesta)
   const reiniciar = usePasoAPaso((estado) => estado.reiniciar)
   const [modo, setModo] = useState<Modo>('paso')
+  // Panel «Editar modelo»: corregir algo y volver a resolver sin salir de la solución.
+  const [editando, setEditando] = useState(false)
+  const [actualizada, setActualizada] = useState(false)
+  const panelEdicion = useRef<HTMLElement>(null)
   const { decimales, alternarDecimales } = useVista()
   useTitulo(respuesta ? tituloDe(respuesta.problema) : 'Solución')
 
@@ -62,6 +68,19 @@ export function Solucion() {
   useEffect(() => {
     if (respuesta) reiniciar(respuesta.pasos.length)
   }, [respuesta, reiniciar])
+
+  // Al abrir el panel se lleva a la vista, para que se note dónde apareció.
+  useEffect(() => {
+    if (editando) panelEdicion.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }, [editando])
+
+  /** La solución nueva reemplaza a la anterior y empieza otra vez en el primer paso. */
+  function alResolverDeNuevo() {
+    setEditando(false)
+    setModo('paso')
+    setActualizada(true)
+    window.scrollTo?.({ top: 0, behavior: 'smooth' })
+  }
 
   /** Se imprime el desarrollo completo, no solo el paso en pantalla. */
   function imprimir() {
@@ -126,7 +145,26 @@ export function Solucion() {
         }
       />
 
+      {actualizada && (
+        <p role="status" className="rounded-[18px] bg-mostaza-suave px-5 py-3 font-medium text-tinta">
+          Solución actualizada con tus cambios. Empieza otra vez desde el primer paso.
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <button
+          type="button"
+          aria-expanded={editando}
+          aria-controls="editar-modelo"
+          onClick={() => {
+            setEditando(!editando)
+            setActualizada(false)
+          }}
+          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-mostaza-suave px-4 text-sm font-semibold text-tinta hover:bg-mostaza focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito"
+        >
+          <Pencil aria-hidden className="size-4" />
+          {editando ? 'Cerrar edición' : 'Editar modelo'}
+        </button>
         <div
           role="group"
           aria-label="Modo de vista"
@@ -152,14 +190,33 @@ export function Solucion() {
         >
           Ver decimales
         </button>
-        <Link to="/calculadora" className={BOTON_PILDORA}>
-          Editar datos
-        </Link>
         <BotonExportar problema={respuesta.problema} formato="json" className={BOTON_PILDORA} />
         <button type="button" onClick={imprimir} className={BOTON_PILDORA}>
           Imprimir
         </button>
       </div>
+
+      {editando && (
+        <section
+          id="editar-modelo"
+          ref={panelEdicion}
+          aria-labelledby="titulo-editar-modelo"
+          className="mx-auto flex w-full max-w-[880px] scroll-mt-6 flex-col gap-[18px] print:hidden"
+        >
+          <div className="flex flex-col gap-1">
+            <h2 id="titulo-editar-modelo" className="text-2xl font-extrabold">
+              Edita tu modelo
+            </h2>
+            <p className="text-cuerpo">
+              Corrige lo que haga falta y vuelve a resolverlo: la solución de abajo se reemplaza.
+            </p>
+          </div>
+          <FormularioModelo
+            onResuelto={alResolverDeNuevo}
+            textoResolver="Volver a resolver paso a paso"
+          />
+        </section>
+      )}
 
       {modo === 'paso' ? (
         <VistaPasoAPaso pasos={respuesta.pasos} />

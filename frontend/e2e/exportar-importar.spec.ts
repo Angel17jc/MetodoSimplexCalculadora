@@ -41,10 +41,11 @@ test('exporta el desarrollo a JSON y lo vuelve a importar', async ({ page }) => 
   await expect(resumen).toContainText('Z = 36')
   await expect(resumen).toContainText('x1 = 2')
 
-  // El modelo importado queda cargado en el formulario.
-  await page.getByRole('link', { name: 'Editar datos' }).click()
-  await expect(page.getByLabel('Coeficiente de X1 en la función objetivo')).toHaveValue('3')
-  await expect(page.getByLabel('Lado derecho de la restricción 3')).toHaveValue('18')
+  // El modelo importado queda cargado en el formulario de «Editar modelo».
+  await page.getByRole('button', { name: 'Editar modelo' }).click()
+  const edicion = page.getByRole('region', { name: 'Edita tu modelo' })
+  await expect(edicion.getByLabel('Coeficiente de X1 en la función objetivo')).toHaveValue('3')
+  await expect(edicion.getByLabel('Lado derecho de la restricción 3')).toHaveValue('18')
 })
 
 test('exporta el desarrollo a PDF', async ({ page }) => {
