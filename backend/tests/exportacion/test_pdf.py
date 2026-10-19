@@ -13,6 +13,7 @@ from app.exportacion.pdf import (
     tamano_de_pagina,
     texto_pdf,
 )
+from app.proyecto import AUTORES
 from app.schemas.archivo import ArchivoSimplex
 from app.schemas.pasos import TipoPaso
 from app.schemas.problema import Problema
@@ -68,6 +69,16 @@ def test_el_pdf_trae_el_encabezado_con_el_resultado() -> None:
     assert "Estado: Óptimo" in contenido
     assert "x1 = 400, x2 = 25/2" in contenido
     assert "Z = 8375/2" in contenido
+
+
+def test_el_pdf_lleva_la_universidad_y_los_autores() -> None:
+    elementos = elementos_del_pdf(archivo_de(PROFESOR))
+
+    encabezado = " ".join(textos(elementos)[:3])
+
+    assert "Universidad Laica Eloy Alfaro de Manab" in encabezado
+    for autor in AUTORES:
+        assert sustituir_simbolos(autor) in encabezado
 
 
 def test_el_pdf_trae_el_modelo_y_la_forma_extendida() -> None:
