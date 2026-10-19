@@ -23,6 +23,10 @@
     --color-grafito-oscuro: #2e3138;
     --color-mostaza: #e2c36e;
     --color-mostaza-suave: #f7e9c4;
+    /* Colores institucionales de la Uleam, tomados de su logo. */
+    --color-uleam-rojo: #e30614;
+    --color-uleam-verde: #95c11e;
+    --color-uleam-gris: #565656;
     /* Solo para errores de validación. */
     --color-error: #b4483c;
     --color-error-suave: #f8e9e6;
