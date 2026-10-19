@@ -119,6 +119,7 @@ describe('navegación', () => {
     const pie = screen.getByRole('contentinfo')
     expect(pie).toHaveTextContent('Universidad Laica Eloy Alfaro de Manabí')
     expect(pie).toHaveTextContent('Manta · Manabí · Ecuador')
+    expect(pie).toHaveTextContent('DocenteIng. Carlos Eduardo Anchundia Betancourt')
     expect(screen.getAllByRole('img', { name: 'Universidad Laica Eloy Alfaro de Manabí' })).toHaveLength(1)
   })
 
