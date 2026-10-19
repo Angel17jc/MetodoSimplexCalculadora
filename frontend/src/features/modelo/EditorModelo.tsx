@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm, useWatch, type Control, type FieldPath } from 'react-hook-form'
 
+import { Confirmacion } from '@/components/Confirmacion'
 import { CampoFraccion } from '@/features/modelo/CampoFraccion'
 import { esquemaModelo } from '@/features/modelo/esquema'
 import {
@@ -144,13 +145,20 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
   )
   const variables = modeloInicial.coef_objetivo.length
 
+  const [confirmarBorrado, setConfirmarBorrado] = useState(false)
+
   /** Borra los coeficientes y conserva el tamaño; pide confirmación si hay datos. */
   function limpiar() {
-    const actual = getValues()
-    if (tieneDatos(actual) && !window.confirm('¿Borrar todos los coeficientes del modelo?')) {
+    if (tieneDatos(getValues())) {
+      setConfirmarBorrado(true)
       return
     }
-    reset(crearModelo(tamanoDe(actual)))
+    borrarCoeficientes()
+  }
+
+  function borrarCoeficientes() {
+    setConfirmarBorrado(false)
+    reset(crearModelo(tamanoDe(getValues())))
   }
 
   return (
@@ -255,6 +263,14 @@ export function EditorModelo({ modeloInicial, onCambio, onResolver, resolviendo 
           {resolviendo ? 'Resolviendo…' : 'Resolver paso a paso'}
         </button>
       </div>
+      <Confirmacion
+        abierto={confirmarBorrado}
+        titulo="¿Borrar todos los coeficientes?"
+        detalle="El tamaño del modelo y el objetivo se conservan."
+        textoConfirmar="Borrar"
+        onConfirmar={borrarCoeficientes}
+        onCancelar={() => setConfirmarBorrado(false)}
+      />
     </form>
   )
 }

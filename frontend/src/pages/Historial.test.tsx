@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -108,14 +108,27 @@ describe('página de historial', () => {
     expect(screen.getByRole('listitem').textContent).toContain('Max 3x1 + 5x2')
   })
 
-  it('borra todo el historial si se confirma', async () => {
+  it('borra todo el historial si se confirma en el aviso', async () => {
     registrar(respuesta(problema(['3', '5'])))
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderizar()
 
     await userEvent.click(screen.getByRole('button', { name: 'Borrar historial' }))
 
+    const aviso = screen.getByRole('dialog', { name: '¿Borrar todo el historial?' })
+    await userEvent.click(within(aviso).getByRole('button', { name: 'Borrar historial' }))
+
     expect(screen.getByText(/Todavía no has resuelto ningún problema/)).toBeInTheDocument()
     expect(window.localStorage.getItem('simplex:historial')).toBe('[]')
+  })
+
+  it('no borra el historial si se cancela el aviso', async () => {
+    registrar(respuesta(problema(['3', '5'])))
+    renderizar()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar historial' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
   })
 })

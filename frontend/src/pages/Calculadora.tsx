@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import { Confirmacion } from '@/components/Confirmacion'
 import { AtajosEjemplos } from '@/features/modelo/AtajosEjemplos'
 import { EditorModelo } from '@/features/modelo/EditorModelo'
 import { ImportarArchivo } from '@/features/modelo/ImportarArchivo'
@@ -14,6 +16,7 @@ import { useModelo } from '@/stores/modelo'
 
 export function Calculadora() {
   useTitulo('Calculadora')
+  const [confirmarReinicio, setConfirmarReinicio] = useState(false)
   const {
     objetivo,
     modelo,
@@ -35,7 +38,15 @@ export function Calculadora() {
   })
 
   function limpiar() {
-    if (modelo && !window.confirm('¿Reiniciar todo el modelo?')) return
+    if (modelo) {
+      setConfirmarReinicio(true)
+      return
+    }
+    reiniciar()
+  }
+
+  function reiniciar() {
+    setConfirmarReinicio(false)
     resolucion.reset()
     limpiarTodo()
   }
@@ -79,6 +90,14 @@ export function Calculadora() {
           {mensajeError(resolucion.error)}
         </p>
       )}
+      <Confirmacion
+        abierto={confirmarReinicio}
+        titulo="¿Reiniciar todo el modelo?"
+        detalle="Se borran el tamaño, el objetivo y los coeficientes que escribiste."
+        textoConfirmar="Reiniciar"
+        onConfirmar={reiniciar}
+        onCancelar={() => setConfirmarReinicio(false)}
+      />
     </section>
   )
 }
