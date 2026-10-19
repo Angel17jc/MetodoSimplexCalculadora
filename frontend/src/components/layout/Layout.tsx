@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router'
 
 import { Autores } from '@/components/layout/Autores.tsx'
 import { EstadoApi } from '@/components/layout/EstadoApi.tsx'
+import { ASIGNATURA, CIUDAD, UNIVERSIDAD } from '@/lib/proyecto'
 
 const ENLACES = [
   { a: '/calculadora', texto: 'Calculadora' },
@@ -14,19 +15,34 @@ export function Layout() {
   return (
     <div className="flex min-h-svh flex-col bg-fondo text-tinta">
       <header className="print:hidden">
+        {/* Franja con los colores de la Uleam, los mismos de su logo. */}
+        <div aria-hidden="true" className="flex h-1">
+          <div className="w-2/3 bg-uleam-rojo" />
+          <div className="w-1/3 bg-uleam-verde" />
+        </div>
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-4 py-[22px] sm:px-8">
-          <NavLink
-            to="/calculadora"
-            className="flex items-center gap-2.5 rounded-xl text-[19px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito"
-          >
-            <span
-              aria-hidden="true"
-              className="flex size-[38px] items-center justify-center rounded-xl bg-mostaza text-xl text-tinta"
+          <div className="flex items-center gap-3">
+            <img
+              src="/uleam.png"
+              alt="Universidad Laica Eloy Alfaro de Manabí"
+              width={54}
+              height={44}
+              className="h-11 w-auto"
+            />
+            <span aria-hidden="true" className="h-8 w-px bg-borde" />
+            <NavLink
+              to="/calculadora"
+              className="flex items-center gap-2.5 rounded-xl text-[19px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito"
             >
-              Σ
-            </span>
-            Simplex Paso a Paso
-          </NavLink>
+              <span
+                aria-hidden="true"
+                className="hidden size-[38px] items-center justify-center rounded-xl bg-mostaza text-xl text-tinta min-[380px]:flex"
+              >
+                Σ
+              </span>
+              Simplex Paso a Paso
+            </NavLink>
+          </div>
           <nav aria-label="Principal" className="w-full sm:w-auto">
             {/* En teléfono, cuatro columnas iguales: el menú cabe en una sola línea. */}
             <ul className="grid grid-cols-4 gap-1 rounded-full bg-tarjeta p-[5px] shadow-pildora sm:flex">
@@ -55,13 +71,29 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-linea bg-fondo print:hidden">
-        <div className="mx-auto max-w-[1240px] space-y-2 px-4 py-5 text-sm text-apagado sm:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>Método simplex y Dos Fases · Investigación de Operaciones</span>
+      <footer className="mt-8 border-t border-linea bg-tarjeta print:hidden">
+        <div className="mx-auto max-w-[1240px] px-4 py-7 text-sm text-apagado sm:px-8">
+          <div className="flex flex-col gap-6 sm:flex-row sm:justify-between">
+            <div className="flex items-start gap-3">
+              <img
+                src="/uleam.png"
+                alt=""
+                width={66}
+                height={54}
+                className="h-[54px] w-auto shrink-0 rounded-md bg-white p-1"
+              />
+              <div>
+                <p className="font-semibold text-tinta">{UNIVERSIDAD}</p>
+                <p>{CIUDAD}</p>
+                <p className="mt-1">{ASIGNATURA} · Método simplex y Dos Fases</p>
+              </div>
+            </div>
+            <Autores />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-borde pt-4">
+            <span>Proyecto estudiantil, sin relación oficial con la universidad.</span>
             <EstadoApi />
           </div>
-          <Autores />
         </div>
       </footer>
     </div>
