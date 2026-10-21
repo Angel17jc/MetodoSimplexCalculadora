@@ -227,6 +227,15 @@ describe('Calculadora', () => {
     expect(campo('Coeficiente de X1 en la función objetivo')).toHaveValue('10')
   })
 
+  it('no deja escribir letras en el tamaño del modelo', async () => {
+    renderizar()
+    const variables = await screen.findByLabelText('Cantidad de variables')
+
+    await userEvent.type(variables, 'e3x')
+
+    expect(variables).toHaveValue(3)
+  })
+
   it('no envía el modelo si una celda no es un número', async () => {
     renderizar()
     await generarModelo()
