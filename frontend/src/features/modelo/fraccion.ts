@@ -4,6 +4,20 @@ export const MENSAJE_FRACCION = 'Escribe un número, un decimal (0.5) o una frac
 const DECIMAL = /^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/
 const FRACCION = /^[+-]?\d+\/\d+$/
 
+// Lo que puede llegar a ser una fracción mientras se escribe: cifras, un signo delante, un
+// punto o una coma, y una barra. Deja pasar estados a medias como «-», «3.», «3/» o «,».
+const EN_ESCRITURA = /^[+-]?\d*([.,]\d*)?(\/\d*)?$/
+
+/**
+ * Si este texto se puede dejar escribir en el campo.
+ *
+ * Es más permisivo que `esFraccionValida`: aquí solo se filtran las teclas que nunca van a
+ * formar un número, para que no entren letras. Lo que quede a medias lo avisa la validación.
+ */
+export function sePuedeEscribir(texto: string): boolean {
+  return EN_ESCRITURA.test(texto)
+}
+
 /** Un campo vacío vale 0, así que también es válido. */
 export function esFraccionValida(texto: string): boolean {
   const limpio = texto.trim()

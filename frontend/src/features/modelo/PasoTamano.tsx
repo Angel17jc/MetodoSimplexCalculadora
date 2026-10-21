@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
 
 import { MAX_RESTRICCIONES, MAX_VARIABLES, type Objetivo, type Tamano } from '@/features/modelo/modelo'
 import { PasoObjetivo } from '@/features/modelo/PasoObjetivo'
@@ -10,6 +10,15 @@ interface Props {
   onCambiarObjetivo: (objetivo: Objetivo) => void
   onGenerar: (tamano: Tamano) => void
   onLimpiar: () => void
+}
+
+/**
+ * En un `<input type="number">` el navegador deja escribir «e», «+», «-» y el punto decimal.
+ * Aquí el tamaño del modelo es un número entero de una cifra, así que solo pasan cifras.
+ */
+function soloCifras(evento: KeyboardEvent<HTMLInputElement>) {
+  const esTecla = evento.key.length === 1 && !evento.ctrlKey && !evento.metaKey && !evento.altKey
+  if (esTecla && !/\d/.test(evento.key)) evento.preventDefault()
 }
 
 function leerCantidad(texto: string, maximo: number): number | null {
@@ -57,7 +66,10 @@ export function PasoTamano({ tamano, objetivo, onCambiarObjetivo, onGenerar, onL
                 aria-label="Cantidad de variables"
                 placeholder="0"
                 value={variables}
-                onChange={(evento) => setVariables(evento.target.value)}
+                onKeyDown={soloCifras}
+                onChange={(evento) => {
+                  if (/^\d*$/.test(evento.target.value)) setVariables(evento.target.value)
+                }}
                 className={`${CAMPO} w-[70px]`}
               />
             </label>
@@ -70,7 +82,10 @@ export function PasoTamano({ tamano, objetivo, onCambiarObjetivo, onGenerar, onL
                 aria-label="Cantidad de restricciones"
                 placeholder="0"
                 value={restricciones}
-                onChange={(evento) => setRestricciones(evento.target.value)}
+                onKeyDown={soloCifras}
+                onChange={(evento) => {
+                  if (/^\d*$/.test(evento.target.value)) setRestricciones(evento.target.value)
+                }}
                 className={`${CAMPO} w-[70px]`}
               />
             </label>

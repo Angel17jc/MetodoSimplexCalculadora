@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { esFraccionValida, MENSAJE_FRACCION } from '@/features/modelo/fraccion'
+import { esFraccionValida, MENSAJE_FRACCION, sePuedeEscribir } from '@/features/modelo/fraccion'
 import { CAMPO } from '@/features/modelo/Recuadro'
 
 interface Props {
@@ -28,7 +28,10 @@ export function CampoFraccion({ value, onChange, onBlur, etiqueta, className = '
         aria-invalid={invalido}
         aria-describedby={invalido ? idError : undefined}
         value={value}
-        onChange={(evento) => onChange(evento.target.value)}
+        onChange={(evento) => {
+          // Las letras no entran: el valor solo cambia si todavía puede llegar a ser un número.
+          if (sePuedeEscribir(evento.target.value)) onChange(evento.target.value)
+        }}
         onBlur={onBlur}
         className={`${className} ${CAMPO}`}
       />

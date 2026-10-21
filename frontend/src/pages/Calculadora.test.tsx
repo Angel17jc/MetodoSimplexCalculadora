@@ -230,7 +230,7 @@ describe('Calculadora', () => {
   it('no envía el modelo si una celda no es un número', async () => {
     renderizar()
     await generarModelo()
-    await userEvent.type(campo('Coeficiente de X1 en la función objetivo'), 'abc')
+    await userEvent.type(campo('Coeficiente de X1 en la función objetivo'), '3/0')
 
     await userEvent.click(screen.getByRole('button', { name: 'Resolver paso a paso' }))
 
