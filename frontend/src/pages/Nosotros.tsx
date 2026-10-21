@@ -1,3 +1,5 @@
+import { Check } from 'lucide-react'
+
 import { TarjetaIntegrante } from '@/features/nosotros/TarjetaIntegrante'
 import {
   AUTORES,
@@ -5,6 +7,7 @@ import {
   CIUDAD,
   DOCENTE,
   PERIODO,
+  SIN_LUCRO,
   UNIVERSIDAD,
   UNIVERSIDAD_CORTA,
 } from '@/lib/proyecto'
@@ -98,6 +101,28 @@ export function Nosotros() {
           </div>
         </section>
       </div>
+
+      <section
+        aria-labelledby="titulo-sin-lucro"
+        className="flex flex-col gap-3 rounded-[26px] border border-borde bg-fondo p-6 sm:p-[26px]"
+      >
+        <h2
+          id="titulo-sin-lucro"
+          className="text-[13px] font-bold tracking-wider text-grafito-texto uppercase"
+        >
+          Proyecto académico
+        </h2>
+        <p className="text-xl font-bold">{SIN_LUCRO.titulo}</p>
+        <p className="max-w-[70ch] text-[15px] text-cuerpo">{SIN_LUCRO.texto}</p>
+        <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-7">
+          {SIN_LUCRO.puntos.map((punto) => (
+            <li key={punto} className="flex items-center gap-2 text-[15px] font-medium">
+              <Check aria-hidden className="size-[18px] shrink-0 text-mostaza" />
+              {punto}
+            </li>
+          ))}
+        </ul>
+      </section>
     </section>
   )
 }
