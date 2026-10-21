@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-21 (asignatura corregida y aviso de proyecto sin fines de lucro)
+**Última actualización:** 2026-10-21 (límite de 9 cifras por número, aprobado por el profesor)
 
 ## Resumen
 
@@ -16,7 +16,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 296 ✅ · frontend 162 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 311 ✅ · frontend 177 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
@@ -336,6 +336,35 @@ Rama `feature/sprint-4-identidad-uleam`, desde `develop`.
 - **La marca de GitHub va dibujada** en `components/IconoGitHub.tsx`: lucide 1.x ya no trae iconos de marcas.
 - **La tarjeta de confirmación no usa `<dialog>`** porque jsdom no implementa `showModal()` y las pruebas no podrían abrirlo; el foco, Esc y el ciclo del tabulador se manejan en el componente.
 
+### Límite de 9 cifras por número (2026-10-21)
+
+Rama `feature/sprint-4-limite-cifras`. **Lo aprobó el profesor** después de que midiéramos qué
+pasaba con números enormes.
+
+| Commit | Qué | Responsable |
+|---|---|---|
+| `feat(backend): limitar a 9 cifras los números del problema` | `MAX_CIFRAS` y el tipo `FraccionDeEntrada` | Angel17jc |
+| `feat(frontend): limitar a 9 cifras y decir en la celda qué falla` | `motivoInvalido()`, usado por la celda y por zod | Angel17jc |
+| `test(backend)` y `test(frontend)` | 15 pruebas nuevas | Angel17jc |
+
+**Por qué un límite, si el motor aguanta.** Se midió antes de decidir: con fracciones exactas,
+un 6 × 6 con números de 31 cifras se resuelve en 3 ms y sin perder un decimal. Lo que se rompe es
+la presentación:
+
+- el PDF: la tabla se sale de la hoja y se corta;
+- *Ver decimales*: JavaScript solo maneja ~15 cifras, así que mostraba `98765432109876543210`
+  como `98765432109876540000`.
+
+**La regla:** ningún grupo de cifras de lo escrito pasa de 9 (`12.34` → 12 y 34; `3/4` → 3 y 4).
+Así `999999999`, `0.123456789` y `123456789/987654321` entran, y `1000000000` o `1234567890/7` no.
+
+**Dónde se aplica:** `FraccionDeEntrada` solo en `schemas/problema.py`. Lo que sale del motor sigue
+con `Fraccion`, sin tope, porque al pivotar las fracciones crecen solas —en una prueba, hasta 21
+cifras— y recortarlas sería un error de cálculo.
+
+**De paso:** la celda ya no muestra siempre «Escribe un número…». `motivoInvalido()` dice si falla
+el formato o el tamaño, y el esquema de zod usa ese mismo motivo.
+
 ### Asignatura corregida y aviso de proyecto sin fines de lucro (2026-10-21)
 
 Rama `feature/sprint-4-asignatura-y-aviso`.
@@ -575,6 +604,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-21 | Angel17jc | Límite de 9 cifras por número en los dos lados, aprobado por el profesor; la celda dice si falla el formato o el tamaño (backend 311 pruebas, frontend 177) |
 | 2026-10-21 | Angel17jc | Corregido el nombre de la asignatura (Gestión de Proyectos de Software) y agregado el aviso de proyecto estudiantil sin fines de lucro |
 | 2026-10-21 | Angel17jc | El PDF lleva el logo de la Facivitec en cada hoja, «Página X de N» y una primera página con ficha de resultado (backend 296 pruebas) |
 | 2026-10-21 | Angel17jc | Se rechaza el modelo con todos los coeficientes en cero, en la pantalla y en la API; la API pasa a aceptar el mismo formato de número que el campo (backend 292 pruebas, frontend 161) |
