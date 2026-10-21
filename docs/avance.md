@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-21 (todo publicado en producción: 38 commits)
+**Última actualización:** 2026-10-21 (Nosotros detalla el aporte de cada integrante)
 
 ## Resumen
 
@@ -16,7 +16,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | 🔄 En curso: hecho el rediseño, la revisión del profesor, las validaciones, el PDF y la documentación; faltan el guion de la demo y `v1.0.0` | `develop` |
 
-**Pruebas:** backend 311 ✅ · frontend 177 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 311 ✅ · frontend 178 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
@@ -431,6 +431,24 @@ se acepta al resolver.**
   valen (`3/0`, `3/`) siguen marcando la celda con su mensaje.
 - Dos pruebas escribían `abc` y `1,5,2` para provocar el error; ahora usan `3/0`, que sí se teclea.
 
+### El aporte de cada integrante en Nosotros (2026-10-21)
+
+Rama `feature/sprint-4-aportes-equipo`. Las tarjetas del equipo resumían el trabajo de cada quien
+en una sola frase, demasiado general para una página que es la carta de presentación del equipo.
+
+| Commit | Qué | Responsable |
+|---|---|---|
+| `feat(frontend): detallar en Nosotros todo lo que hizo cada integrante` | Lista completa por persona, sacada del historial de commits | Angel17jc |
+| `test(frontend): probar la lista de aportes del reverso de la tarjeta` | | Angel17jc |
+
+- `Autor` en `lib/proyecto.ts` cambia: la frase única `aporte` se parte en `resumen` (una línea, en
+  el frente de la tarjeta) y `aportes` (la lista, en el reverso). Entre 11 y 12 puntos por persona.
+- La tarjeta ya no mide 280 px fijos. **Al voltearla, el reverso pasa al flujo y la estira** para
+  que quepa la lista entera: nada de recortes ni de scroll dentro de la tarjeta. La rejilla usa
+  `items-start`, así solo crece la tarjeta abierta y las otras dos se quedan como estaban.
+- Comprobado en el navegador a 1440 px y a 390 px: sin scroll interno, sin desborde horizontal y
+  sin errores de consola.
+
 ### Publicación del 2026-10-21
 
 `develop` → `main` con `--ff-only`: **38 commits**, siete tandas de trabajo que llevaban sin publicar
@@ -644,6 +662,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-21 | Angel17jc | Nosotros detalla lo que hizo cada integrante: la tarjeta se estira al voltearla y lista entre 11 y 12 puntos por persona |
 | 2026-10-21 | Angel17jc | **Publicado en producción:** 38 commits de `develop` a `main`, verificado sobre el sitio real |
 | 2026-10-21 | Angel17jc | Documentación al día: README, guía para continuar, PLAN.md y un manual de uso nuevo para estudiantes y docentes |
 | 2026-10-21 | Angel17jc | Límite de 9 cifras por número en los dos lados, aprobado por el profesor; la celda dice si falla el formato o el tamaño (backend 311 pruebas, frontend 177) |
