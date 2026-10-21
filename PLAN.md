@@ -832,9 +832,9 @@ Cada sprint dura 1–2 semanas según el calendario del curso.
 |---|---|---|---|
 | **0 · Base** | Repo, Docker, CI, esquemas Pydantic, tipos de paso, contrato OpenAPI, `docs/despliegue.md`. Meter el ejemplo del profesor en la referencia y guardar sus tablas. | Wireframes del modo paso a paso; proyecto Vite + Tailwind + shadcn | `docker compose up` levanta todo; `/docs` muestra el contrato. ✅ **Completado el 2026-09-13** |
 | **1 · Simplex normal** | Fracciones, forma extendida, operaciones de fila, reglas Max/Min, explicador | Asistente 3 pasos; `TablaSimplex`; `PanelOperacion` | Caso 3 se ve operación por operación. ✅ **Completado el 2026-09-30** |
-| **2 · Dos Fases** | Fase 1 (W = −ΣA), transición, Fase 2, casos especiales, empates | `ControlesPaso`, acordeón, reproducción automática | Casos 1–12 pasan; el ejemplo del profesor coincide con la referencia |
-| **3 · Exportar e importar** | JSON, `/importar`, PDF con ReportLab; BD y enlaces | Botones exportar/importar, historial local, ejemplos | Caso 13 pasa; PDF revisado por el profesor |
-| **4 · Entrega** | Rendimiento con 6 × 6; comparación con la calculadora de referencia | Móvil, accesibilidad y Playwright | La app en línea se usa bien desde el teléfono; manual y guion de demo listos; versión `v1.0.0` |
+| **2 · Dos Fases** | Fase 1 (W = −ΣA), transición, Fase 2, casos especiales, empates | `ControlesPaso`, acordeón, reproducción automática | Casos 1–12 pasan; el ejemplo del profesor coincide con la referencia. ✅ **Completado el 2026-10-13** |
+| **3 · Exportar e importar** | JSON, `/importar`, PDF con ReportLab; BD y enlaces | Botones exportar/importar, historial local, ejemplos | Caso 13 pasa; PDF revisado por el profesor. ✅ **Completado el 2026-10-07** |
+| **4 · Entrega** | Validaciones de entrada, PDF con encabezado de la facultad | Rediseño «Grafito», página Nosotros, identidad de la Uleam | La app en línea se usa bien desde el teléfono; manual y guion de demo listos; versión `v1.0.0`. 🔄 **En curso** |
 
 ### Flujo de trabajo con Git
 
@@ -1133,38 +1133,37 @@ Rama `feature/sprint-3-exportar-importar`.
 
 #### Sprint 4 · Entrega
 
-Rama `feature/sprint-4-entrega`.
+> **Actualizado el 2026-10-21.** El sprint creció con lo que fue pidiendo el profesor en sus
+> revisiones. El detalle de cada commit está en [docs/avance.md](docs/avance.md); aquí queda el
+> resumen y lo que falta.
 
-> **Actualizado el 2026-10-08:** la app ya está publicada en <https://metodo-simplex-calculadora.vercel.app> (Vercel + Neon). El despliegue dejó de ser una tarea de este sprint y lo del servidor de la facultad queda como opcional.
+**Ya hecho** (ramas `feature/sprint-4-…`, todas integradas en `develop`)
 
-**Móvil y accesibilidad** (lo más visible: el profesor puede abrir el enlace desde el teléfono)
+| Bloque | Qué entró |
+|---|---|
+| Rediseño «Grafito» (issue #4) | Toda la interfaz: paleta, tipografías, calculadora en una columna, recorrido de fases, barra flotante de controles, laterales animados, página Nosotros y edición del modelo desde la solución |
+| Revisión del profesor | La tabla como en clase: `Base` antes que `Cb`, lado derecho `b(X₀)` y holguras con **H** |
+| Identidad de la Uleam | Logo y colores en el encabezado y el pie; PDF firmado con la universidad y los autores |
+| PDF | Logo de la Facivitec y «Página X de N» en cada hoja; cuadro de créditos y ficha de resultado |
+| Validaciones | Sin letras en los campos, nada de modelos en cero y hasta 9 cifras por número, en frontend y backend |
+| Interfaz | Acordeón del paso a paso (issue #1), tarjeta de confirmación propia, título de pestaña por pantalla y barra de avance |
+| Documentación | README, guía para continuar y **manual de uso** al día |
 
-| Commit |
-|---|
-| `feat(frontend): adaptar formulario a móvil` |
-| `feat(frontend): adaptar paso a paso a móvil` |
-| `fix(frontend): mejorar etiquetas, foco y contraste` |
-| `test(frontend): probar flujo completo en móvil con Playwright` |
+**Lo que falta**
 
-**Rendimiento**
+| Commit | Por qué |
+|---|---|
+| `docs: agregar guion de demo` | Qué mostrar en la sustentación y en qué orden |
+| `chore(release): publicar versión 1.0.0` | Etiqueta `v1.0.0` con todo publicado en `main` |
 
-| Commit |
-|---|
-| `perf(simplex): reducir tamaño de respuesta para 6 × 6` |
+**Opcionales, por valor** (ninguno bloquea la entrega)
 
-**Cerrar el pendiente del Sprint 2**
-
-| Commit |
-|---|
-| `test(simplex): comparar ejemplo del profesor Max con la referencia` (primero hay que copiar las tablas de la calculadora de referencia) |
-
-**Entrega**
-
-| Commit |
-|---|
-| `docs: agregar manual de usuario` |
-| `docs: agregar guion de demo` |
-| `chore(release): publicar versión 1.0.0` |
+| Commit | Por qué |
+|---|---|
+| `ci: correr Playwright en GitHub Actions` | Las 5 pruebas de punta a punta hoy solo corren a mano |
+| `test(frontend): probar flujo completo en móvil con Playwright` | El diseño ya se probó a 390 px a mano; falta fijarlo con una prueba |
+| `test(simplex): comparar ejemplo del profesor con la referencia` | Se comparó a mano y coincidió; falta dejarlo automático |
+| `perf(simplex): aligerar la respuesta de un 6 × 6` | Un 6 × 6 genera ~80 KB de JSON; medir antes de tocar |
 
 **Solo si la facultad entrega el servidor** (opcional)
 
