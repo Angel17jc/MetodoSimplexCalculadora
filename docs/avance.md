@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-21 (validaciones de entrada en los dos lados)
+**Última actualización:** 2026-10-21 (PDF con el logo de la facultad y numeración de hojas)
 
 ## Resumen
 
@@ -16,7 +16,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 292 ✅ · frontend 161 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 296 ✅ · frontend 161 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
@@ -336,6 +336,21 @@ Rama `feature/sprint-4-identidad-uleam`, desde `develop`.
 - **La marca de GitHub va dibujada** en `components/IconoGitHub.tsx`: lucide 1.x ya no trae iconos de marcas.
 - **La tarjeta de confirmación no usa `<dialog>`** porque jsdom no implementa `showModal()` y las pruebas no podrían abrirlo; el foco, Esc y el ciclo del tabulador se manejan en el componente.
 
+### PDF: encabezado de la facultad y «Página X de N» (2026-10-21)
+
+Rama `feature/sprint-4-pdf-encabezado`.
+
+| Commit | Qué | Responsable |
+|---|---|---|
+| `build(exportacion): agregar el logo de la Facivitec para el PDF` | `app/exportacion/recursos/facivitec.png`, 712 × 160, como dato del paquete | Angel17jc |
+| `feat(exportacion): poner el logo de la facultad y «Página X de N» en cada hoja` | Encabezado, pie y ficha de la primera página | Angel17jc |
+| `test(exportacion): probar el encabezado, el pie y la numeración del PDF` | | Angel17jc |
+
+- **En todas las hojas:** arriba el logo de la Facivitec, el problema a la derecha y una línea con los dos colores del logo (azul `#28235B` y verde `#01953F`); abajo, los tres autores y «Página X de N».
+- **Cómo se cuenta el total:** ReportLab dibuja hoja por hoja y solo sabe cuántas hay al final. `lienzo_numerado` guarda cada hoja sin cerrarla y las pinta todas al guardar el documento.
+- **Primera página:** el método, el estado, los pasos, la solución y Z pasan de ser una lista de texto a una ficha de dos columnas; bajo el título van la universidad y la facultad, y los autores siguen a la vista.
+- **Comprobado** sobre un PDF de verdad (47 pasos, 15 hojas): el logo se dibuja en las 15 y la numeración va de «Página 1 de 15» a «Página 15 de 15». Visto además en el visor del navegador.
+
 ### Validación de la entrada, en los dos lados (2026-10-21)
 
 Dos reglas nuevas, cada una **en el frontend y en el backend**. La del backend es la que manda:
@@ -545,6 +560,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-21 | Angel17jc | El PDF lleva el logo de la Facivitec en cada hoja, «Página X de N» y una primera página con ficha de resultado (backend 296 pruebas) |
 | 2026-10-21 | Angel17jc | Se rechaza el modelo con todos los coeficientes en cero, en la pantalla y en la API; la API pasa a aceptar el mismo formato de número que el campo (backend 292 pruebas, frontend 161) |
 | 2026-10-21 | Angel17jc | Los campos numéricos ya no admiten letras, ni los coeficientes ni el tamaño del modelo (frontend 159 pruebas) |
 | 2026-10-21 | Angel17jc | PR #7 integrado a `develop` y comprobado; issue #4 cerrada después de repasar sus criterios sobre `develop` |
