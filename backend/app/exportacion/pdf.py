@@ -91,6 +91,18 @@ ESTILO_SUAVE = ParagraphStyle(
 ESTILO_MONO = ParagraphStyle(
     "MonoSimplex", parent=ESTILO_TEXTO, fontName="Courier", fontSize=9, leading=12
 )
+ESTILO_ETIQUETA = ParagraphStyle(
+    "EtiquetaSimplex",
+    parent=ESTILO_TEXTO,
+    fontName="Helvetica-Bold",
+    fontSize=7.5,
+    leading=10,
+    textColor=AZUL,
+)
+ESTILO_VALOR = ParagraphStyle("ValorSimplex", parent=ESTILO_TEXTO, fontSize=9.5, leading=12.5)
+ESTILO_VALOR_FUERTE = ParagraphStyle(
+    "ValorFuerteSimplex", parent=ESTILO_VALOR, fontName="Helvetica-Bold"
+)
 
 
 def sustituir_simbolos(texto: str) -> str:
@@ -132,14 +144,42 @@ def _ficha(filas: list[tuple[str, str]]) -> Table:
     return tabla
 
 
+def _cuadro_de_creditos(fecha: datetime) -> Table:
+    """De quién es el trabajo, en un cuadro aparte para que se vea de un vistazo."""
+    autores = "<br/>".join(texto_pdf(autor) for autor in AUTORES)
+    filas: list[tuple[str, str, ParagraphStyle]] = [
+        ("Universidad", texto_pdf(UNIVERSIDAD), ESTILO_VALOR),
+        ("Facultad", texto_pdf(FACULTAD), ESTILO_VALOR),
+        ("Asignatura", texto_pdf(ASIGNATURA), ESTILO_VALOR),
+        ("Autores", autores, ESTILO_VALOR_FUERTE),
+        ("Generado", f"{fecha:%d/%m/%Y a las %H:%M} · Simplex Paso a Paso", ESTILO_VALOR),
+    ]
+    datos = [
+        [Paragraph(etiqueta.upper(), ESTILO_ETIQUETA), Paragraph(valor, estilo)]
+        for etiqueta, valor, estilo in filas
+    ]
+    cuadro = Table(datos, colWidths=[30 * mm, None], hAlign="LEFT")
+    cuadro.setStyle(
+        TableStyle(
+            [
+                ("BOX", (0, 0), (-1, -1), 0.9, AZUL),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F1F4F7")),
+                ("LINEAFTER", (0, 0), (0, -1), 0.9, AZUL),
+                ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#D5DEDA")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
+    return cuadro
+
+
 def _resumen(archivo: ArchivoSimplex, solucion: RespuestaResolver) -> list[Flowable]:
     """Título, quién lo hizo y en qué terminó el problema."""
     fecha = archivo.exportado_en or datetime.now()
-    creditos = (
-        f"{UNIVERSIDAD} · {FACULTAD}\n"
-        f"{ASIGNATURA} · Autores: {', '.join(AUTORES)}\n"
-        f"Generado el {fecha:%d/%m/%Y a las %H:%M} · Simplex Paso a Paso"
-    )
     filas = [
         ("Método", NOMBRE_METODO[solucion.clasificacion.tipo]),
         ("Estado", NOMBRE_ESTADO[solucion.estado]),
@@ -152,8 +192,10 @@ def _resumen(archivo: ArchivoSimplex, solucion: RespuestaResolver) -> list[Flowa
         filas += [("Solución", variables), ("Z", str(solucion.resultado.z))]
     return [
         Paragraph(texto_pdf(archivo.titulo), ESTILO_TITULO),
-        _parrafo(creditos, ESTILO_SUAVE),
-        Spacer(1, 4 * mm),
+        Spacer(1, 3 * mm),
+        _cuadro_de_creditos(fecha),
+        Spacer(1, 5 * mm),
+        Paragraph("Resultado", ESTILO_SUBTITULO),
         _ficha(filas),
     ]
 

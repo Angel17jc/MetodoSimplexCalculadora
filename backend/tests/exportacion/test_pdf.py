@@ -20,7 +20,7 @@ from app.exportacion.pdf import (
     tamano_de_pagina,
     texto_pdf,
 )
-from app.proyecto import AUTORES
+from app.proyecto import ASIGNATURA, AUTORES, FACULTAD, UNIVERSIDAD
 from app.schemas.archivo import ArchivoSimplex
 from app.schemas.pasos import TipoPaso
 from app.schemas.problema import Problema
@@ -82,15 +82,35 @@ def test_el_pdf_es_un_pdf() -> None:
     assert len(pdf) > 10_000
 
 
+def filas_del_cuadro(elementos: list[object], etiqueta: str) -> dict[str, str]:
+    """Las filas del cuadro de la primera página que tenga esa etiqueta, como etiqueta → valor."""
+    for elemento in elementos:
+        if not isinstance(elemento, Table):
+            continue
+        filas = {
+            texto_de_celda(fila[0]): texto_de_celda(fila[1])
+            for fila in elemento._cellvalues
+            if len(fila) == 2
+        }
+        if etiqueta in filas:
+            return filas
+    raise AssertionError(f"no hay ningún cuadro con la fila «{etiqueta}»")
+
+
+def texto_de_celda(celda: object) -> str:
+    """El texto de una celda, sea texto suelto o un Paragraph."""
+    if isinstance(celda, Paragraph):
+        return re.sub(r"\s+", " ", celda.getPlainText()).strip()
+    return str(celda)
+
+
 def test_el_pdf_trae_el_encabezado_con_el_resultado() -> None:
     archivo = archivo_de(PROFESOR)
     elementos = elementos_del_pdf(archivo)
 
     assert archivo.titulo in contenido_de(archivo)
 
-    # El resultado va en la ficha de la primera página: etiqueta a la izquierda, valor a la derecha.
-    ficha = next(elemento for elemento in elementos if isinstance(elemento, Table))
-    filas = {etiqueta: valor for etiqueta, valor in ficha._cellvalues}
+    filas = filas_del_cuadro(elementos, "Método")
 
     assert filas["Método"] == "Simplex extendido (Dos Fases)"
     assert filas["Estado"] == "Óptimo"
@@ -98,14 +118,17 @@ def test_el_pdf_trae_el_encabezado_con_el_resultado() -> None:
     assert filas["Z"] == "8375/2"
 
 
-def test_el_pdf_lleva_la_universidad_y_los_autores() -> None:
+def test_el_pdf_lleva_la_universidad_y_los_autores_en_un_cuadro() -> None:
     elementos = elementos_del_pdf(archivo_de(PROFESOR))
 
-    encabezado = " ".join(textos(elementos)[:3])
+    filas = filas_del_cuadro(elementos, "UNIVERSIDAD")
 
-    assert "Universidad Laica Eloy Alfaro de Manab" in encabezado
+    assert filas["UNIVERSIDAD"] == sustituir_simbolos(UNIVERSIDAD)
+    assert filas["FACULTAD"] == sustituir_simbolos(FACULTAD)
+    assert filas["ASIGNATURA"] == sustituir_simbolos(ASIGNATURA)
     for autor in AUTORES:
-        assert sustituir_simbolos(autor) in encabezado
+        assert sustituir_simbolos(autor) in filas["AUTORES"]
+    assert "Simplex Paso a Paso" in filas["GENERADO"]
 
 
 def test_el_pdf_trae_el_modelo_y_la_forma_extendida() -> None:
