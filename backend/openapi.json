@@ -720,7 +720,7 @@
           "coef_objetivo": {
             "items": {
               "type": "string",
-              "description": "Número exacto: entero, decimal o fracción. Vacío equivale a 0.",
+              "description": "Número exacto: entero, decimal o fracción, de hasta 9 cifras. Vacío equivale a 0.",
               "examples": [
                 "3/4",
                 "-2",
@@ -978,7 +978,7 @@
           "coeficientes": {
             "items": {
               "type": "string",
-              "description": "Número exacto: entero, decimal o fracción. Vacío equivale a 0.",
+              "description": "Número exacto: entero, decimal o fracción, de hasta 9 cifras. Vacío equivale a 0.",
               "examples": [
                 "3/4",
                 "-2",
@@ -1002,7 +1002,7 @@
           "lado_derecho": {
             "type": "string",
             "title": "Lado Derecho",
-            "description": "Número exacto: entero, decimal o fracción. Vacío equivale a 0.",
+            "description": "Número exacto: entero, decimal o fracción, de hasta 9 cifras. Vacío equivale a 0.",
             "examples": [
               "3/4",
               "-2",

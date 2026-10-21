@@ -102,6 +102,7 @@ La calculadora de referencia muestra las tablas y dice qué variable entra y cu�
 | Coeficiente en blanco | Vale 0 | Profesor |
 | Números | Cálculo **siempre con fracciones exactas**; se muestran fracciones (`25/2`) y un botón *Ver decimales* cambia solo la vista | Documentación + profesor |
 | Tamaño | Hasta **6 variables y 6 restricciones** (decisión del equipo del 2026-10-06; la referencia permite 20 × 50); interfaz pensada para **2–5 variables** | Profesor + referencia |
+| Tamaño de cada número | Hasta **9 cifras** por número escrito (999 999 999). Es un límite de presentación: con más, la tabla no entra en la hoja del PDF y *Ver decimales* redondea. El motor no tiene tope | Profesor (aprobado el 2026-10-21) |
 | Max y Min | Todo el sistema (motor, paso a paso, PDF, pruebas) debe funcionar **igual de completo para Maximizar y Minimizar** | Equipo |
 | Pantalla de entrada | Misma distribución que la página de referencia (sección 14) | Profesor + capturas |
 | Exportar / importar | **JSON** (exportar e importar) y **PDF** (exportar) | Profesor |
@@ -198,7 +199,7 @@ En clase los problemas de minimizar casi siempre tienen restricciones ≥, por e
 
 - **Paso 1:** cantidad de variables y de restricciones; *Generar modelo* y *Limpiar*.
 - **Paso 2:** *Maximizar* o *Minimizar*.
-- **Paso 3:** coeficientes de `X1 + X2 + … + Xn` y de cada restricción, con signo `≤ ≥ =` y lado derecho. Acepta blanco (= 0), negativos, decimales y fracciones (`3/4`).
+- **Paso 3:** coeficientes de `X1 + X2 + … + Xn` y de cada restricción, con signo `≤ ≥ =` y lado derecho. Acepta blanco (= 0), negativos, decimales y fracciones (`3/4`), de hasta **9 cifras** cada uno.
 - *Resolver*.
 
 **Lo que agregamos**
