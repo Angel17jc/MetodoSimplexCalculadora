@@ -1,5 +1,15 @@
 export const MENSAJE_FRACCION = 'Escribe un número, un decimal (0.5) o una fracción (3/4)'
 
+/**
+ * Cuántas cifras seguidas se admiten. Es un límite de presentación, no del cálculo: el motor
+ * usa fracciones exactas y aguantaría cualquier tamaño, pero con más cifras la tabla no entra
+ * en la hoja del PDF y esta vista de decimales empieza a redondear. El backend tiene el mismo
+ * límite en `schemas/fraccion.py`.
+ */
+export const MAX_CIFRAS = 9
+
+export const MENSAJE_DEMASIADO_LARGO = `No uses más de ${MAX_CIFRAS} cifras en un número (hasta 999 999 999)`
+
 // Mismo formato que acepta el backend: entero, decimal con punto o coma, o fracción a/b.
 const DECIMAL = /^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/
 const FRACCION = /^[+-]?\d+\/\d+$/
@@ -18,11 +28,35 @@ export function sePuedeEscribir(texto: string): boolean {
   return EN_ESCRITURA.test(texto)
 }
 
+function tieneFormato(texto: string): boolean {
+  if (DECIMAL.test(texto)) return true
+  return FRACCION.test(texto) && !/\/0+$/.test(texto)
+}
+
+/** Los grupos de cifras de lo escrito: «12.34» → [12, 34]; «3/4» → [3, 4]. */
+function gruposDeCifras(texto: string): string[] {
+  return texto.match(/\d+/g) ?? []
+}
+
+/**
+ * Por qué no sirve lo escrito, o `undefined` si está bien.
+ *
+ * Es lo que se muestra debajo de la celda: así el aviso dice si el problema es el formato o
+ * el tamaño, en vez de un mensaje único para los dos casos.
+ */
+export function motivoInvalido(texto: string): string | undefined {
+  const limpio = texto.trim()
+  if (limpio === '') return undefined
+  if (!tieneFormato(limpio)) return MENSAJE_FRACCION
+  if (gruposDeCifras(limpio).some((grupo) => grupo.length > MAX_CIFRAS)) {
+    return MENSAJE_DEMASIADO_LARGO
+  }
+  return undefined
+}
+
 /** Un campo vacío vale 0, así que también es válido. */
 export function esFraccionValida(texto: string): boolean {
-  const limpio = texto.trim()
-  if (limpio === '' || DECIMAL.test(limpio)) return true
-  return FRACCION.test(limpio) && !/\/0+$/.test(limpio)
+  return motivoInvalido(texto) === undefined
 }
 
 /** Fracción para leer en pantalla con el signo menos tipográfico: -5/2 → −5/2. */
