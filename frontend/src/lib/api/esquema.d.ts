@@ -452,7 +452,7 @@ export interface components {
             signo: "<=" | ">=" | "=";
             /**
              * Lado Derecho
-             * @description Número exacto: entero, decimal o fracción. Vacío equivale a 0.
+             * @description Número exacto: entero, decimal o fracción, de hasta 9 cifras. Vacío equivale a 0.
              * @example 3/4
              * @example -2
              * @example 0.5

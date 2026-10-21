@@ -15,7 +15,7 @@ Calculadora web del método simplex (simplex normal y Dos Fases, Max y Min) que 
 - **Los pasos son datos.** El motor crea dataclasses de `pasos.py` y el texto en español se escribe **solo** en `explicador.py`. Cada paso guarda su `tabla`.
 - **La tabla es inmutable:** cada operación devuelve una copia.
 - **El frontend no calcula nada:** muestra la `RespuestaResolver` de `POST /api/v1/resolver`.
-- **Límite del modelo:** 6 variables × 6 restricciones (`MAX_VARIABLES` y `MAX_RESTRICCIONES`, en backend y frontend).
+- **Límite del modelo:** 6 variables × 6 restricciones (`MAX_VARIABLES` y `MAX_RESTRICCIONES`) y **9 cifras por número** escrito (`MAX_CIFRAS`), los tres en backend y frontend. El límite de cifras es de presentación: el motor usa fracciones exactas y no tiene tope, y los números que salen de él (tablas, operaciones, resultado) no se recortan.
 - **Fuera de alcance:** Gran M, método gráfico, dual, sensibilidad y cuentas de usuario.
 - **Si cambias un esquema de la API:**
   1. Regenera el contrato con `python -m app.scripts.exportar_openapi` (en `backend/`).
