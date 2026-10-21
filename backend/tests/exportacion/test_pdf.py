@@ -1,14 +1,21 @@
+import base64
 import re
+import zlib
 
 import pytest
 from reportlab.lib.pagesizes import A4, landscape
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import KeepTogether, Paragraph, Table
 
 from app.exportacion.archivo import construir_archivo
 from app.exportacion.pdf import (
+    LOGO_FACULTAD,
+    _dibujar_encabezado,
+    _dibujar_pie,
     construir_pdf,
     elementos_del_pdf,
     formula_legible,
+    lienzo_numerado,
     sustituir_simbolos,
     tamano_de_pagina,
     texto_pdf,
@@ -45,6 +52,22 @@ def textos(elementos: list[object]) -> list[str]:
         elif isinstance(elemento, Paragraph):
             encontrados.append(elemento.getPlainText())
     return encontrados
+
+
+def _texto_de_cada_hoja(pdf: bytes) -> list[str]:
+    """El texto de cada hoja del PDF ya armado. ReportLab comprime con ASCII85 y Flate."""
+    hojas: list[str] = []
+    for crudo in re.findall(rb"stream\r?\n(.*?)endstream", pdf, re.S):
+        cuerpo = crudo.strip(b"\r\n").removesuffix(b"~>")
+        try:
+            contenido = zlib.decompress(base64.a85decode(cuerpo, ignorechars=b" \n\r\t"))
+        except Exception:  # noqa: BLE001 - las imágenes no son texto
+            continue
+        trozos = re.findall(rb"\(((?:[^()\\]|\\.)*)\)", contenido)
+        # « Tf» elige la fuente: lo tienen las hojas, no los datos de la imagen del logo.
+        if trozos and b" Tf" in contenido:
+            hojas.append(" ".join(t.decode("latin-1") for t in trozos))
+    return hojas
 
 
 def contenido_de(archivo: ArchivoSimplex) -> str:
@@ -153,6 +176,65 @@ def test_la_tabla_empieza_por_base_y_despues_cb() -> None:
     assert primera._cellvalues[1][:3] == ["Base", "Cb", "b(X0)"]
     assert primera._cellvalues[2][:2] == ["H1", "0"]
     assert primera._cellvalues[-1][:2] == ["Wj - Cj", ""]
+
+
+class LienzoDePrueba:
+    """Anota lo que se le manda dibujar, para revisar el encabezado y el pie sin abrir el PDF."""
+
+    def __init__(self) -> None:
+        self.textos: list[str] = []
+        self.imagenes: list[str] = []
+        self._pagesize = A4
+
+    def drawString(self, x: float, y: float, texto: str) -> None:  # noqa: N802 - ReportLab
+        self.textos.append(texto)
+
+    drawRightString = drawString  # noqa: N815 - ReportLab
+
+    def drawImage(self, ruta: str, *args: object, **kwargs: object) -> None:  # noqa: N802
+        self.imagenes.append(ruta)
+
+    def __getattr__(self, nombre: str):  # type: ignore[no-untyped-def]
+        """Lo demás (setFont, line, saveState…) no se revisa: se ignora."""
+        return lambda *args, **kwargs: None
+
+
+def test_el_encabezado_lleva_el_logo_de_la_facultad_y_el_problema() -> None:
+    lienzo = LienzoDePrueba()
+
+    ancho, alto = A4
+    _dibujar_encabezado(lienzo, ancho, alto, "Max 10x1 + 15x2")
+
+    assert lienzo.imagenes == [str(LOGO_FACULTAD)]
+    assert lienzo.textos == ["Max 10x1 + 15x2"]
+    assert LOGO_FACULTAD.exists()
+
+
+def test_el_pie_lleva_los_autores_y_el_numero_de_pagina() -> None:
+    lienzo = LienzoDePrueba()
+
+    _dibujar_pie(lienzo, A4[0], 3, 15)
+
+    assert "Página 3 de 15" in lienzo.textos
+    for autor in AUTORES:
+        assert sustituir_simbolos(autor) in lienzo.textos[0]
+
+
+def test_todas_las_hojas_llevan_encabezado_y_numero() -> None:
+    """El total de hojas solo se sabe al final: el lienzo las guarda y las pinta al guardar."""
+    pdf = construir_pdf(archivo_de(PROFESOR))
+    hojas = len(re.findall(rb"/Type\s*/Page[^s]", pdf))
+
+    dibujadas = _texto_de_cada_hoja(pdf)
+
+    assert hojas > 1
+    assert len(dibujadas) == hojas
+    for numero, texto in enumerate(dibujadas, start=1):
+        assert f"P\\341gina {numero} de {hojas}" in texto
+
+
+def test_el_lienzo_numerado_se_puede_crear() -> None:
+    assert issubclass(lienzo_numerado("Título"), Canvas)
 
 
 def test_la_hoja_va_horizontal_solo_con_tablas_anchas() -> None:
