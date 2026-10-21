@@ -41,6 +41,26 @@ class Problema(BaseModel):
     restricciones: list[Restriccion] = Field(min_length=1, max_length=MAX_RESTRICCIONES)
 
     @model_validator(mode="after")
+    def validar_que_no_sea_todo_cero(self) -> Self:
+        """Un modelo con todo en cero no es un problema: Z vale 0 y las filas no dicen nada.
+
+        La misma regla está en el frontend (`features/modelo/reglas.ts`) para avisar antes de
+        enviar; esta es la que manda, porque a la API se puede llegar sin pasar por la pantalla.
+        """
+        if all(coeficiente == 0 for coeficiente in self.coef_objetivo):
+            raise ValueError(
+                "La función objetivo no puede ser toda cero: escribe al menos un coeficiente "
+                "distinto de 0"
+            )
+        for numero, restriccion in enumerate(self.restricciones, start=1):
+            if all(coeficiente == 0 for coeficiente in restriccion.coeficientes):
+                raise ValueError(
+                    f"La restricción {numero} tiene todos los coeficientes en 0: escribe al "
+                    f"menos uno distinto de 0"
+                )
+        return self
+
+    @model_validator(mode="after")
     def validar_cantidad_de_coeficientes(self) -> Self:
         cantidad = len(self.coef_objetivo)
         for numero, restriccion in enumerate(self.restricciones, start=1):

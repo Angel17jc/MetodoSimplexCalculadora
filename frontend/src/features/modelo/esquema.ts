@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { esFraccionValida, MENSAJE_FRACCION } from '@/features/modelo/fraccion'
 import { MAX_RESTRICCIONES, MAX_VARIABLES } from '@/features/modelo/modelo'
+import { motivoDelModelo } from '@/features/modelo/reglas'
 
 const campoFraccion = z.string().refine(esFraccionValida, MENSAJE_FRACCION)
 
@@ -25,3 +26,8 @@ export const esquemaModelo = z
       modelo.restricciones.every((r) => r.coeficientes.length === modelo.coef_objetivo.length),
     { message: 'Cada restricción debe tener un coeficiente por variable' },
   )
+  // Un modelo con todo en cero no se envía: la API lo rechazaría igual.
+  .superRefine((modelo, ctx) => {
+    const motivo = motivoDelModelo(modelo)
+    if (motivo) ctx.addIssue({ code: 'custom', message: motivo })
+  })
