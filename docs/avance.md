@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-21 (límite de 9 cifras por número, aprobado por el profesor)
+**Última actualización:** 2026-10-21 (documentación al día: README, guía y manual de uso)
 
 ## Resumen
 
@@ -12,15 +12,15 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 |---|---|---|
 | 0 · Base | ✅ Completado (2026-09-13) | `main` |
 | 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | `develop` y `main` |
-| 2 · Dos Fases | 🔄 Casi completo: motor 18 de 19 (falta comparar con la referencia), frontend 13 de 13 | `develop` y `main` (llevado a `main` el 2026-10-07) |
+| 2 · Dos Fases | ✅ Completado (2026-10-13): motor 19 de 19, frontend 13 de 13 | `develop` y `main` |
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
-| 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
+| 4 · Entrega | 🔄 En curso: hecho el rediseño, la revisión del profesor, las validaciones, el PDF y la documentación; faltan el guion de la demo y `v1.0.0` | `develop` |
 
 **Pruebas:** backend 311 ✅ · frontend 177 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** publicar en `main` lo que ya está en `develop`; dar acceso a AntonioMedranda10 en el proyecto de Vercel (sin eso sus commits no despliegan); decidir qué pasa con `feature/sprint-4-columnas-tabla` y esperar la respuesta del profesor sobre qué más agregar a la tabla (ver *Revisión del profesor*)
+**Siguiente paso:** publicar en `main` lo que ya está en `develop` (seis tandas sin publicar); después, el guion de la demo y la etiqueta `v1.0.0`. Pendiente aparte: dar acceso a AntonioMedranda10 en Vercel y decidir qué pasa con `feature/sprint-4-columnas-tabla`
 
 ---
 
@@ -431,6 +431,21 @@ se acepta al resolver.**
   valen (`3/0`, `3/`) siguen marcando la celda con su mensaje.
 - Dos pruebas escribían `abc` y `1,5,2` para provocar el error; ahora usan `3/0`, que sí se teclea.
 
+### Documentación al día (2026-10-21)
+
+Rama `feature/sprint-4-documentacion`.
+
+| Commit | Qué | Responsable |
+|---|---|---|
+| `docs: poner al día el README y agregar el manual de uso` | El README contaba el proyecto de hace dos semanas; el manual es nuevo | Angel17jc |
+| `docs: poner al día la guía para continuar` | Estado, frontend tras el rediseño, decisiones y lo que falta | Angel17jc |
+| `docs: marcar en el plan lo hecho del Sprint 4 y lo que falta` | PLAN.md §18 | Angel17jc |
+
+- **[docs/manual.md](manual.md)** es nuevo y va dirigido a quien **usa** la calculadora, no a quien la programa: cómo escribir el modelo, qué acepta cada casilla, cómo leer el paso a paso, qué se exporta y cuáles son los límites. Cierra el commit `docs: agregar manual de usuario` del Sprint 4.
+- **El README** decía que el Sprint 2 estaba a medias y daba 245 pruebas de backend. Ahora lista lo que hay, incluida la API completa y la estructura real de carpetas.
+- **La guía** tenía el frontend de antes del rediseño y daba por pendientes los sprints 2 y 3. Se reescribieron el estado, el frontend, las decisiones que hay que conocer antes de tocar el código y lo que falta de verdad.
+- **Qué quedó pendiente a propósito:** el guion de la demo (`docs/demo.md`), que se escribe cuando se sepa cómo será la sustentación.
+
 ### Estado de las issues (2026-10-21)
 
 | Issue | Qué pedía | Estado |
@@ -587,10 +602,13 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 ### Tareas del equipo (no son de programar)
 
-- [ ] Meter el ejemplo del profesor (Max y Min) en la [calculadora de referencia](https://www.plandemejora.com/calculadora-metodo-simplex-online/) y copiar sus tablas: hacen falta para el commit 6.
-- [ ] Abrir un PDF exportado y revisarlo a ojo.
-- [ ] Confirmar con el profesor el límite de 6 × 6 y la numeración de holguras y artificiales.
-- [ ] Opcional: pedir a la facultad los datos del servidor; solo si lo dan, se hacen los dos commits de Docker.
+- [ ] **Invitar a AntonioMedranda10 al proyecto de Vercel** (Settings → Members): sin eso sus commits no generan vista previa ni despliegan.
+- [ ] Decidir qué pasa con la rama `feature/sprint-4-columnas-tabla`: movía `b` al final de la tabla, antes de que el profesor aclarara que lo suyo era `Base` antes que `Cb`.
+- [ ] Borrar en GitHub las ramas ya integradas (se fusionaron con rebase, así que Git no las marca como fusionadas).
+- [ ] Acta del proyecto: hay un borrador en Word en la carpeta del proyecto (no está en el repositorio).
+- [x] ~~Meter el ejemplo del profesor en la calculadora de referencia~~: hecho el 2026-10-13, coincide tabla por tabla.
+- [x] ~~Abrir un PDF exportado y revisarlo~~: revisado el 2026-10-21, con el encabezado de la facultad.
+- [x] ~~Confirmar con el profesor el límite de 6 × 6 y la numeración~~: confirmado; además aprobó el límite de 9 cifras.
 
 ### Versiones publicadas
 
@@ -604,6 +622,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-21 | Angel17jc | Documentación al día: README, guía para continuar, PLAN.md y un manual de uso nuevo para estudiantes y docentes |
 | 2026-10-21 | Angel17jc | Límite de 9 cifras por número en los dos lados, aprobado por el profesor; la celda dice si falla el formato o el tamaño (backend 311 pruebas, frontend 177) |
 | 2026-10-21 | Angel17jc | Corregido el nombre de la asignatura (Gestión de Proyectos de Software) y agregado el aviso de proyecto estudiantil sin fines de lucro |
 | 2026-10-21 | Angel17jc | El PDF lleva el logo de la Facivitec en cada hoja, «Página X de N» y una primera página con ficha de resultado (backend 296 pruebas) |
