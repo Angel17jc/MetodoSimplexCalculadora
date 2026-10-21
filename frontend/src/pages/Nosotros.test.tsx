@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
+import { AUTORES } from '@/lib/proyecto'
 import { Nosotros } from '@/pages/Nosotros'
 
 describe('Nosotros', () => {
@@ -12,6 +13,7 @@ describe('Nosotros', () => {
     expect(document.title).toBe('Nosotros · Simplex Paso a Paso')
     const lider = screen.getByRole('article', { name: 'Luis Antonio Medranda Flores' })
     expect(lider).toHaveTextContent('Líder del proyecto')
+    expect(lider).toHaveTextContent('Coordinó al equipo')
     expect(within(lider).getByRole('list', { name: 'Temas' })).toHaveTextContent('Dos Fases')
     expect(within(lider).getByRole('link', { name: /AntonioMedranda10/ })).toHaveAttribute(
       'href',
@@ -23,6 +25,18 @@ describe('Nosotros', () => {
     expect(
       screen.getByRole('article', { name: 'Yeiker Alexander López Pachay' }),
     ).toBeInTheDocument()
+  })
+
+  it('enumera en el reverso todo lo que hizo cada integrante', async () => {
+    render(<Nosotros />)
+    const yeiker = AUTORES[2]
+    const reverso = screen.getByRole('article', { name: `Aporte de ${yeiker.nombreCompleto}` })
+
+    const lista = within(reverso).getByRole('list', { name: `Lo que hizo ${yeiker.nombreCompleto}` })
+
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(yeiker.aportes.length)
+    expect(lista).toHaveTextContent('Gauss-Jordan')
+    expect(lista).toHaveTextContent('la fila Z')
   })
 
   it('voltea la tarjeta para mostrar el aporte y la vuelve a girar', async () => {
