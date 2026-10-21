@@ -61,9 +61,9 @@ export function Nosotros() {
           <h2 id="titulo-equipo" className="text-[26px] font-extrabold">
             El equipo
           </h2>
-          <p className="text-sm text-apagado">Pulsa «Ver aporte» para girar cada tarjeta.</p>
+          <p className="text-sm text-apagado">Pulsa «Ver aporte» para ver todo lo que hizo cada quien.</p>
         </div>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {AUTORES.map((autor, posicion) => (
             <TarjetaIntegrante key={autor.usuario} autor={autor} posicion={posicion} />
           ))}

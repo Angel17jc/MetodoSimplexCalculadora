@@ -6,8 +6,13 @@ import { type Autor, perfilDeGitHub } from '@/lib/proyecto'
 /** Colores del avatar de cada integrante, en el orden de AUTORES. */
 const AVATARES = ['bg-grafito text-white', 'bg-mostaza text-tinta', 'bg-fondo text-tinta']
 
-const CARA =
-  'absolute inset-0 flex flex-col gap-3.5 rounded-[26px] p-6 shadow-tabla backface-hidden sm:p-[26px]'
+const CARA = 'flex flex-col gap-3.5 rounded-[26px] p-6 shadow-tabla backface-hidden sm:p-[26px]'
+
+// La tarjeta es alta y fija mientras se ve el frente. Al voltearla, el reverso pasa al flujo y
+// la estira: así cabe toda la lista de lo que hizo esa persona, sin recortarla ni hacer scroll.
+const FRENTE = `${CARA} absolute inset-0`
+const REVERSO_QUIETO = `${CARA} absolute inset-0 overflow-hidden`
+const REVERSO_ABIERTO = `${CARA} relative`
 
 const BOTON =
   'min-h-11 rounded-full bg-tinta px-4 text-sm font-semibold text-white hover:bg-grafito-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito'
@@ -63,13 +68,13 @@ export function TarjetaIntegrante({ autor, posicion }: Props) {
       <div
         onPointerMove={inclinar}
         onPointerLeave={() => setInclinacion({ x: 0, y: 0 })}
-        className="relative h-[280px] transition-transform duration-500 ease-out transform-3d motion-reduce:transition-none"
+        className={`relative transition-transform duration-500 ease-out transform-3d motion-reduce:transition-none ${volteada ? '' : 'h-[300px]'}`}
         style={{ transform: `rotateX(${inclinacion.x}deg) rotateY(${giro}deg)` }}
       >
         <article
           aria-labelledby={`integrante-${autor.usuario}`}
           inert={volteada}
-          className={`${CARA} bg-tarjeta`}
+          className={`${FRENTE} bg-tarjeta`}
         >
           <div className="flex items-center gap-3.5">
             <span
@@ -85,6 +90,7 @@ export function TarjetaIntegrante({ autor, posicion }: Props) {
               <p className="text-sm font-semibold text-grafito-texto">{autor.rol}</p>
             </div>
           </div>
+          <p className="text-[15px] leading-relaxed text-cuerpo">{autor.resumen}</p>
           <ul aria-label="Temas" className="flex flex-wrap gap-1.5">
             {autor.temas.map((tema) => (
               <li key={tema} className="rounded-full bg-fondo px-2.5 py-1 text-[13px] text-cuerpo">
@@ -111,17 +117,30 @@ export function TarjetaIntegrante({ autor, posicion }: Props) {
         <article
           aria-label={`Aporte de ${autor.nombreCompleto}`}
           inert={!volteada}
-          className={`${CARA} rotate-y-180 bg-mostaza-suave`}
+          className={`${volteada ? REVERSO_ABIERTO : REVERSO_QUIETO} rotate-y-180 bg-mostaza-suave`}
         >
-          <p className="text-[13px] font-bold tracking-wider text-grafito-texto uppercase">
-            Su aporte
-          </p>
-          <p className="text-base leading-relaxed text-tinta">{autor.aporte}</p>
+          <div className="flex flex-col gap-1">
+            <p className="text-[13px] font-bold tracking-wider text-grafito-texto uppercase">
+              Su aporte
+            </p>
+            <p className="text-lg leading-tight font-bold">{autor.nombre}</p>
+          </div>
+          <ul
+            aria-label={`Lo que hizo ${autor.nombreCompleto}`}
+            className="flex flex-col gap-2.5 text-sm leading-relaxed text-tinta"
+          >
+            {autor.aportes.map((aporte) => (
+              <li key={aporte} className="flex gap-2">
+                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-tinta" />
+                <span>{aporte}</span>
+              </li>
+            ))}
+          </ul>
           <button
             ref={botonReverso}
             type="button"
             onClick={voltear}
-            className={`${BOTON} mt-auto self-start`}
+            className={`${BOTON} self-start`}
           >
             Volver
           </button>

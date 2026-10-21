@@ -19,8 +19,10 @@ export interface Autor {
   /** Usuario de GitHub; es el mismo que firma los commits. */
   usuario: string
   rol: string
-  /** Qué hizo, en una o dos frases; se ve al voltear su tarjeta en Nosotros. */
-  aporte: string
+  /** Su trabajo en una frase; se lee en el frente de la tarjeta. */
+  resumen: string
+  /** Todo lo que hizo, punto por punto; se ve al voltear su tarjeta en Nosotros. */
+  aportes: string[]
   temas: string[]
 }
 
@@ -30,9 +32,24 @@ export const AUTORES: Autor[] = [
     nombreCompleto: 'Angel Josué Conforme Anchundia',
     usuario: 'Angel17jc',
     rol: 'Arquitectura y despliegue',
-    aporte:
-      'Armó la estructura del proyecto y la integración continua, la exportación a PDF, la ' +
-      'publicación en línea y la identidad de la Uleam en la app.',
+    resumen: 'Levantó el proyecto, la API, la exportación y la publicación en línea.',
+    aportes: [
+      'Armó el repositorio: flujo de ramas, convención de commits, Docker Compose y los tres ' +
+        'flujos de integración continua.',
+      'El esqueleto del backend en FastAPI: configuración, esquemas de la API, el tipo Fracción ' +
+        'y el contrato OpenAPI del que salen los tipos del frontend.',
+      'El esqueleto del frontend: Vite, Tailwind, rutas, layout y el cliente de la API.',
+      'La base de datos opcional y compartir un problema por enlace.',
+      'Exportar e importar el archivo .simplex.json.',
+      'El PDF completo: tablas con el pivote marcado, logo de la facultad, «Página X de N» y el ' +
+        'cuadro de créditos.',
+      'La página Ejemplos, el historial del navegador y la vista de impresión.',
+      'La identidad de la Uleam en el encabezado, el pie y el PDF.',
+      'Los cambios que pidió el profesor en la tabla: Base antes que Cb, b(X₀) y las holguras con H.',
+      'Las validaciones en los dos lados: nada de letras, nada de modelos en cero y hasta 9 cifras.',
+      'La publicación en Vercel con base de datos en Neon.',
+      'La documentación: README, guía para continuar, manual de uso y registro de avance.',
+    ],
     temas: ['Arquitectura', 'CI', 'PDF', 'Vercel'],
   },
   {
@@ -40,9 +57,24 @@ export const AUTORES: Autor[] = [
     nombreCompleto: 'Luis Antonio Medranda Flores',
     usuario: 'AntonioMedranda10',
     rol: 'Líder del proyecto',
-    aporte:
-      'Coordinó al equipo, programó el motor de Dos Fases y los textos que explican cada paso, ' +
-      'y dirigió el rediseño de la interfaz.',
+    resumen: 'Coordinó al equipo, programó Dos Fases y dirigió el rediseño de la interfaz.',
+    aportes: [
+      'Coordinó al equipo y escribió el plan de trabajo y la guía para continuar.',
+      'El método de Dos Fases: Fase 1 con Max W = −ΣA, salida de las artificiales y paso a la ' +
+        'Fase 2 con los Cj originales.',
+      'La detección de infactibilidad y las restricciones redundantes.',
+      'Los casos difíciles: artificiales básicas en cero, solución degenerada y ciclos, que ' +
+        'resuelve con la regla de Bland.',
+      'Los textos que explican la Fase 1, la transición a la Fase 2 y cada caso especial.',
+      'Los controles del paso a paso: inicio, anterior, siguiente, salto de iteración, ' +
+        'reproducción automática y las teclas ← →.',
+      'El recorrido de fases, el registro en cascada, el acordeón de iteraciones y Ver decimales.',
+      'El rediseño Grafito entero: paleta, tipografía, encabezado, pie, calculadora, tabla y ' +
+        'resumen de la solución.',
+      'La página Nosotros y los laterales animados de la calculadora.',
+      'Editar el modelo desde la solución sin perder lo escrito.',
+      'El límite de 6 variables y 6 restricciones, y el aviso de qué restricciones llevan artificial.',
+    ],
     temas: ['Dos Fases', 'Explicador', 'Rediseño'],
   },
   {
@@ -50,9 +82,22 @@ export const AUTORES: Autor[] = [
     nombreCompleto: 'Yeiker Alexander López Pachay',
     usuario: 'Yeiker-Lopez',
     rol: 'Motor simplex y frontend',
-    aporte:
-      'Programó el motor del simplex normal, la tabla simplex y la primera versión de la ' +
-      'calculadora.',
+    resumen: 'Programó el motor del simplex normal y la primera versión de la calculadora.',
+    aportes: [
+      'El motor del simplex normal: tabla inicial con Cj, Cb y base, y la fila Z.',
+      'La prueba de optimalidad, la variable que entra y la prueba de razón mínima.',
+      'Las operaciones de Gauss-Jordan paso a paso: la fila pivote y (−v)·Rp′ + Ri.',
+      'La tabla inmutable que guarda una copia en cada operación.',
+      'La forma extendida con holguras, la clasificación del problema y los lados derechos ' +
+        'negativos.',
+      'La detección de problema no acotado y de óptimos múltiples.',
+      'La lectura del resultado desde la matriz identidad.',
+      'Los textos que explican cada paso del simplex normal.',
+      'El formulario de la calculadora y el campo que acepta enteros, decimales y fracciones.',
+      'La validación del modelo con Zod y el estado del problema en Zustand.',
+      'La tabla simplex en pantalla, con la columna, la fila y el pivote resaltados.',
+      'El panel de la operación con KaTeX, la vista Ver todo y las pruebas contra SciPy.',
+    ],
     temas: ['Simplex normal', 'Tabla', 'React'],
   },
 ]
