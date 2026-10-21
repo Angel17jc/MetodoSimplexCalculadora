@@ -41,7 +41,7 @@ db = [
 include = ["app*"]
 
 [tool.setuptools.package-data]
-app = ["ejemplos/*.simplex.json"]
+app = ["ejemplos/*.simplex.json", "exportacion/recursos/*.png"]
 
 [tool.ruff]
 line-length = 100
