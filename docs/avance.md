@@ -348,7 +348,8 @@ Rama `feature/sprint-4-asignatura-y-aviso`.
 
 - **La asignatura** sale del mismo sitio en los dos lados (`ASIGNATURA` en `lib/proyecto.ts` y en `app/proyecto.py`), así que con cambiarla ahí se corrigió el pie, la página Nosotros y el PDF. También se ajustó el README.
 - **El aviso** lo pidió el docente: dice que es un trabajo estudiantil con propósito educativo y suma tres puntos —uso libre y gratuito, sin publicidad ni cobros, y sin datos personales—. El texto vive en `SIN_LUCRO`, dentro de `lib/proyecto.ts`.
-- **Dónde se ve:** la tarjeta, al final de Nosotros; la versión corta, en el pie de todas las páginas.
+- **Dónde se ve:** la tarjeta, al final de Nosotros; la versión corta, en el pie de todas las páginas, dentro de una pastilla para que se note.
+- **Sin descargos:** la primera versión del pie decía «sin relación oficial con la universidad». Se quitó: la calculadora está hecha para que la usen estudiantes y docentes, así que el aviso dice para qué sirve, no de qué no responde.
 
 ### PDF: encabezado de la facultad y «Página X de N» (2026-10-21)
 
