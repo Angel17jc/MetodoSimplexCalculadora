@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-21 (documentación al día: README, guía y manual de uso)
+**Última actualización:** 2026-10-21 (todo publicado en producción: 38 commits)
 
 ## Resumen
 
@@ -20,7 +20,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** publicar en `main` lo que ya está en `develop` (seis tandas sin publicar); después, el guion de la demo y la etiqueta `v1.0.0`. Pendiente aparte: dar acceso a AntonioMedranda10 en Vercel y decidir qué pasa con `feature/sprint-4-columnas-tabla`
+**Siguiente paso:** escribir el guion de la demo (`docs/demo.md`) y poner la etiqueta `v1.0.0`. Con eso se cierra el Sprint 4. Pendiente aparte: dar acceso a AntonioMedranda10 en Vercel y decidir qué pasa con `feature/sprint-4-columnas-tabla`
 
 ---
 
@@ -431,6 +431,27 @@ se acepta al resolver.**
   valen (`3/0`, `3/`) siguen marcando la celda con su mensaje.
 - Dos pruebas escribían `abc` y `1,5,2` para provocar el error; ahora usan `3/0`, que sí se teclea.
 
+### Publicación del 2026-10-21
+
+`develop` → `main` con `--ff-only`: **38 commits**, siete tandas de trabajo que llevaban sin publicar
+desde el 19 de octubre. Las dos ramas quedan en `358b2ab`.
+
+| Tanda | Commits | Qué |
+|---|---|---|
+| Rediseño de Antonio | 9 | Laterales animados, editar desde la solución, encabezado y pie oscuros, página Nosotros, el docente en el pie |
+| Validación de campos | 3 | No se escriben letras en los números |
+| Modelo en cero | 4 | No se resuelve todo en cero; la API acepta el mismo formato que la pantalla |
+| PDF | 5 | Logo de la Facivitec, «Página X de N» y cuadro de créditos |
+| Identidad y textos | 5 | Asignatura corregida, aviso sin fines de lucro, uso académico destacado |
+| Límite de 9 cifras | 5 | En los dos lados, aprobado por el profesor |
+| Documentación | 5 | README, guía, plan y el manual de uso |
+| Registros de avance | 2 | |
+
+**Comprobado sobre el sitio publicado**, no sobre el informe de Vercel: el ejemplo del profesor da
+Z = 8375/2; la tabla sale `Base | Cb | b(X₀) | x₁ | x₂ | H₁ | H₂ | A₁ | A₂`; un número de 10 cifras
+avisa; la página Nosotros muestra el aviso de sin fines de lucro; `/health` responde con base de
+datos; y no hay errores de consola. Los tres flujos de CI, en verde.
+
 ### Documentación al día (2026-10-21)
 
 Rama `feature/sprint-4-documentacion`.
@@ -615,6 +636,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 | Etiqueta | Commit | Qué incluye |
 |---|---|---|
 | `v0.3.0` | `22b4239` | Sprints 0 a 3, desplegado en Vercel con base de datos en Neon |
+| *(sin etiqueta)* | `358b2ab` | Publicado el 2026-10-21: rediseño Grafito, revisión del profesor, validaciones, PDF con encabezado de la facultad y documentación. **Es lo que será `v1.0.0`** |
 
 ---
 
@@ -622,6 +644,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-21 | Angel17jc | **Publicado en producción:** 38 commits de `develop` a `main`, verificado sobre el sitio real |
 | 2026-10-21 | Angel17jc | Documentación al día: README, guía para continuar, PLAN.md y un manual de uso nuevo para estudiantes y docentes |
 | 2026-10-21 | Angel17jc | Límite de 9 cifras por número en los dos lados, aprobado por el profesor; la celda dice si falla el formato o el tamaño (backend 311 pruebas, frontend 177) |
 | 2026-10-21 | Angel17jc | Corregido el nombre de la asignatura (Gestión de Proyectos de Software) y agregado el aviso de proyecto estudiantil sin fines de lucro |
