@@ -147,7 +147,9 @@ export function Layout() {
           <div className="w-1/3 bg-uleam-verde" />
         </div>
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-white/70 sm:px-8">
-          <span>{SIN_LUCRO.corto}</span>
+          <span className="inline-flex items-center rounded-full border border-white/25 px-3.5 py-1.5 font-semibold text-white">
+            {SIN_LUCRO.corto}
+          </span>
           <EstadoApi />
         </div>
       </footer>

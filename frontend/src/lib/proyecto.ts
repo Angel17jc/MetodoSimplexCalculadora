@@ -63,12 +63,15 @@ export const SIN_LUCRO = {
   texto:
     `Esta calculadora es un trabajo estudiantil de la asignatura ${ASIGNATURA} de la ` +
     `${UNIVERSIDAD_CORTA}. Su propósito es educativo: mostrar cómo se resuelve el método ` +
-    'simplex, operación por operación.',
-  puntos: ['Uso libre y gratuito', 'Sin publicidad ni cobros', 'No pide ni vende datos personales'],
+    'simplex, operación por operación. Puede usarla cualquier estudiante o docente que la ' +
+    'necesite, de esta universidad o de otra.',
+  puntos: [
+    'Uso académico libre y gratuito',
+    'Sin publicidad ni cobros',
+    'No pide ni vende datos personales',
+  ],
   /** La línea del pie, en una sola frase. */
-  corto:
-    'Proyecto estudiantil sin fines de lucro, con fines educativos · Sin relación oficial con ' +
-    'la universidad.',
+  corto: 'Proyecto estudiantil sin fines de lucro, con fines educativos',
 }
 
 export function perfilDeGitHub(usuario: string): string {

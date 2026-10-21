@@ -50,7 +50,8 @@ describe('Nosotros', () => {
 
     expect(aviso).toHaveTextContent('Sin fines de lucro')
     expect(aviso).toHaveTextContent('Gestión de Proyectos de Software')
-    expect(within(aviso).getByText('Uso libre y gratuito')).toBeInTheDocument()
+    expect(aviso).toHaveTextContent('de esta universidad o de otra')
+    expect(within(aviso).getByText('Uso académico libre y gratuito')).toBeInTheDocument()
     expect(within(aviso).getByText('Sin publicidad ni cobros')).toBeInTheDocument()
     expect(within(aviso).getByText('No pide ni vende datos personales')).toBeInTheDocument()
   })
