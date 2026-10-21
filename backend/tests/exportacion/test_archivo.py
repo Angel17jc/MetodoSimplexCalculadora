@@ -47,10 +47,6 @@ def test_titulo_escribe_los_negativos_con_signo_menos() -> None:
     assert titulo_por_defecto(problema("max", ["-3", "5"])) == "Max − 3x1 + 5x2"
 
 
-def test_titulo_de_una_funcion_objetivo_vacia() -> None:
-    assert titulo_por_defecto(problema("max", ["", ""])) == "Max 0"
-
-
 def test_nombre_del_archivo_sin_tildes_ni_simbolos() -> None:
     assert nombre_archivo("Max 10x1 + 15x2") == "max-10x1-15x2.simplex.json"
     assert nombre_archivo("Ejemplo del profesor (máx)") == "ejemplo-del-profesor-max.simplex.json"

@@ -238,12 +238,38 @@ describe('Calculadora', () => {
 
   it('no envía el modelo si una celda no es un número', async () => {
     renderizar()
-    await generarModelo()
-    await userEvent.type(campo('Coeficiente de X1 en la función objetivo'), '3/0')
+    // El resto del modelo tiene datos: lo único que falla es la celda.
+    await escribirCaso3()
+    await userEvent.type(campo('Coeficiente de X1 en la función objetivo'), '/0')
 
     await userEvent.click(screen.getByRole('button', { name: 'Resolver paso a paso' }))
 
     expect(await screen.findByText(/Revisa los campos marcados/)).toBeInTheDocument()
+    expect(fetchSimulado).not.toHaveBeenCalledWith('/api/v1/resolver', expect.anything())
+  })
+
+  it('no envía un modelo con todo en cero y dice por qué', async () => {
+    renderizar()
+    await generarModelo()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Resolver paso a paso' }))
+
+    expect(await screen.findByText(/La función objetivo no puede ser toda cero/)).toBeInTheDocument()
+    expect(fetchSimulado).not.toHaveBeenCalledWith('/api/v1/resolver', expect.anything())
+  })
+
+  it('no envía el modelo si una restricción quedó en cero', async () => {
+    renderizar()
+    await generarModelo('2', '2')
+    await userEvent.type(campo('Coeficiente de X1 en la función objetivo'), '3')
+    await userEvent.type(campo('Coeficiente de X1 en la restricción 1'), '1')
+    await userEvent.type(campo('Lado derecho de la restricción 1'), '4')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Resolver paso a paso' }))
+
+    expect(
+      await screen.findByText(/La restricción 2 tiene todos los coeficientes en 0/),
+    ).toBeInTheDocument()
     expect(fetchSimulado).not.toHaveBeenCalledWith('/api/v1/resolver', expect.anything())
   })
 
@@ -270,7 +296,7 @@ describe('Calculadora', () => {
   it('muestra el mensaje del backend si no puede resolver', async () => {
     responderResolver({ detail: 'Hay restricciones ≥: se usarán Dos Fases' }, 501)
     renderizar()
-    await generarModelo()
+    await escribirCaso3()
 
     await userEvent.click(screen.getByRole('button', { name: 'Resolver paso a paso' }))
 

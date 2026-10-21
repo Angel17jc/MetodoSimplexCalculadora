@@ -15,6 +15,7 @@ import {
   tieneDatos,
 } from '@/features/modelo/modelo'
 import { Recuadro } from '@/features/modelo/Recuadro'
+import { motivoDelModelo } from '@/features/modelo/reglas'
 
 const SIGNOS: [Signo, string][] = [
   ['<=', '≤'],
@@ -250,7 +251,9 @@ export function EditorModelo({
 
       {hayErrores && (
         <p role="alert" className="text-sm font-medium text-error">
-          Revisa los campos marcados en rojo antes de resolver.
+          {/* Si lo que falla es una regla del modelo se dice cuál: no hay ninguna celda en rojo
+              que mirar. */}
+          {motivoDelModelo(getValues()) ?? 'Revisa los campos marcados en rojo antes de resolver.'}
         </p>
       )}
 
