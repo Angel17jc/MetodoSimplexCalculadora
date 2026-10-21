@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-21 (todo integrado en `develop`; issue #4 cerrada; campos numéricos sin letras)
+**Última actualización:** 2026-10-21 (validaciones de entrada en los dos lados)
 
 ## Resumen
 
@@ -16,7 +16,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 285 ✅ · frontend 159 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 292 ✅ · frontend 161 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
@@ -336,6 +336,22 @@ Rama `feature/sprint-4-identidad-uleam`, desde `develop`.
 - **La marca de GitHub va dibujada** en `components/IconoGitHub.tsx`: lucide 1.x ya no trae iconos de marcas.
 - **La tarjeta de confirmación no usa `<dialog>`** porque jsdom no implementa `showModal()` y las pruebas no podrían abrirlo; el foco, Esc y el ciclo del tabulador se manejan en el componente.
 
+### Validación de la entrada, en los dos lados (2026-10-21)
+
+Dos reglas nuevas, cada una **en el frontend y en el backend**. La del backend es la que manda:
+a `POST /resolver` se llega sin pasar por la pantalla.
+
+| Regla | Frontend | Backend |
+|---|---|---|
+| No se escriben letras en los campos numéricos | `sePuedeEscribir` filtra la escritura (`features/modelo/fraccion.ts`) y `onKeyDown` el tamaño del modelo | `FORMATO` en `schemas/fraccion.py` |
+| El modelo no puede estar todo en cero | `motivoDelModelo` (`features/modelo/reglas.ts`), en el esquema de zod y en el aviso de arriba | `validar_que_no_sea_todo_cero` en `schemas/problema.py` |
+
+- **Por qué lo del cero:** con la función objetivo en cero, Z vale 0 siempre; con una restricción en cero, esa fila no dice nada. Antes se resolvía igual y el desarrollo no enseñaba nada.
+- **Lo que sí se acepta:** un lado derecho en 0, y coeficientes sueltos en 0 mientras quede alguno distinto.
+- **Desajuste que apareció al revisarlo:** `Fraction()` de Python admite «1e5» y «1_0», que el campo de la pantalla no deja escribir. Ahora el texto pasa primero por el mismo formato que usa el frontend.
+- **El aviso dice cuál es el problema** en vez de «Revisa los campos marcados en rojo», porque con el modelo en cero no hay ninguna celda en rojo que mirar.
+- Se quitó `test_titulo_de_una_funcion_objetivo_vacia`: ese problema ya no se puede construir.
+
 ### Validación de los campos numéricos (2026-10-21)
 
 Rama `feature/sprint-4-validacion-campos`. **Solo filtra lo que se puede teclear; no cambia qué
@@ -529,6 +545,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-21 | Angel17jc | Se rechaza el modelo con todos los coeficientes en cero, en la pantalla y en la API; la API pasa a aceptar el mismo formato de número que el campo (backend 292 pruebas, frontend 161) |
 | 2026-10-21 | Angel17jc | Los campos numéricos ya no admiten letras, ni los coeficientes ni el tamaño del modelo (frontend 159 pruebas) |
 | 2026-10-21 | Angel17jc | PR #7 integrado a `develop` y comprobado; issue #4 cerrada después de repasar sus criterios sobre `develop` |
 | 2026-10-19 | AntonioMedranda10 | Laterales animados en la calculadora (cubo, carrusel y conceptos), editar el modelo desde la solución, encabezado y pie oscuros y página Nosotros (frontend 138 pruebas, Playwright 5) |
