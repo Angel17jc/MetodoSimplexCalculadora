@@ -43,6 +43,18 @@ describe('Nosotros', () => {
     expect(reverso).toHaveAttribute('inert')
   })
 
+  it('avisa que es un proyecto estudiantil sin fines de lucro', () => {
+    render(<Nosotros />)
+
+    const aviso = screen.getByRole('region', { name: 'Proyecto académico' })
+
+    expect(aviso).toHaveTextContent('Sin fines de lucro')
+    expect(aviso).toHaveTextContent('Gestión de Proyectos de Software')
+    expect(within(aviso).getByText('Uso libre y gratuito')).toBeInTheDocument()
+    expect(within(aviso).getByText('Sin publicidad ni cobros')).toBeInTheDocument()
+    expect(within(aviso).getByText('No pide ni vende datos personales')).toBeInTheDocument()
+  })
+
   it('nombra al docente y a la universidad', () => {
     render(<Nosotros />)
 
