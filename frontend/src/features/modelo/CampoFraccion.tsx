@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { esFraccionValida, MENSAJE_FRACCION, sePuedeEscribir } from '@/features/modelo/fraccion'
+import { motivoInvalido, sePuedeEscribir } from '@/features/modelo/fraccion'
 import { CAMPO } from '@/features/modelo/Recuadro'
 
 interface Props {
@@ -15,7 +15,8 @@ interface Props {
 /** Campo numérico que acepta blanco (= 0), enteros, decimales (0.5) y fracciones (3/4). */
 export function CampoFraccion({ value, onChange, onBlur, etiqueta, className = 'w-[76px]' }: Props) {
   const idError = useId()
-  const invalido = !esFraccionValida(value)
+  const motivo = motivoInvalido(value)
+  const invalido = motivo !== undefined
 
   return (
     <span className="inline-flex flex-col">
@@ -37,7 +38,7 @@ export function CampoFraccion({ value, onChange, onBlur, etiqueta, className = '
       />
       {invalido && (
         <span id={idError} role="alert" className="mt-1 max-w-48 text-xs font-medium text-error">
-          {MENSAJE_FRACCION}
+          {motivo}
         </span>
       )}
     </span>
