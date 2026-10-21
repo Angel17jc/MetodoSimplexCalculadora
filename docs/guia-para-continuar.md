@@ -2,7 +2,7 @@
 
 Para quien retome el trabajo (una persona del equipo o su asistente de IA). Explica qué está hecho, cómo funciona el código, qué se decidió y qué falta, en orden.
 
-**Escrita el:** 2026-10-07 · **Rama de trabajo:** `develop` (todo lo de esta guía ya está ahí)
+**Escrita el:** 2026-10-07 · **Última revisión:** 2026-10-21 · **Rama de trabajo:** `develop` (todo lo de esta guía ya está ahí)
 
 Lee en este orden:
 
@@ -19,30 +19,41 @@ Lee en este orden:
 |---|---|
 | 0 · Base | ✅ Completo |
 | 1 · Simplex normal | ✅ Completo |
-| 2 · Dos Fases | 🔄 Casi completo: falta un solo commit (comparar con la calculadora de referencia, ver §6.1) |
-| 3 · Exportar e importar | ⬜ No empezado |
-| 4 · Entrega | ⬜ No empezado |
+| 2 · Dos Fases | ✅ Completo |
+| 3 · Exportar e importar | ✅ Completo |
+| 4 · Entrega | 🔄 En curso: queda el guion de la demo y la etiqueta `v1.0.0` (ver §6) |
 
-**Pruebas:** backend 245 · frontend 74 · punta a punta (Playwright) 2. Todas pasan, y GitHub Actions está en verde.
+**Pruebas:** backend 311 · frontend 177 · punta a punta (Playwright) 5. Todas pasan y GitHub Actions
+está en verde.
+
+**En línea:** <https://metodo-simplex-calculadora.vercel.app> (Vercel desde `main` + Neon).
+`develop` suele ir por delante: publicar es una decisión aparte.
 
 **Qué funciona hoy:**
 
-- **Calculadora** (`/calculadora`): tamaño (hasta **6 variables y 6 restricciones**), Max o Min y el modelo con ≤, ≥ e =. Avisa qué restricciones usarán variable artificial.
+- **Calculadora** (`/calculadora`): tamaño (hasta **6 variables y 6 restricciones**), Max o Min con
+  interruptor, y el modelo con `≤`, `≥` e `=` elegidos con botones. Atajos para cargar ejemplos e
+  *Importar JSON*. Laterales con «Cómo se usa», conceptos clave y animaciones (solo desde 1360 px).
+- **Validación de la entrada, en los dos lados** (§4): no entran letras, ningún número pasa de
+  **9 cifras** y no se resuelve un modelo con todo en cero.
 - **`POST /api/v1/resolver`** resuelve cualquier problema:
-  - **Simplex normal:** todas las restricciones ≤ con lados derechos ≥ 0.
-  - **Dos Fases:** si hay alguna ≥ o =.
+  - **Simplex normal:** todas las restricciones `≤` con lados derechos ≥ 0.
+  - **Dos Fases:** si hay alguna `≥` o `=`.
   - **Estados:** óptimo, óptimos múltiples, no acotado e infactible.
-  - **Casos especiales que también resuelve:** restricción redundante, artificial que queda en la base con valor 0, solución degenerada y ciclos (regla de Bland).
-- **Solución** (`/solucion`), con dos modos:
-  - **Paso a paso** (por defecto): una operación a la vez, con la tabla y su explicación.
-    - Controles: Inicio, Anterior, Siguiente, Siguiente iteración, Reproducir/Pausar con velocidad, y teclas ← →.
-    - A la derecha, el registro de la iteración actual.
-    - Los demás grupos quedan plegados y hay pestañas Fase 1 / Fase 2.
-    - Las celdas que cambian destellan.
-  - **Ver todo:** la lista completa de pasos.
-  - **Ver decimales:** solo cambia la vista; los cálculos siguen en fracciones.
+  - **Casos especiales:** restricción redundante, artificial que queda en la base con valor 0,
+    solución degenerada y ciclos (regla de Bland).
+- **Solución** (`/solucion`): modo **paso a paso** (una operación a la vez, con recorrido de fases,
+  registro de la iteración, acordeón y barra flotante de controles) y **Ver todo**. *Ver decimales*
+  solo cambia la vista. Se puede **editar el modelo** sin salir de la pantalla.
+- **Exportar e importar:** `.simplex.json`, **PDF** (con el logo de la facultad y «Página X de N» en
+  cada hoja), *Compartir enlace* (necesita base de datos) e *Imprimir*.
+- **Ejemplos** (`/ejemplos`), **Historial** en el navegador (`/historial`) y **Nosotros**
+  (`/nosotros`) con el equipo, el docente y el aviso de proyecto sin fines de lucro.
+- **La tabla va como la pidió el profesor:** `Base · Cb · b(X₀) · variables`, con las holguras y
+  excesos llamados **H** (§4).
 
-**Ejemplo del profesor** (verificado con SciPy y desde la interfaz):
+**Ejemplo del profesor** (verificado con SciPy, desde la interfaz y contra la calculadora de
+referencia):
 
 - Max 10x1 + 15x2: x1 = 400, x2 = 25/2, Z = 8375/2, en 47 pasos.
 - Min: x1 = 50/3, x2 = 25/2, Z = 2125/6.
@@ -85,7 +96,7 @@ POST /api/v1/resolver  (app/api/v1/resolver.py)
 |---|---|
 | `normalizacion.py` | Multiplica por −1 las filas con b < 0 (≤ ↔ ≥) |
 | `clasificacion.py` | Simplex normal o extendido, y por qué |
-| `forma_extendida.py` | Agrega las variables de cada fila: ≤ → +S; ≥ → −S +A; = → +A. Columnas en orden `x…, S…, A…`. Las S se numeran solo entre las filas ≤ y ≥, y las A entre las ≥ y =. `Agregadas` dice qué recibió cada fila y `base` da la básica inicial |
+| `forma_extendida.py` | Agrega las variables de cada fila: ≤ → +H; ≥ → −H +A; = → +A. Columnas en orden `x…, H…, A…`. Las H se numeran solo entre las filas ≤ y ≥, y las A entre las ≥ y =. `Agregadas` dice qué recibió cada fila y `base` da la básica inicial |
 | `tabla_inicial.py` | Tabla del simplex normal y fila Z `0 − Z` |
 | `reglas.py` | Optimalidad, entra, razón, sale, no acotado, óptimos múltiples. Desempate por posición o, con `bland=True`, por menor índice |
 | `operaciones.py` | `(1/pivote)·Rp`, `(−v)·Rp' + Ri` y la fila Z. El pivote puede ser negativo **solo si b = 0** (al sacar una artificial) |
@@ -132,49 +143,104 @@ Los pasos nuevos del Sprint 2 usan tipos que ya estaban en el contrato (`TipoPas
 
 ---
 
-## 3. Cómo funciona el frontend de la solución
+## 3. Cómo funciona el frontend
 
-| Archivo (`frontend/src/`) | Qué hace |
+**El frontend no calcula nada:** muestra la `RespuestaResolver` que devuelve `POST /resolver`.
+
+### Estado
+
+| Archivo (`frontend/src/`) | Qué guarda |
 |---|---|
-| `stores/pasoAPaso.ts` | Puntero del paso a paso (Zustand): `indice`, `total`, movimientos, reproducción y velocidad (`MS_POR_PASO = 2000`) |
+| `stores/modelo.ts` | El modelo del formulario, el objetivo y la última respuesta |
+| `stores/pasoAPaso.ts` | Puntero del paso a paso: `indice`, `total`, movimientos, reproducción y velocidad (`MS_POR_PASO = 2000`) |
 | `stores/vista.ts` | Preferencia «Ver decimales» |
-| `pages/Solucion.tsx` | Resumen, selector «Paso a paso / Ver todo», botón «Ver decimales». Reinicia el puntero con cada respuesta nueva |
-| `features/solucion/VistaPasoAPaso.tsx` | Un paso: tabla (la del paso o la última anterior), panel, registro, grupos plegados, pestañas de fase y controles |
-| `features/solucion/ControlesPaso.tsx` | Botones, reproducción automática y atajos ← → (no actúan si el foco está en un campo) |
-| `features/solucion/RegistroIteracion.tsx`, `GrupoPlegado.tsx`, `PestanasFase.tsx` | Registro en cascada, acordeón y pestañas |
-| `features/solucion/VistaCompleta.tsx` | «Ver todo» |
-| `features/solucion/TablaSimplex.tsx` | Tabla con resaltado (columna, fila, pivote) y destello de las celdas que cambian (`anterior`) |
+
+### La calculadora
+
+| Archivo | Qué hace |
+|---|---|
+| `pages/Calculadora.tsx` | Arma la pantalla: atajos, formulario y laterales |
+| `features/modelo/PasoTamano.tsx` | Tamaño del modelo y objetivo; solo cifras, campos vacíos al empezar |
+| `features/modelo/FormularioModelo.tsx` · `EditorModelo.tsx` | La cuadrícula de coeficientes, con React Hook Form y Zod |
+| `features/modelo/CampoFraccion.tsx` | Cada celda: filtra lo que se escribe y muestra por qué falla |
+| `features/modelo/fraccion.ts` | `sePuedeEscribir`, `motivoInvalido`, `MAX_CIFRAS`, y fracción ↔ decimal |
+| `features/modelo/reglas.ts` | Reglas del modelo entero (hoy: no todo en cero) |
+| `features/modelo/esquema.ts` | El esquema de Zod; usa `motivoInvalido` para que el aviso sea el mismo |
+| `features/modelo/useResolverYMostrar.ts` | Resolver, guardar en el historial y abrir la solución |
+| `features/modelo/laterales/` | «Cómo se usa», conceptos, el cubo y el carrusel de pasos (solo CSS) |
+
+### La solución
+
+| Archivo | Qué hace |
+|---|---|
+| `pages/Solucion.tsx` | Resumen, botones, selector «Paso a paso / Ver todo» y edición del modelo. Reinicia el puntero con cada respuesta nueva |
+| `features/solucion/VistaPasoAPaso.tsx` | Un paso: tabla (la suya o la última que hubo), panel, registro, grupos plegados y controles |
+| `features/solucion/Recorrido.tsx` | La fila de chips con las fases y las iteraciones (reemplazó a las pestañas de fase) |
+| `features/solucion/ControlesPaso.tsx` | Barra flotante: botones, reproducción, barra de avance y atajos ← → (no actúan si el foco está en un campo) |
+| `features/solucion/GrupoPlegado.tsx` | Acordeón: solo un grupo abierto a la vez, con animación; cerrado va `inert` |
+| `features/solucion/TablaSimplex.tsx` | La tabla, con resaltado (columna, fila, pivote) y destello de las celdas que cambian |
+| `features/solucion/PanelOperacion.tsx` · `RegistroIteracion.tsx` | El texto de la operación con su fórmula, y lo ya hecho en la iteración |
 | `features/solucion/numero.ts` | `useMostrarNumero()`: fracción o decimal según la vista |
-| `features/modelo/modelo.ts` | Modelo del formulario y `avisoRestriccion` (aviso de artificial y de cambio de signo) |
+| `features/solucion/BotonesExportar.tsx` · `CompartirEnlace.tsx` | JSON, PDF y enlace compartido |
+
+### Lo común
+
+| Archivo | Qué hace |
+|---|---|
+| `components/layout/Layout.tsx` | Encabezado oscuro con el logo de la Uleam y pie en cuatro columnas |
+| `components/Confirmacion.tsx` | El «¿seguro?» en tarjeta, en vez del cuadro del navegador |
+| `lib/api/cliente.ts` | Todas las llamadas a la API y `ErrorApi` |
+| `lib/api/esquema.d.ts` | **Generado** desde `openapi.json`; no se edita a mano |
+| `lib/proyecto.ts` | Universidad, asignatura, docente, autores y el aviso de sin fines de lucro |
+| `lib/historial.ts` | El historial del navegador (localStorage, máximo 20) |
+| `lib/titulo.ts` | El título de la pestaña de cada pantalla |
 
 ---
 
-## 4. Decisiones y diferencias con el plan
+## 4. Decisiones que conviene conocer
 
 | Tema | Qué se hizo | Por qué |
 |---|---|---|
-| Tamaño máximo | **6 variables × 6 restricciones** (antes 20 × 50) | Decisión del equipo del 2026-10-06. Backend y frontend usan `MAX_VARIABLES` y `MAX_RESTRICCIONES` |
-| Numeración de H y A | Contadores separados. Ej.: con `=`, `≥`, `≤`, la R3 recibe **H2** | Coincide con el ejemplo del profesor. **Falta confirmarlo con la calculadora de referencia** |
-| Artificial básica en 0 | Entra la primera columna no artificial ≠ 0 de su fila (pivote negativo permitido porque b = 0). Si no hay, la fila es redundante y se elimina | Teoría estándar de la Fase 1 |
-| Ciclos | Si una base se repite, se cambia a la regla de Bland y se explica | El ejemplo de Beale ciclaba hasta el límite de 500 iteraciones |
-| Animación de celdas | Animación CSS (`animate-cambio` en `index.css`) en lugar de la librería Motion | Sin dependencias nuevas; respeta «reducir movimiento» |
-| Commits 11–13 del motor del plan | Hechos como `feat(explicador)`, porque los avisos son texto | Ver la tabla del Sprint 2 en `avance.md` |
-| Commit 9 del frontend del plan (resumen) | No hizo falta: `ResumenSolucion` existe desde el Sprint 1 | — |
+| **Orden de la tabla** | `Base · Cb · b(X₀) · variables` | Lo pidió el profesor al revisar el prototipo (2026-10-14) |
+| **Nombre de las holguras** | **H**, no S, tanto para la holgura de `≤` como para el exceso de `≥` | Igual que en clase. Si alguna vez se quiere S para el exceso, hay que separarlos y cambia la numeración |
+| **Tamaño máximo** | 6 variables × 6 restricciones (`MAX_VARIABLES`, `MAX_RESTRICCIONES`) | Decisión del equipo del 2026-10-06 |
+| **9 cifras por número** | `MAX_CIFRAS`, y el tipo `FraccionDeEntrada` **solo** en `schemas/problema.py` | Límite de presentación, aprobado por el profesor: con más, la tabla no entra en el PDF y «Ver decimales» redondea. Lo que sale del motor usa `Fraccion`, sin tope, porque al pivotar las fracciones crecen solas y recortarlas sería un error de cálculo |
+| **Nada en cero** | `validar_que_no_sea_todo_cero` y `reglas.ts` | Con la función objetivo en cero, Z vale 0 siempre; con una restricción en cero, esa fila no dice nada |
+| **Validar en los dos lados** | Cada regla está en el backend y en el frontend | A `POST /resolver` se llega sin pasar por la pantalla: la del backend es la que manda; la del frontend avisa antes de enviar |
+| **Numeración de H y A** | Contadores separados. Ej.: con `=`, `≥`, `≤`, la R3 recibe **H2** | Coincide con el ejemplo del profesor y con la calculadora de referencia |
+| **Artificial básica en 0** | Entra la primera columna no artificial ≠ 0 de su fila (pivote negativo permitido porque b = 0). Si no hay, la fila es redundante y se elimina | Teoría estándar de la Fase 1 |
+| **Ciclos** | Si una base se repite, se cambia a la regla de Bland y se explica | El ejemplo de Beale ciclaba hasta el límite de 500 iteraciones |
+| **Animaciones** | Solo CSS, y quietas con «reducir movimiento» | Sin dependencias nuevas |
+| **El diálogo de confirmación no usa `<dialog>`** | `components/Confirmacion.tsx` maneja foco, Esc y tabulador | jsdom no implementa `showModal()` y las pruebas no podrían abrirlo |
 
 ---
 
 ## 5. Cómo trabajar
 
-1. **Ramas.** Trabaja en `feature/sprint-N-tema`, creada desde `develop`. Al terminar un bloque, intégrala a `develop`; hasta ahora se hizo con *fast-forward*:
+1. **Ramas.** Trabaja en `feature/sprint-N-tema`, creada desde `develop`, y vuelve a `develop`
+   **con Pull Request**:
 
    ```bash
-   git switch develop
-   git merge --ff-only feature/...
-   git push origin develop
+   git switch develop && git pull
+   git switch -c feature/sprint-4-lo-que-sea
+   # …trabajo…
+   git push -u origin feature/sprint-4-lo-que-sea
+   gh pr create --base develop
+   gh pr merge <n> --rebase      # con rebase: develop queda lineal, sin commits de merge
    ```
 
-2. **Un cambio por commit.** Mensajes con Conventional Commits en español: ver [CONTRIBUTING.md](../CONTRIBUTING.md). La lista de commits de cada sprint está en `PLAN.md` §18.
-3. **Antes de cada commit:**
+2. **Publicar en `main` es otra decisión.** Se hace con `--ff-only` para que las dos ramas queden
+   en el mismo commit:
+
+   ```bash
+   git switch main && git pull && git merge --ff-only develop && git push
+   ```
+
+   > **Ojo con Vercel:** rechaza el despliegue si el último commit de `main` lo firma alguien sin
+   > acceso al proyecto («Git author … must have access»). Hoy solo Angel17jc lo tiene.
+
+3. **Un cambio por commit.** Conventional Commits en español: ver [CONTRIBUTING.md](../CONTRIBUTING.md).
+4. **Antes de cada commit:**
 
    ```bash
    # backend/
@@ -183,59 +249,46 @@ Los pasos nuevos del Sprint 2 usan tipos que ya estaban en el contrato (`TipoPas
    npx tsc -b && npm run lint && npm run test && npm run build
    ```
 
-4. **Registro de avance.** Al subir, actualiza [docs/avance.md](avance.md) en su propio commit, `docs: actualizar registro de avance`, con la tabla del sprint, el resumen y el historial.
+5. **Si cambias un esquema de la API:** `python -m app.scripts.exportar_openapi` y después
+   `npm run generar:tipos`. El flujo «Contrato de la API» falla si quedan desactualizados.
+6. **Registro de avance.** Al subir, actualiza [docs/avance.md](avance.md) en su propio commit,
+   `docs: actualizar registro de avance`.
 
 ---
 
-## 6. Lo que falta, en orden
+## 6. Lo que falta
 
-### 6.1 Cerrar el Sprint 2
+Los sprints 0 a 3 están cerrados. Esto es lo que queda del **Sprint 4 · Entrega**.
 
-1. **Tarea del equipo:** meter el ejemplo del profesor (Max y Min) en <https://www.plandemejora.com/calculadora-metodo-simplex-online/> y copiar cada tabla: Cj, Cb, base, b, matriz y fila Z/W.
-2. **Commit 15 del motor**, `test(simplex): comparar ejemplo del profesor Max con la referencia`:
-   - **Dónde:** en `backend/tests/simplex/test_ejemplo_profesor.py`.
-   - **Qué compara:** las tablas que devuelve `resolver_dos_fases` (el `tabla` de los pasos `PasoTablaInicial`, `PasoSolucionActual`, `PasoInicioFase2`…) con las copiadas.
-   - **Si algo no coincide:**
-     - Revisa primero la **numeración de S y A** (§4).
-     - Revisa también el **orden de las columnas**: la referencia podría poner las artificiales en otro lugar.
-     - Anota la diferencia en `avance.md` antes de cambiar el motor.
-3. **Pasar `develop` a `main`:**
-   - Haz un merge, que es el fin de sprint según `CONTRIBUTING.md`.
-   - Borra la rama `feature/sprint-2-dos-fases`, en local y en GitHub.
-   - Marca el Sprint 2 como ✅ en `avance.md`, en el README y en `PLAN.md` §18.
-4. **Opcional, pero recomendado:** `ci: correr Playwright en GitHub Actions`. Las dos pruebas de `frontend/e2e/` hoy solo corren a mano. El flujo debe instalar el backend, ejecutar `npx playwright install --with-deps chromium` y luego `npm run test:e2e`.
+### 6.1 Para la entrega
 
-### 6.2 Sprint 3 · Exportar e importar
-
-La lista completa de commits está en `PLAN.md` (sección «Sprint 3 · Exportar e importar»). Rama sugerida: `feature/sprint-3-exportar-importar`.
-
-**Lo que ya existe:**
-
-| Pieza | Dónde | Estado |
+| # | Qué | Dónde |
 |---|---|---|
-| Esquema del archivo `.simplex.json` | `backend/app/schemas/archivo.py` (`ArchivoSimplex`) | ✅ Listo. Al importar se usa solo `problema` y se vuelve a resolver |
-| `POST /api/v1/importar` | `backend/app/api/v1/exportacion.py` | Responde 501. Debe resolver `archivo.problema` igual que `/resolver` |
-| `POST /api/v1/exportar/pdf` | `backend/app/api/v1/exportacion.py` | Responde 501. El plan pide ReportLab, que **todavía no está en `pyproject.toml`**: agrégalo en su propio commit `build(backend): …` |
-| Guardar y abrir por enlace | `backend/app/api/v1/problemas.py`, `app/db/` | Responde 501. La BD es opcional: sin `DATABASE_URL` debe responder 503 |
-| Ejemplos | `GET /api/v1/ejemplos` ✅ y 7 archivos en `backend/app/ejemplos/` | La página `frontend/src/pages/Ejemplos.tsx` está vacía |
-| Historial | `frontend/src/pages/Historial.tsx` | Vacía. Se guarda en el navegador (localStorage), sin cuentas |
+| 1 | **Guion de la demo:** qué mostrar en la sustentación y en qué orden | `docs/demo.md` (nuevo) |
+| 2 | **Etiqueta `v1.0.0`** cuando todo esté publicado | `chore(release)` + `git tag -a` |
+| 3 | **Publicar en `main`** lo que ya está en `develop` | §5, punto 2 |
 
-**Consejos:**
+### 6.2 Opcionales, por valor
 
-- La lógica que hoy está en `app/api/v1/resolver.py` (probar el simplex normal y, si lanza `RequiereDosFasesError`, usar Dos Fases) conviene moverla a una función, por ejemplo `resolver(problema)` en `app/simplex/`. Así la reutilizan `/importar` y el PDF sin repetirla.
-- El PDF debe tener **todos** los pasos. El texto ya viene hecho en la respuesta del explicador; no hay que redactarlo de nuevo.
-- Cambiar un endpoint obliga a regenerar `openapi.json` y los tipos del frontend (§2).
+| Qué | Por qué |
+|---|---|
+| `ci: correr Playwright en GitHub Actions` | Las 5 pruebas de punta a punta hoy solo corren a mano. El flujo debe instalar el backend, ejecutar `npx playwright install --with-deps chromium` y después `npm run test:e2e` |
+| `test(frontend): flujo completo en móvil con Playwright` | El diseño ya se probó a 390 px a mano, pero no hay prueba que lo fije |
+| `test(simplex): comparar el ejemplo del profesor con la referencia` | Se comparó **a mano** el ejercicio que probó el profesor (Max x1 + 2x2) y coincidió tabla por tabla. Falta dejarlo como prueba automática, idealmente con el 10x1 + 15x2 |
+| `perf(simplex): aligerar la respuesta de un 6 × 6` | Un 6 × 6 genera ~80 KB de JSON. No molesta hoy; medir antes de tocar nada |
+| Servidor de la facultad | Solo si dan los datos: ver [docs/despliegue.md](despliegue.md) |
 
-### 6.3 Sprint 4 · Entrega
+### 6.3 Pendientes que no son código
 
-Versión móvil, accesibilidad, manual de usuario, guion de la demo y despliegue en el servidor de la facultad ([docs/despliegue.md](despliegue.md)).
-
-### 6.4 Pendientes que no son código
-
-- [ ] Tablas de la calculadora de referencia (§6.1).
-- [ ] Confirmar con el profesor la numeración de holguras y artificiales.
-- [ ] Datos del servidor de la facultad: Docker o Python, BD, dominio, HTTPS y tipo de acceso. Si solo acepta PHP, el backend no corre allí.
-- [ ] Acta del proyecto: hay un borrador en Word en la carpeta del proyecto (no está en el repositorio).
+- [ ] Invitar a **AntonioMedranda10** al proyecto de Vercel (Settings → Members). Sin eso sus
+      commits no generan vista previa ni despliegan.
+- [ ] Decidir qué pasa con la rama `feature/sprint-4-columnas-tabla`: movía `b` al final de la
+      tabla, que fue una interpretación de lo que pidió el profesor **antes** de que él aclarara
+      que lo suyo era `Base` antes que `Cb`. Hoy choca con lo que está en `develop`.
+- [ ] Borrar las ramas ya integradas en GitHub (se fusionaron con rebase, así que Git no las marca
+      como fusionadas).
+- [ ] Acta del proyecto: hay un borrador en Word en la carpeta del proyecto (no está en el
+      repositorio).
 
 ---
 
@@ -247,6 +300,7 @@ Versión móvil, accesibilidad, manual de usuario, guion de la demo y despliegue
 | Los puertos 8000 o 5173 están ocupados por otro proyecto | Levanta la API con `--port 8010` y Vite con `API_PROXY_TARGET=http://127.0.0.1:8010 npm run dev -- --port 5180`. Para las pruebas de punta a punta: `PUERTO_API=8010 PUERTO_WEB=5180 npm run test:e2e` |
 | Las pruebas de punta a punta fallan por tiempo (30 s) sin que nada esté roto | El equipo está cargado y Playwright abre un navegador por trabajador. Repite con `npx playwright test --workers=2` |
 | En la configuración de Playwright, la ruta `.venv\Scripts\python.exe` falla si el comando pasa por bash | Usa la ruta absoluta entre comillas: `path.resolve('../backend/.venv/Scripts/python.exe')` |
+| Cambias algo del backend y la API sigue respondiendo lo de antes | Si lo levantaste con `uvicorn --reload`, su proceso hijo puede arrancar con el Python **global** —que tiene otra copia del paquete instalada— en vez del `.venv`. Levántalo sin `--reload` y reinícialo a mano al cambiar el backend |
 | Prettier reformatea archivos enteros | El proyecto **no** usa Prettier; no lo ejecutes. El frontend sigue el estilo existente (comillas simples, sin punto y coma, unos 100 caracteres por línea) |
 | Python en Windows escribe con CRLF | Escribe los archivos con `newline="\n"` o en bytes. `.gitattributes` normaliza a LF |
 | mypy marca `comparison-overlap` en pruebas como `x == (1, -1)` | Compara con `Fraction(-1)`, no con `int` |
