@@ -2,7 +2,7 @@
 
 Calculadora web del **método simplex** (simplex normal y **Dos Fases**) para **Maximizar y Minimizar**, que muestra **cada operación interna** una por una: la fila Z, la variable que entra, la prueba de razón, el pivote y cada operación de Gauss-Jordan.
 
-> Proyecto de la asignatura Investigación de Operaciones.
+> Proyecto de la asignatura Gestión de Proyectos de Software.
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · desplegado en Vercel desde `main`, con base de datos en Neon (guardar y compartir por enlace activados).
 

@@ -6,7 +6,7 @@
 export const UNIVERSIDAD = 'Universidad Laica Eloy Alfaro de Manabí'
 export const UNIVERSIDAD_CORTA = 'Uleam'
 export const CIUDAD = 'Manta · Manabí · Ecuador'
-export const ASIGNATURA = 'Investigación de Operaciones'
+export const ASIGNATURA = 'Gestión de Proyectos de Software'
 export const CARRERA = 'Ingeniería de Software'
 export const PERIODO = '2026 (2)'
 export const DOCENTE = 'Ing. Carlos Eduardo Anchundia Betancourt'
@@ -56,6 +56,20 @@ export const AUTORES: Autor[] = [
     temas: ['Simplex normal', 'Tabla', 'React'],
   },
 ]
+
+/** Aviso de que el proyecto no persigue dinero. Va en Nosotros y, en corto, en el pie. */
+export const SIN_LUCRO = {
+  titulo: 'Sin fines de lucro',
+  texto:
+    `Esta calculadora es un trabajo estudiantil de la asignatura ${ASIGNATURA} de la ` +
+    `${UNIVERSIDAD_CORTA}. Su propósito es educativo: mostrar cómo se resuelve el método ` +
+    'simplex, operación por operación.',
+  puntos: ['Uso libre y gratuito', 'Sin publicidad ni cobros', 'No pide ni vende datos personales'],
+  /** La línea del pie, en una sola frase. */
+  corto:
+    'Proyecto estudiantil sin fines de lucro, con fines educativos · Sin relación oficial con ' +
+    'la universidad.',
+}
 
 export function perfilDeGitHub(usuario: string): string {
   return `https://github.com/${usuario}`
