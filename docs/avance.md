@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-19 (laterales animados, editar desde la solución, encabezado y pie oscuros y página Nosotros)
+**Última actualización:** 2026-10-21 (todo integrado en `develop`; issue #4 cerrada)
 
 ## Resumen
 
@@ -20,7 +20,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** revisar e integrar a `develop` el PR de `feature/sprint-4-laterales-y-edicion`; después, dar acceso a AntonioMedranda10 en el proyecto de Vercel (sin eso sus commits no despliegan), decidir qué pasa con `feature/sprint-4-columnas-tabla` y esperar la respuesta del profesor sobre qué más agregar a la tabla (ver *Revisión del profesor*)
+**Siguiente paso:** publicar en `main` lo que ya está en `develop`; dar acceso a AntonioMedranda10 en el proyecto de Vercel (sin eso sus commits no despliegan); decidir qué pasa con `feature/sprint-4-columnas-tabla` y esperar la respuesta del profesor sobre qué más agregar a la tabla (ver *Revisión del profesor*)
 
 ---
 
@@ -336,6 +336,29 @@ Rama `feature/sprint-4-identidad-uleam`, desde `develop`.
 - **La marca de GitHub va dibujada** en `components/IconoGitHub.tsx`: lucide 1.x ya no trae iconos de marcas.
 - **La tarjeta de confirmación no usa `<dialog>`** porque jsdom no implementa `showModal()` y las pruebas no podrían abrirlo; el foco, Esc y el ciclo del tabulador se manejan en el componente.
 
+### Estado de las issues (2026-10-21)
+
+| Issue | Qué pedía | Estado |
+|---|---|---|
+| [#1](https://github.com/Angel17jc/MetodoSimplexCalculadora/issues/1) · Acordeón del paso a paso | Un solo grupo plegado abierto a la vez, con animación | ✅ Cerrada el 2026-10-14 ([PR #2](https://github.com/Angel17jc/MetodoSimplexCalculadora/pull/2)) |
+| [#4](https://github.com/Angel17jc/MetodoSimplexCalculadora/issues/4) · Rediseño Grafito | Toda la interfaz con la paleta blanco, grafito y mostaza | ✅ Cerrada el 2026-10-21 ([PR #5](https://github.com/Angel17jc/MetodoSimplexCalculadora/pull/5), ampliado por el [#6](https://github.com/Angel17jc/MetodoSimplexCalculadora/pull/6) y el [#7](https://github.com/Angel17jc/MetodoSimplexCalculadora/pull/7)) |
+
+Criterios de la #4 comprobados sobre `develop` antes de cerrarla: no queda ni un color fuera de la
+paleta (`slate-*`, `amber-*`, `sky-*`, `emerald-*`, `gray-*`, `zinc-*`: cero coincidencias); a 390 px
+no hay desplazamiento horizontal en Calculadora, Solución, Ejemplos, Historial ni Nosotros; el foco
+se ve al recorrer con el tabulador; y pasan `tsc`, `oxlint`, 138 pruebas de frontend, 285 de backend,
+`build` y las 5 de Playwright.
+
+### Laterales, edición desde la solución y página Nosotros (2026-10-19)
+
+[PR #7](https://github.com/Angel17jc/MetodoSimplexCalculadora/pull/7) de AntonioMedranda10, rama
+`feature/sprint-4-laterales-y-edicion`, integrado a `develop` el 2026-10-21 (9 commits).
+
+- **Calculadora:** laterales con «Cómo se usa», los valores que se aceptan, conceptos clave, un cubo animado y el carrusel de los pasos de cada iteración.
+- **Solución:** se puede editar el modelo y volver a resolverlo sin regresar a la calculadora.
+- **Encabezado y pie en oscuro**, con el docente en el pie.
+- **Página Nosotros** con una tarjeta por integrante que gira al pulsar «Ver aporte».
+
 ### Revisión del profesor (2026-10-09)
 
 Probó la calculadora con un ejercicio de clase (**Max x1 + 2x2; x1 + 3x2 ≤ 9; 2x1 + x2 ≤ 8**, PDF `max-x1-2x2.pdf`) y dijo que **la resolución está bien**. Pidió dos cosas: **cambiar de posición las columnas** y **agregar ciertas cosas necesarias**.
@@ -486,6 +509,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-21 | Angel17jc | PR #7 integrado a `develop` y comprobado; issue #4 cerrada después de repasar sus criterios sobre `develop` |
 | 2026-10-19 | AntonioMedranda10 | Laterales animados en la calculadora (cubo, carrusel y conceptos), editar el modelo desde la solución, encabezado y pie oscuros y página Nosotros (frontend 138 pruebas, Playwright 5) |
 | 2026-10-19 | Angel17jc | Identidad de la Uleam (logo y colores en el encabezado y el pie), pie con la universidad y los autores con su marca de GitHub, avisos del navegador cambiados por una tarjeta propia y PDF firmado con los autores |
 | 2026-10-14 | AntonioMedranda10 | Issue #4: rediseño Grafito de toda la interfaz en 18 commits, con el recorrido de fases, la barra flotante de controles y la tabla nueva (frontend 124 pruebas, Playwright 5) |
