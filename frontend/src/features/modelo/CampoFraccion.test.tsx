@@ -4,7 +4,12 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 
 import { CampoFraccion } from '@/features/modelo/CampoFraccion'
-import { esFraccionValida, MENSAJE_FRACCION, mostrarFraccion } from '@/features/modelo/fraccion'
+import {
+  esFraccionValida,
+  MENSAJE_FRACCION,
+  mostrarFraccion,
+  sePuedeEscribir,
+} from '@/features/modelo/fraccion'
 
 function CampoConEstado({ inicial = '' }: { inicial?: string }) {
   const [valor, setValor] = useState(inicial)
@@ -22,6 +27,22 @@ describe('esFraccionValida', () => {
   it.each(['abc', '1,5,2', '3/0', '3/-4', '1/2/3', '--1', '2x'])('rechaza "%s"', (texto) => {
     expect(esFraccionValida(texto)).toBe(false)
   })
+})
+
+describe('sePuedeEscribir', () => {
+  it.each(['', '-', '3', '3.', '3,', '3/', '0.5', '25/2', '+4', '.5'])(
+    'deja escribir "%s"',
+    (texto) => {
+      expect(sePuedeEscribir(texto)).toBe(true)
+    },
+  )
+
+  it.each(['a', '2x', '1e5', '3-4', '--1', '1/2/3', '1,5,2', ' 3'])(
+    'no deja escribir "%s"',
+    (texto) => {
+      expect(sePuedeEscribir(texto)).toBe(false)
+    },
+  )
 })
 
 describe('mostrarFraccion', () => {
@@ -59,6 +80,32 @@ describe('CampoFraccion', () => {
     expect(campo).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByRole('alert')).toHaveTextContent(MENSAJE_FRACCION)
     expect(campo).toHaveAccessibleDescription(MENSAJE_FRACCION)
+  })
+
+  it('no deja escribir letras', async () => {
+    render(<CampoConEstado />)
+    const campo = screen.getByRole('textbox', { name: 'Coeficiente de X1' })
+
+    await userEvent.type(campo, '2x+abc')
+
+    expect(campo).toHaveValue('2')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('deja escribir una fracción o un decimal paso a paso', async () => {
+    render(<CampoConEstado />)
+    const campo = screen.getByRole('textbox', { name: 'Coeficiente de X1' })
+
+    await userEvent.type(campo, '-3')
+    expect(campo).toHaveValue('-3')
+
+    await userEvent.clear(campo)
+    await userEvent.type(campo, '0,5')
+    expect(campo).toHaveValue('0,5')
+
+    await userEvent.clear(campo)
+    await userEvent.type(campo, '25/2')
+    expect(campo).toHaveValue('25/2')
   })
 
   it('quita el error cuando se corrige', async () => {
