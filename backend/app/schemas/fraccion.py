@@ -1,9 +1,14 @@
+import re
 from fractions import Fraction
 from typing import Annotated, Any
 
 from pydantic import PlainSerializer, PlainValidator, WithJsonSchema
 
 MENSAJE_INVALIDO = "Escribe un número, un decimal (0.5) o una fracción (3/4)"
+
+# El mismo formato que acepta la pantalla (frontend/src/features/modelo/fraccion.ts): entero,
+# decimal o fracción a/b. `Fraction()` por su cuenta aceptaría además cosas como «1e5» o «1_0».
+FORMATO = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+|\d+/\d+)$")
 
 
 def convertir_a_fraccion(valor: Any) -> Fraction:
@@ -26,6 +31,8 @@ def convertir_a_fraccion(valor: Any) -> Fraction:
         texto = valor.strip().replace(",", ".")
         if texto == "":
             return Fraction(0)
+        if FORMATO.match(texto) is None:
+            raise ValueError(MENSAJE_INVALIDO)
         try:
             return Fraction(texto)
         except (ValueError, ZeroDivisionError) as error:
