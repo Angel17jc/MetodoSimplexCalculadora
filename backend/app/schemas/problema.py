@@ -2,7 +2,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.schemas.fraccion import Fraccion
+from app.schemas.fraccion import FraccionDeEntrada
 
 MAX_VARIABLES = 6
 MAX_RESTRICCIONES = 6
@@ -12,9 +12,9 @@ Signo = Literal["<=", ">=", "="]
 
 
 class Restriccion(BaseModel):
-    coeficientes: list[Fraccion] = Field(min_length=1, max_length=MAX_VARIABLES)
+    coeficientes: list[FraccionDeEntrada] = Field(min_length=1, max_length=MAX_VARIABLES)
     signo: Signo
-    lado_derecho: Fraccion
+    lado_derecho: FraccionDeEntrada
 
 
 class Problema(BaseModel):
@@ -37,7 +37,7 @@ class Problema(BaseModel):
     }
 
     objetivo: Objetivo
-    coef_objetivo: list[Fraccion] = Field(min_length=1, max_length=MAX_VARIABLES)
+    coef_objetivo: list[FraccionDeEntrada] = Field(min_length=1, max_length=MAX_VARIABLES)
     restricciones: list[Restriccion] = Field(min_length=1, max_length=MAX_RESTRICCIONES)
 
     @model_validator(mode="after")
