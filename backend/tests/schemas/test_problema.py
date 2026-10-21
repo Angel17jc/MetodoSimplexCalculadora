@@ -83,6 +83,44 @@ def test_rechaza_campos_invalidos(campo: str, valor: Any) -> None:
         Problema.model_validate(datos)
 
 
+def test_rechaza_la_funcion_objetivo_toda_en_cero() -> None:
+    datos = problema_del_profesor() | {"coef_objetivo": ["0", ""]}
+
+    with pytest.raises(ValidationError, match="función objetivo no puede ser toda cero"):
+        Problema.model_validate(datos)
+
+
+def test_rechaza_una_restriccion_con_todos_los_coeficientes_en_cero() -> None:
+    datos = problema_del_profesor()
+    datos["restricciones"][1]["coeficientes"] = ["", "0"]
+
+    with pytest.raises(ValidationError, match="restricción 2 tiene todos los coeficientes en 0"):
+        Problema.model_validate(datos)
+
+
+def test_acepta_un_lado_derecho_en_cero() -> None:
+    """Solo se miran los coeficientes: un lado derecho en 0 es un problema legítimo."""
+    datos = problema_del_profesor()
+    datos["restricciones"][0]["lado_derecho"] = "0"
+
+    assert Problema.model_validate(datos).restricciones[0].lado_derecho == 0
+
+
+@pytest.mark.parametrize("texto", ["abc", "2x", "1e5", "", "   "])
+def test_rechaza_las_letras_en_los_coeficientes(texto: str) -> None:
+    """El filtro de la pantalla no basta: a la API se llega sin pasar por ella."""
+    if texto.strip() == "":  # el campo vacío vale 0 y sí se acepta
+        datos = problema_del_profesor()
+        datos["coef_objetivo"] = [texto, "15"]
+        assert Problema.model_validate(datos).coef_objetivo[0] == 0
+        return
+
+    datos = problema_del_profesor()
+    datos["coef_objetivo"] = [texto, "15"]
+    with pytest.raises(ValidationError, match="Escribe un número"):
+        Problema.model_validate(datos)
+
+
 def test_rechaza_signo_invalido() -> None:
     datos = problema_del_profesor()
     datos["restricciones"][0]["signo"] = "<"
