@@ -6,8 +6,10 @@ import { describe, expect, it } from 'vitest'
 import { CampoFraccion } from '@/features/modelo/CampoFraccion'
 import {
   esFraccionValida,
+  MENSAJE_DEMASIADO_LARGO,
   MENSAJE_FRACCION,
   mostrarFraccion,
+  motivoInvalido,
   sePuedeEscribir,
 } from '@/features/modelo/fraccion'
 
@@ -26,6 +28,26 @@ describe('esFraccionValida', () => {
 
   it.each(['abc', '1,5,2', '3/0', '3/-4', '1/2/3', '--1', '2x'])('rechaza "%s"', (texto) => {
     expect(esFraccionValida(texto)).toBe(false)
+  })
+})
+
+describe('motivoInvalido', () => {
+  it.each(['', '5', '999999999', '-999999999', '0.123456789', '123456789/987654321'])(
+    'acepta "%s"',
+    (texto) => {
+      expect(motivoInvalido(texto)).toBeUndefined()
+    },
+  )
+
+  it.each(['1000000000', '-1000000000', '98765432109876543210', '1234567890/7'])(
+    'avisa del tamaño en "%s"',
+    (texto) => {
+      expect(motivoInvalido(texto)).toBe(MENSAJE_DEMASIADO_LARGO)
+    },
+  )
+
+  it.each(['abc', '3/0', '1,5,2'])('avisa del formato en "%s"', (texto) => {
+    expect(motivoInvalido(texto)).toBe(MENSAJE_FRACCION)
   })
 })
 
@@ -106,6 +128,27 @@ describe('CampoFraccion', () => {
     await userEvent.clear(campo)
     await userEvent.type(campo, '25/2')
     expect(campo).toHaveValue('25/2')
+  })
+
+  it('avisa cuando el número pasa de 9 cifras', async () => {
+    render(<CampoConEstado />)
+    const campo = screen.getByRole('textbox', { name: 'Coeficiente de X1' })
+
+    await userEvent.type(campo, '1000000000')
+
+    expect(campo).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('alert')).toHaveTextContent(MENSAJE_DEMASIADO_LARGO)
+    expect(campo).toHaveAccessibleDescription(MENSAJE_DEMASIADO_LARGO)
+  })
+
+  it('acepta justo 9 cifras', async () => {
+    render(<CampoConEstado />)
+    const campo = screen.getByRole('textbox', { name: 'Coeficiente de X1' })
+
+    await userEvent.type(campo, '999999999')
+
+    expect(campo).toHaveAttribute('aria-invalid', 'false')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('quita el error cuando se corrige', async () => {
