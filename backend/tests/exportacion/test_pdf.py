@@ -61,14 +61,18 @@ def test_el_pdf_es_un_pdf() -> None:
 
 def test_el_pdf_trae_el_encabezado_con_el_resultado() -> None:
     archivo = archivo_de(PROFESOR)
+    elementos = elementos_del_pdf(archivo)
 
-    contenido = contenido_de(archivo)
+    assert archivo.titulo in contenido_de(archivo)
 
-    assert archivo.titulo in contenido
-    assert "Simplex extendido (Dos Fases)" in contenido
-    assert "Estado: Óptimo" in contenido
-    assert "x1 = 400, x2 = 25/2" in contenido
-    assert "Z = 8375/2" in contenido
+    # El resultado va en la ficha de la primera página: etiqueta a la izquierda, valor a la derecha.
+    ficha = next(elemento for elemento in elementos if isinstance(elemento, Table))
+    filas = {etiqueta: valor for etiqueta, valor in ficha._cellvalues}
+
+    assert filas["Método"] == "Simplex extendido (Dos Fases)"
+    assert filas["Estado"] == "Óptimo"
+    assert filas["Solución"] == "x1 = 400, x2 = 25/2"
+    assert filas["Z"] == "8375/2"
 
 
 def test_el_pdf_lleva_la_universidad_y_los_autores() -> None:

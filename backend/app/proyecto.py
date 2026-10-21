@@ -4,6 +4,7 @@ El frontend tiene los mismos datos en `src/lib/proyecto.ts`; si cambian aquí, c
 """
 
 UNIVERSIDAD = "Universidad Laica Eloy Alfaro de Manabí"
+FACULTAD = "Facultad Ciencias de la Vida y Tecnologías"
 CIUDAD = "Manta · Manabí · Ecuador"
 ASIGNATURA = "Investigación de Operaciones"
 

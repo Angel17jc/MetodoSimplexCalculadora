@@ -8,6 +8,8 @@ import re
 from datetime import datetime
 from fractions import Fraction
 from io import BytesIO
+from pathlib import Path
+from typing import Any
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -26,9 +28,8 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
-from reportlab.platypus.doctemplate import BaseDocTemplate
 
-from app.proyecto import ASIGNATURA, AUTORES, UNIVERSIDAD
+from app.proyecto import ASIGNATURA, AUTORES, FACULTAD, UNIVERSIDAD
 from app.schemas.archivo import ArchivoSimplex
 from app.schemas.pasos import Paso, TipoPaso
 from app.schemas.solucion import RespuestaResolver
@@ -53,15 +54,35 @@ NOMBRE_ESTADO = {
 }
 NOMBRE_METODO = {"normal": "Simplex normal", "extendido": "Simplex extendido (Dos Fases)"}
 
+LOGO_FACULTAD = Path(__file__).parent / "recursos" / "facivitec.png"
+
+# Los dos colores del logo de la facultad.
+AZUL = colors.HexColor("#28235B")
+VERDE = colors.HexColor("#01953F")
+GRIS = colors.HexColor("#56655F")
+
+ALTO_ENCABEZADO = 12 * mm
+MARGEN = 15 * mm
+
 # Con más columnas que esto, la hoja va horizontal para que la tabla entre completa.
 COLUMNAS_PARA_HORIZONTAL = 8
 
 _base = getSampleStyleSheet()
 ESTILO_TITULO = ParagraphStyle(
-    "TituloSimplex", parent=_base["Title"], fontSize=18, spaceAfter=2 * mm, alignment=TA_LEFT
+    "TituloSimplex",
+    parent=_base["Title"],
+    fontSize=20,
+    spaceAfter=1 * mm,
+    alignment=TA_LEFT,
+    textColor=AZUL,
 )
 ESTILO_SUBTITULO = ParagraphStyle(
-    "SubtituloSimplex", parent=_base["Heading2"], fontSize=12, spaceBefore=5 * mm, spaceAfter=2 * mm
+    "SubtituloSimplex",
+    parent=_base["Heading2"],
+    fontSize=12,
+    spaceBefore=5 * mm,
+    spaceAfter=2 * mm,
+    textColor=AZUL,
 )
 ESTILO_TEXTO = ParagraphStyle("TextoSimplex", parent=_base["BodyText"], fontSize=9.5, leading=13)
 ESTILO_SUAVE = ParagraphStyle(
@@ -88,29 +109,52 @@ def _parrafo(texto: str, estilo: ParagraphStyle = ESTILO_TEXTO) -> Paragraph:
     return Paragraph(texto_pdf(texto).replace("\n", "<br/>"), estilo)
 
 
+def _ficha(filas: list[tuple[str, str]]) -> Table:
+    """Etiqueta y valor en dos columnas, sobre un fondo suave."""
+    datos = [[texto_pdf(etiqueta), texto_pdf(valor)] for etiqueta, valor in filas]
+    tabla = Table(datos, colWidths=[38 * mm, None], hAlign="LEFT")
+    tabla.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F4F6F8")),
+                ("TEXTCOLOR", (0, 0), (0, -1), AZUL),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9.5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 3.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
+                ("LINEBEFORE", (0, 0), (0, -1), 2, VERDE),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
+    return tabla
+
+
 def _resumen(archivo: ArchivoSimplex, solucion: RespuestaResolver) -> list[Flowable]:
-    """Título, fecha y en qué terminó el problema."""
+    """Título, quién lo hizo y en qué terminó el problema."""
     fecha = archivo.exportado_en or datetime.now()
-    lineas = [
-        f"Método: {NOMBRE_METODO[solucion.clasificacion.tipo]}",
-        f"Estado: {NOMBRE_ESTADO[solucion.estado]}",
-        f"Pasos del desarrollo: {len(solucion.pasos)}",
+    creditos = (
+        f"{UNIVERSIDAD} · {FACULTAD}\n"
+        f"{ASIGNATURA} · Autores: {', '.join(AUTORES)}\n"
+        f"Generado el {fecha:%d/%m/%Y a las %H:%M} · Simplex Paso a Paso"
+    )
+    filas = [
+        ("Método", NOMBRE_METODO[solucion.clasificacion.tipo]),
+        ("Estado", NOMBRE_ESTADO[solucion.estado]),
+        ("Pasos", str(len(solucion.pasos))),
     ]
     if solucion.resultado is not None:
         variables = ", ".join(
             f"{nombre} = {valor}" for nombre, valor in solucion.resultado.variables.items()
         )
-        lineas += [f"Solución: {variables}", f"Z = {solucion.resultado.z}"]
-    creditos = (
-        f"{UNIVERSIDAD} · {ASIGNATURA}\n"
-        f"Autores: {', '.join(AUTORES)}\n"
-        f"Generado el {fecha:%d/%m/%Y a las %H:%M} · Simplex Paso a Paso"
-    )
+        filas += [("Solución", variables), ("Z", str(solucion.resultado.z))]
     return [
         Paragraph(texto_pdf(archivo.titulo), ESTILO_TITULO),
         _parrafo(creditos, ESTILO_SUAVE),
-        Spacer(1, 3 * mm),
-        _parrafo("\n".join(lineas)),
+        Spacer(1, 4 * mm),
+        _ficha(filas),
     ]
 
 
@@ -328,13 +372,76 @@ def _titulo_paso(paso: Paso) -> str:
     return f"{' · '.join(partes)} — {paso.titulo}"
 
 
-def _pie_de_pagina(lienzo: Canvas, documento: BaseDocTemplate) -> None:
-    """Número de página abajo a la derecha."""
-    lienzo.saveState()
-    lienzo.setFont("Helvetica", 8)
-    lienzo.setFillColor(colors.HexColor("#56655F"))
-    lienzo.drawRightString(documento.pagesize[0] - 15 * mm, 10 * mm, f"Página {documento.page}")
-    lienzo.restoreState()
+def _dibujar_encabezado(lienzo: Canvas, ancho: float, alto: float, titulo: str) -> None:
+    """Logo de la facultad arriba a la izquierda y el problema a la derecha, en cada hoja."""
+    arriba = alto - MARGEN
+    lienzo.drawImage(
+        str(LOGO_FACULTAD),
+        MARGEN,
+        arriba - ALTO_ENCABEZADO,
+        height=ALTO_ENCABEZADO,
+        width=ALTO_ENCABEZADO * 712 / 160,
+        mask="auto",
+    )
+    lienzo.setFont("Helvetica", 7.5)
+    lienzo.setFillColor(GRIS)
+    lienzo.drawRightString(ancho - MARGEN, arriba - 5 * mm, texto_pdf(titulo)[:70])
+
+    # Línea con los colores del logo: azul casi toda y verde al final.
+    y = arriba - ALTO_ENCABEZADO - 3 * mm
+    corte = MARGEN + (ancho - 2 * MARGEN) * 0.72
+    lienzo.setLineWidth(1.2)
+    lienzo.setStrokeColor(AZUL)
+    lienzo.line(MARGEN, y, corte, y)
+    lienzo.setStrokeColor(VERDE)
+    lienzo.line(corte, y, ancho - MARGEN, y)
+
+
+def _dibujar_pie(lienzo: Canvas, ancho: float, pagina: int, total: int) -> None:
+    """Los autores a la izquierda y «Página X de N» a la derecha."""
+    y = 12 * mm
+    lienzo.setLineWidth(0.5)
+    lienzo.setStrokeColor(colors.HexColor("#D5DEDA"))
+    lienzo.line(MARGEN, y + 4 * mm, ancho - MARGEN, y + 4 * mm)
+
+    lienzo.setFont("Helvetica", 7)
+    lienzo.setFillColor(GRIS)
+    lienzo.drawString(MARGEN, y, texto_pdf(" · ".join(AUTORES)))
+    lienzo.setFont("Helvetica-Bold", 7.5)
+    lienzo.setFillColor(AZUL)
+    lienzo.drawRightString(ancho - MARGEN, y, f"Página {pagina} de {total}")
+
+
+def lienzo_numerado(titulo: str) -> type[Canvas]:
+    """Lienzo que guarda las hojas para poder escribir «Página X de N» cuando ya sabe cuántas.
+
+    ReportLab dibuja hoja por hoja y el total solo se conoce al final, así que cada hoja se
+    guarda sin cerrar y se pintan todas juntas al guardar el documento.
+    """
+
+    # ReportLab no trae tipos: para mypy `Canvas` es Any y heredar de Any se marca.
+    class LienzoNumerado(Canvas):  # type: ignore[misc]
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, **kwargs)
+            self._hojas: list[dict[str, Any]] = []
+
+        def showPage(self) -> None:  # noqa: N802 - lo nombra ReportLab
+            self._hojas.append(dict(self.__dict__))
+            self._startPage()
+
+        def save(self) -> None:
+            total = len(self._hojas)
+            for numero, hoja in enumerate(self._hojas, start=1):
+                self.__dict__.update(hoja)
+                ancho, alto = self._pagesize
+                self.saveState()
+                _dibujar_encabezado(self, ancho, alto, titulo)
+                _dibujar_pie(self, ancho, numero, total)
+                self.restoreState()
+                super().showPage()
+            super().save()
+
+    return LienzoNumerado
 
 
 def tamano_de_pagina(solucion: RespuestaResolver) -> tuple[float, float]:
@@ -374,10 +481,11 @@ def construir_pdf(archivo: ArchivoSimplex) -> bytes:
         title=archivo.titulo,
         author=", ".join(AUTORES),
         subject="Método simplex paso a paso",
-        leftMargin=15 * mm,
-        rightMargin=15 * mm,
-        topMargin=15 * mm,
-        bottomMargin=18 * mm,
+        leftMargin=MARGEN,
+        rightMargin=MARGEN,
+        # Arriba cabe el encabezado con el logo; abajo, los autores y el número de página.
+        topMargin=MARGEN + ALTO_ENCABEZADO + 7 * mm,
+        bottomMargin=20 * mm,
     )
-    documento.build(elementos, onFirstPage=_pie_de_pagina, onLaterPages=_pie_de_pagina)
+    documento.build(elementos, canvasmaker=lienzo_numerado(archivo.titulo))
     return memoria.getvalue()
