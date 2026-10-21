@@ -54,7 +54,7 @@ describe('CampoFraccion', () => {
     render(<CampoConEstado />)
     const campo = screen.getByRole('textbox', { name: 'Coeficiente de X1' })
 
-    await userEvent.type(campo, '1,5,2')
+    await userEvent.type(campo, '3/0')
 
     expect(campo).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByRole('alert')).toHaveTextContent(MENSAJE_FRACCION)
