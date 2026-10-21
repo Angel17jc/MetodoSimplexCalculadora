@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-21 (PDF con el logo de la facultad y numeración de hojas)
+**Última actualización:** 2026-10-21 (asignatura corregida y aviso de proyecto sin fines de lucro)
 
 ## Resumen
 
@@ -16,7 +16,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 296 ✅ · frontend 161 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 296 ✅ · frontend 162 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
@@ -336,6 +336,20 @@ Rama `feature/sprint-4-identidad-uleam`, desde `develop`.
 - **La marca de GitHub va dibujada** en `components/IconoGitHub.tsx`: lucide 1.x ya no trae iconos de marcas.
 - **La tarjeta de confirmación no usa `<dialog>`** porque jsdom no implementa `showModal()` y las pruebas no podrían abrirlo; el foco, Esc y el ciclo del tabulador se manejan en el componente.
 
+### Asignatura corregida y aviso de proyecto sin fines de lucro (2026-10-21)
+
+Rama `feature/sprint-4-asignatura-y-aviso`.
+
+| Commit | Qué | Responsable |
+|---|---|---|
+| `fix: corregir el nombre de la asignatura` | Es **Gestión de Proyectos de Software**, no Investigación de Operaciones | Angel17jc |
+| `feat(frontend): avisar que es un proyecto estudiantil sin fines de lucro` | Tarjeta en Nosotros y línea en el pie | Angel17jc |
+| `test(frontend): probar el aviso de sin fines de lucro` | | Angel17jc |
+
+- **La asignatura** sale del mismo sitio en los dos lados (`ASIGNATURA` en `lib/proyecto.ts` y en `app/proyecto.py`), así que con cambiarla ahí se corrigió el pie, la página Nosotros y el PDF. También se ajustó el README.
+- **El aviso** lo pidió el docente: dice que es un trabajo estudiantil con propósito educativo y suma tres puntos —uso libre y gratuito, sin publicidad ni cobros, y sin datos personales—. El texto vive en `SIN_LUCRO`, dentro de `lib/proyecto.ts`.
+- **Dónde se ve:** la tarjeta, al final de Nosotros; la versión corta, en el pie de todas las páginas.
+
 ### PDF: encabezado de la facultad y «Página X de N» (2026-10-21)
 
 Rama `feature/sprint-4-pdf-encabezado`.
@@ -560,6 +574,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-21 | Angel17jc | Corregido el nombre de la asignatura (Gestión de Proyectos de Software) y agregado el aviso de proyecto estudiantil sin fines de lucro |
 | 2026-10-21 | Angel17jc | El PDF lleva el logo de la Facivitec en cada hoja, «Página X de N» y una primera página con ficha de resultado (backend 296 pruebas) |
 | 2026-10-21 | Angel17jc | Se rechaza el modelo con todos los coeficientes en cero, en la pantalla y en la API; la API pasa a aceptar el mismo formato de número que el campo (backend 292 pruebas, frontend 161) |
 | 2026-10-21 | Angel17jc | Los campos numéricos ya no admiten letras, ni los coeficientes ni el tamaño del modelo (frontend 159 pruebas) |
