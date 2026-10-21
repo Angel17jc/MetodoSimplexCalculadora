@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-21 (todo integrado en `develop`; issue #4 cerrada)
+**Última actualización:** 2026-10-21 (todo integrado en `develop`; issue #4 cerrada; campos numéricos sin letras)
 
 ## Resumen
 
@@ -16,7 +16,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ⬜ Pendiente: móvil, accesibilidad, manual y demo | — |
 
-**Pruebas:** backend 285 ✅ · frontend 138 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 285 ✅ · frontend 159 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
@@ -336,6 +336,26 @@ Rama `feature/sprint-4-identidad-uleam`, desde `develop`.
 - **La marca de GitHub va dibujada** en `components/IconoGitHub.tsx`: lucide 1.x ya no trae iconos de marcas.
 - **La tarjeta de confirmación no usa `<dialog>`** porque jsdom no implementa `showModal()` y las pruebas no podrían abrirlo; el foco, Esc y el ciclo del tabulador se manejan en el componente.
 
+### Validación de los campos numéricos (2026-10-21)
+
+Rama `feature/sprint-4-validacion-campos`. **Solo filtra lo que se puede teclear; no cambia qué
+se acepta al resolver.**
+
+| Commit | Qué | Responsable |
+|---|---|---|
+| `feat(frontend): no dejar escribir letras en los campos numéricos` | Coeficientes, lado derecho y tamaño del modelo | Angel17jc |
+| `test(frontend): probar que los campos numéricos no admiten letras` | | Angel17jc |
+
+- **Coeficientes y lado derecho** (`CampoFraccion`): entra solo lo que puede llegar a ser un número
+  —cifras, un signo delante, punto o coma, y barra de fracción—, con `sePuedeEscribir` en
+  `features/modelo/fraccion.ts`. Se deja pasar lo que está a medias (`-`, `3.`, `3/`) porque se
+  escribe tecla a tecla.
+- **Tamaño del modelo** (`PasoTamano`): solo cifras. Un `<input type="number"> `deja escribir «e»,
+  «+», «-» y el punto decimal, así que se filtra también en `onKeyDown`.
+- **Lo que no cambió:** `esFraccionValida` sigue igual, y los valores que se pueden teclear pero no
+  valen (`3/0`, `3/`) siguen marcando la celda con su mensaje.
+- Dos pruebas escribían `abc` y `1,5,2` para provocar el error; ahora usan `3/0`, que sí se teclea.
+
 ### Estado de las issues (2026-10-21)
 
 | Issue | Qué pedía | Estado |
@@ -509,6 +529,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-21 | Angel17jc | Los campos numéricos ya no admiten letras, ni los coeficientes ni el tamaño del modelo (frontend 159 pruebas) |
 | 2026-10-21 | Angel17jc | PR #7 integrado a `develop` y comprobado; issue #4 cerrada después de repasar sus criterios sobre `develop` |
 | 2026-10-19 | AntonioMedranda10 | Laterales animados en la calculadora (cubo, carrusel y conceptos), editar el modelo desde la solución, encabezado y pie oscuros y página Nosotros (frontend 138 pruebas, Playwright 5) |
 | 2026-10-19 | Angel17jc | Identidad de la Uleam (logo y colores en el encabezado y el pie), pie con la universidad y los autores con su marca de GitHub, avisos del navegador cambiados por una tarjeta propia y PDF firmado con los autores |
