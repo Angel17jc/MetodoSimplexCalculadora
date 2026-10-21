@@ -7,6 +7,7 @@ Calculadora web del método simplex (simplex normal y Dos Fases, Max y Min) que 
 1. Lee [docs/guia-para-continuar.md](docs/guia-para-continuar.md): estado, arquitectura, decisiones y lo que falta, en orden.
 2. Revisa el **Siguiente paso** de [docs/avance.md](docs/avance.md).
 3. La lista de commits de cada sprint está en [PLAN.md](PLAN.md) §18. Síguela en orden.
+4. Si vas a tocar la interfaz, mira antes [docs/manual.md](docs/manual.md): es lo que se le prometió a quien usa la calculadora.
 
 ## Reglas del código
 
