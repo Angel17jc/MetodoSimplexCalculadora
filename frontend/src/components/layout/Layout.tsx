@@ -4,6 +4,7 @@ import { Autores, ENLACE_PIE, TITULO_PIE } from '@/components/layout/Autores.tsx
 import { EstadoApi } from '@/components/layout/EstadoApi.tsx'
 import {
   ASIGNATURA,
+  SIN_LUCRO,
   CARRERA,
   CIUDAD,
   DOCENTE,
@@ -146,7 +147,7 @@ export function Layout() {
           <div className="w-1/3 bg-uleam-verde" />
         </div>
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-white/70 sm:px-8">
-          <span>Proyecto estudiantil, sin relación oficial con la universidad.</span>
+          <span>{SIN_LUCRO.corto}</span>
           <EstadoApi />
         </div>
       </footer>
