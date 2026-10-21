@@ -16,6 +16,8 @@ Calculadora web del método simplex (simplex normal y Dos Fases, Max y Min) que 
 - **Los pasos son datos.** El motor crea dataclasses de `pasos.py` y el texto en español se escribe **solo** en `explicador.py`. Cada paso guarda su `tabla`.
 - **La tabla es inmutable:** cada operación devuelve una copia.
 - **El frontend no calcula nada:** muestra la `RespuestaResolver` de `POST /api/v1/resolver`.
+- **La tabla va como la pidió el profesor y no se cambia sin él:** columnas `Base · Cb · b(X₀) · variables`, y las holguras y excesos se llaman **H** (la misma letra para la holgura de `≤` y el exceso de `≥`).
+- **Cada validación de entrada va en los dos lados:** backend y frontend. La del backend manda, porque a la API se llega sin pasar por la pantalla; la del frontend avisa antes de enviar. Hoy son tres: nada de letras, nada de modelos con todo en cero y hasta 9 cifras por número.
 - **Límite del modelo:** 6 variables × 6 restricciones (`MAX_VARIABLES` y `MAX_RESTRICCIONES`) y **9 cifras por número** escrito (`MAX_CIFRAS`), los tres en backend y frontend. El límite de cifras es de presentación: el motor usa fracciones exactas y no tiene tope, y los números que salen de él (tablas, operaciones, resultado) no se recortan.
 - **Fuera de alcance:** Gran M, método gráfico, dual, sensibilidad y cuentas de usuario.
 - **Si cambias un esquema de la API:**
@@ -46,13 +48,16 @@ Calculadora web del método simplex (simplex normal y Dos Fases, Max y Min) que 
   ```
 
 - **Al subir trabajo:** actualiza [docs/avance.md](docs/avance.md) en un commit aparte, `docs: actualizar registro de avance`. Incluye la tabla del sprint con el responsable y el hash, el resumen, el siguiente paso y el historial.
-- **Ramas:** `feature/sprint-N-tema` desde `develop`; se integra a `develop`. `main` solo recibe `develop` al cerrar un sprint.
-- **No hagas** push, merge a `main` ni borres ramas sin que la persona lo pida.
+- **Ramas:** `feature/sprint-N-tema` desde `develop`. Se integra con **Pull Request y `gh pr merge <n> --rebase`**, para que `develop` quede lineal y sin commits de merge.
+- **Publicar es otra decisión.** `main` recibe `develop` con `--ff-only`, y **solo cuando la persona lo pide**. Las dos ramas quedan en el mismo commit.
+- **No borres ramas** sin que la persona lo pida.
 
 ## Comprobar que funciona
 
-- **Pruebas de punta a punta:** `npm run test:e2e` (en `frontend/`) levanta la API y Vite.
-- **Si hay problemas en Windows** (puertos ocupados, Playwright sin navegador), mira la §7 de la guía.
+- **Pruebas de punta a punta:** `npm run test:e2e` (en `frontend/`) levanta la API y Vite. Si los puertos 8000 o 5173 están ocupados: `PUERTO_API=8010 PUERTO_WEB=5180 npm run test:e2e`.
+- **No levantes el backend con `uvicorn --reload` en Windows:** el proceso hijo del recargador puede arrancar con el Python global —que tiene otra copia del paquete instalada— y servir código viejo. Levántalo sin `--reload` y **reinícialo a mano** cada vez que cambies el backend, o creerás que tu cambio no hizo nada.
+- **Si hay otros problemas en Windows** (Playwright sin navegador, CRLF, mypy), mira la §7 de la guía.
+- **Vercel rechaza el despliegue** si el último commit de `main` lo firma alguien sin acceso al proyecto: hoy solo Angel17jc lo tiene.
 - **Valores de control:**
 
 | Caso | Resultado esperado |
