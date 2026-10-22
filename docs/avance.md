@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-21 (Nosotros detalla el aporte de cada integrante)
+**Última actualización:** 2026-10-22 (publicado en producción: Nosotros con el aporte de cada integrante)
 
 ## Resumen
 
@@ -654,7 +654,8 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 | Etiqueta | Commit | Qué incluye |
 |---|---|---|
 | `v0.3.0` | `22b4239` | Sprints 0 a 3, desplegado en Vercel con base de datos en Neon |
-| *(sin etiqueta)* | `358b2ab` | Publicado el 2026-10-21: rediseño Grafito, revisión del profesor, validaciones, PDF con encabezado de la facultad y documentación. **Es lo que será `v1.0.0`** |
+| *(sin etiqueta)* | `e3f0c7a` | Publicado el 2026-10-22: Nosotros detalla lo que hizo cada integrante, y el README al día. **Es lo que será `v1.0.0`** |
+| *(sin etiqueta)* | `358b2ab` | Publicado el 2026-10-21: rediseño Grafito, revisión del profesor, validaciones, PDF con encabezado de la facultad y documentación |
 
 ---
 
@@ -662,6 +663,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-22 | Angel17jc | **Publicado en producción** (`e3f0c7a`): Nosotros con el aporte detallado de cada integrante; comprobado sobre el sitio real |
 | 2026-10-21 | Angel17jc | Nosotros detalla lo que hizo cada integrante: la tarjeta se estira al voltearla y lista entre 11 y 12 puntos por persona |
 | 2026-10-21 | Angel17jc | **Publicado en producción:** 38 commits de `develop` a `main`, verificado sobre el sitio real |
 | 2026-10-21 | Angel17jc | Documentación al día: README, guía para continuar, PLAN.md y un manual de uso nuevo para estudiantes y docentes |
