@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-22 (publicado en producción: Nosotros con el aporte de cada integrante)
+**Última actualización:** 2026-10-25 (corregido «Cj fi» en el PDF; descartada la rama `feature/sprint-4-columnas-tabla`)
 
 ## Resumen
 
@@ -16,11 +16,11 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | 🔄 En curso: hecho el rediseño, la revisión del profesor, las validaciones, el PDF y la documentación; faltan el guion de la demo y `v1.0.0` | `develop` |
 
-**Pruebas:** backend 311 ✅ · frontend 178 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 312 ✅ · frontend 178 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** escribir el guion de la demo (`docs/demo.md`) y poner la etiqueta `v1.0.0`. Con eso se cierra el Sprint 4. Pendiente aparte: dar acceso a AntonioMedranda10 en Vercel y decidir qué pasa con `feature/sprint-4-columnas-tabla`
+**Siguiente paso:** escribir el guion de la demo (`docs/demo.md`) y poner la etiqueta `v1.0.0`. Con eso se cierra el Sprint 4. Pendiente aparte: dar acceso a AntonioMedranda10 en Vercel
 
 ---
 
@@ -534,8 +534,15 @@ Los tres son de presentación: el algoritmo no cambia. Hechos en `feature/sprint
 | `fix(backend): comprobar la fracción exacta sobre el atributo, no sobre model_dump` | No es de la tabla: pydantic 2.14 rompió esa prueba y dejaba el CI en rojo | Angel17jc | `a83b797` |
 
 - **Sobre la letra H:** en el modelo la misma letra nombra la holgura de las `≤` y el exceso de las `≥` (el exceso lleva −1). Las dos pasaron a `H`. Si el profesor quiere que el exceso siga siendo `S`, hay que separarlos y eso sí cambia la numeración.
-- **⚠️ La rama `feature/sprint-4-columnas-tabla` (Yeiker-Lopez) choca con esto.** Movía `b` al final de la tabla, que era una suposición de lo que el profesor quiso decir; ahora él aclaró que el cambio era `Base` antes que `Cb`. Hay que decidir si se descarta o si además se mueve `b`; toca los mismos archivos.
+- **La rama `feature/sprint-4-columnas-tabla` (Yeiker-Lopez) se descartó y se borró** el 2026-10-25, en local y en GitHub. Movía `b` al final de la tabla, una suposición anterior a la aclaración del profesor. Solo se rescató su corrección de «Cj fi» (tabla siguiente).
 - **Lo que falta:** saber qué más hay que agregar. Se le mandaron preguntas concretas (columna de razón, fila `Zj` aparte, nombre de cada fila y cómo titular la fila Z).
+
+**Corrección rescatada** (rama `feature/sprint-4-flecha-cj-pdf`, desde `develop`): la fila Cj del PDF decía «Cj fi», porque Helvetica no trae «→».
+
+| Commit | Qué | Responsable | Hash |
+|---|---|---|---|
+| `fix(exportacion): cambiar la flecha de Cj que la fuente del PDF no tiene` | Ahora dice «Cj ->» | Yeiker-Lopez | `995582c` |
+| `test(exportacion): probar que la fila Cj del PDF no usa la flecha` | | Yeiker-Lopez | `c00d66f` |
 
 ### Mejoras de interfaz (2026-10-13)
 
@@ -642,9 +649,9 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 ### Tareas del equipo (no son de programar)
 
 - [ ] **Invitar a AntonioMedranda10 al proyecto de Vercel** (Settings → Members): sin eso sus commits no generan vista previa ni despliegan.
-- [ ] Decidir qué pasa con la rama `feature/sprint-4-columnas-tabla`: movía `b` al final de la tabla, antes de que el profesor aclarara que lo suyo era `Base` antes que `Cb`.
 - [ ] Borrar en GitHub las ramas ya integradas (se fusionaron con rebase, así que Git no las marca como fusionadas).
 - [ ] Acta del proyecto: hay un borrador en Word en la carpeta del proyecto (no está en el repositorio).
+- [x] ~~Decidir qué pasa con la rama `feature/sprint-4-columnas-tabla`~~: descartada y borrada el 2026-10-25; solo se rescató la corrección de «Cj fi» del PDF.
 - [x] ~~Meter el ejemplo del profesor en la calculadora de referencia~~: hecho el 2026-10-13, coincide tabla por tabla.
 - [x] ~~Abrir un PDF exportado y revisarlo~~: revisado el 2026-10-21, con el encabezado de la facultad.
 - [x] ~~Confirmar con el profesor el límite de 6 × 6 y la numeración~~: confirmado; además aprobó el límite de 9 cifras.
@@ -663,6 +670,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-25 | Yeiker-Lopez | Descartada y borrada `feature/sprint-4-columnas-tabla`; de ella se rescató la corrección de «Cj fi» en el PDF, en `feature/sprint-4-flecha-cj-pdf` (backend 312 pruebas) |
 | 2026-10-22 | Angel17jc | **Publicado en producción** (`e3f0c7a`): Nosotros con el aporte detallado de cada integrante; comprobado sobre el sitio real |
 | 2026-10-21 | Angel17jc | Nosotros detalla lo que hizo cada integrante: la tarjeta se estira al voltearla y lista entre 11 y 12 puntos por persona |
 | 2026-10-21 | Angel17jc | **Publicado en producción:** 38 commits de `develop` a `main`, verificado sobre el sitio real |
