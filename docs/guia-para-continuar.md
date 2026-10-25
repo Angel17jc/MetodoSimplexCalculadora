@@ -23,7 +23,7 @@ Lee en este orden:
 | 3 · Exportar e importar | ✅ Completo |
 | 4 · Entrega | 🔄 En curso: queda el guion de la demo y la etiqueta `v1.0.0` (ver §6) |
 
-**Pruebas:** backend 311 · frontend 177 · punta a punta (Playwright) 5. Todas pasan y GitHub Actions
+**Pruebas:** backend 312 · frontend 178 · punta a punta (Playwright) 5. Todas pasan y GitHub Actions
 está en verde.
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> (Vercel desde `main` + Neon).
@@ -282,9 +282,8 @@ Los sprints 0 a 3 están cerrados. Esto es lo que queda del **Sprint 4 · Entreg
 
 - [ ] Invitar a **AntonioMedranda10** al proyecto de Vercel (Settings → Members). Sin eso sus
       commits no generan vista previa ni despliegan.
-- [ ] Decidir qué pasa con la rama `feature/sprint-4-columnas-tabla`: movía `b` al final de la
-      tabla, que fue una interpretación de lo que pidió el profesor **antes** de que él aclarara
-      que lo suyo era `Base` antes que `Cb`. Hoy choca con lo que está en `develop`.
+- [x] ~~Decidir qué pasa con la rama `feature/sprint-4-columnas-tabla`~~: descartada y borrada el
+      2026-10-25. Solo se rescató su corrección de «Cj fi» en el PDF.
 - [ ] Borrar las ramas ya integradas en GitHub (se fusionaron con rebase, así que Git no las marca
       como fusionadas).
 - [ ] Acta del proyecto: hay un borrador en Word en la carpeta del proyecto (no está en el
