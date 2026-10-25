@@ -201,6 +201,20 @@ def test_la_tabla_empieza_por_base_y_despues_cb() -> None:
     assert primera._cellvalues[-1][:2] == ["Wj - Cj", ""]
 
 
+def test_la_fila_cj_no_usa_la_flecha_que_la_fuente_no_tiene() -> None:
+    elementos = elementos_del_pdf(archivo_de(PROFESOR))
+    primera = next(
+        hijo
+        for elemento in elementos
+        if isinstance(elemento, KeepTogether)
+        for hijo in elemento._content
+        if isinstance(hijo, Table)
+    )
+
+    # Helvetica no trae «→»: sin cambiarla, el PDF mostraba «Cj fi».
+    assert primera._cellvalues[0][1] == "Cj ->"
+
+
 class LienzoDePrueba:
     """Anota lo que se le manda dibujar, para revisar el encabezado y el pie sin abrir el PDF."""
 
