@@ -93,7 +93,7 @@ describe('navegación', () => {
     )
     expect(screen.getByRole('link', { name: /Yeiker López Pachay/ })).toHaveAttribute(
       'href',
-      'https://github.com/Yeiker-Lopez',
+      'https://github.com/YeikerLopez',
     )
   })
 

@@ -80,7 +80,7 @@ export const AUTORES: Autor[] = [
   {
     nombre: 'Yeiker López Pachay',
     nombreCompleto: 'Yeiker Alexander López Pachay',
-    usuario: 'Yeiker-Lopez',
+    usuario: 'YeikerLopez',
     rol: 'Motor simplex y frontend',
     resumen: 'Programó el motor del simplex normal y la primera versión de la calculadora.',
     aportes: [
