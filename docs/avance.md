@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-22 (publicado en producción: Nosotros con el aporte de cada integrante)
+**Última actualización:** 2026-10-25 (el pie y Nosotros enlazan la cuenta personal de GitHub de Yeiker)
 
 ## Resumen
 
@@ -663,6 +663,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-10-25 | YeikerLopez | El pie de página y Nosotros enlazan la cuenta personal de GitHub de Yeiker (`YeikerLopez`, `8e13ad3`); `Yeiker-Lopez` es su cuenta institucional, con la que hizo los commits del Sprint 1 |
 | 2026-10-22 | Angel17jc | **Publicado en producción** (`e3f0c7a`): Nosotros con el aporte detallado de cada integrante; comprobado sobre el sitio real |
 | 2026-10-21 | Angel17jc | Nosotros detalla lo que hizo cada integrante: la tarjeta se estira al voltearla y lista entre 11 y 12 puntos por persona |
 | 2026-10-21 | Angel17jc | **Publicado en producción:** 38 commits de `develop` a `main`, verificado sobre el sitio real |
