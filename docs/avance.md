@@ -680,7 +680,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 | Etiqueta | Commit | Qué incluye |
 |---|---|---|
 | `v0.3.0` | `22b4239` | Sprints 0 a 3, desplegado en Vercel con base de datos en Neon |
-| `v1.0.0` | *(se anota al etiquetar)* | Publicado el 2026-11-01: **la entrega**. Simplex normal y Dos Fases paso a paso, PDF, exportar e importar, compartir por enlace, rediseño Grafito, la tabla como la pidió el profesor y las validaciones |
+| `v1.0.0` | `70b99fc` | Publicado el 2026-11-01: **la entrega**. Simplex normal y Dos Fases paso a paso, PDF, exportar e importar, compartir por enlace, rediseño Grafito, la tabla como la pidió el profesor y las validaciones |
 | *(sin etiqueta)* | `e3f0c7a` | Publicado el 2026-10-22: Nosotros detalla lo que hizo cada integrante, y el README al día |
 | *(sin etiqueta)* | `358b2ab` | Publicado el 2026-10-21: rediseño Grafito, revisión del profesor, validaciones, PDF con encabezado de la facultad y documentación |
 
