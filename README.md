@@ -18,7 +18,7 @@ Calculadora web del **método simplex** (simplex normal y **Dos Fases**) para **
 | 3 · Exportar e importar | ✅ Completado |
 | 4 · Entrega | ✅ Completado (2026-11-01) |
 
-**Versión publicada:** `v1.0.0` · **Pruebas:** backend 312 · frontend 178 · punta a punta (Playwright) 5. Todas en verde.
+**Versión publicada:** `v1.0.0` · **Pruebas:** backend 310 · frontend 185 · punta a punta (Playwright) 5. Todas en verde.
 
 ¿Vas a continuar el proyecto? Empieza por **[docs/guia-para-continuar.md](docs/guia-para-continuar.md)**. El detalle de cada paso, quién lo hizo y su commit está en **[docs/avance.md](docs/avance.md)**.
 

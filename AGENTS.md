@@ -19,6 +19,9 @@ Calculadora web del método simplex (simplex normal y Dos Fases, Max y Min) que 
 - **La tabla va como la pidió el profesor y no se cambia sin él:** columnas `Base · Cb · b(X₀) · variables`, y las holguras y excesos se llaman **H** (la misma letra para la holgura de `≤` y el exceso de `≥`).
 - **Cada validación de entrada va en los dos lados:** backend y frontend. La del backend manda, porque a la API se llega sin pasar por la pantalla; la del frontend avisa antes de enviar. Hoy son tres: nada de letras, nada de modelos con todo en cero y hasta 9 cifras por número.
 - **Límite del modelo:** 6 variables × 6 restricciones (`MAX_VARIABLES` y `MAX_RESTRICCIONES`) y **9 cifras por número** escrito (`MAX_CIFRAS`), los tres en backend y frontend. El límite de cifras es de presentación: el motor usa fracciones exactas y no tiene tope, y los números que salen de él (tablas, operaciones, resultado) no se recortan.
+- **Los números que salen del motor son enormes de verdad.** Con 6×6 y fracciones de 9 cifras se han visto numeradores de 633 cifras. En el frontend eso **no se puede convertir con `Number()`** (por encima de 308 cifras es `Infinity` y la pantalla decía «NaN»): la vista decimal va con `BigInt` en `features/modelo/fraccion.ts`.
+- **Afirmar algo de más también es un error.** «Óptimos múltiples» solo se anuncia cuando al entrar esa columna la solución **se mueve** (razón mínima > 0, o columna sin valores positivos). Con la tabla degenerada entra valiendo 0 y es el mismo punto con otra base: ahí no se dice nada.
+- **Un enlace compartido no guarda el desarrollo si pasa de `LIMITE_DESARROLLO_BYTES`:** se guarda el problema y se vuelve a resolver al abrirlo. Un 6×6 puede ocupar más de 1 MB por fila y llenaría el plan gratuito.
 - **Fuera de alcance:** Gran M, método gráfico, dual, sensibilidad y cuentas de usuario.
 - **Si cambias un esquema de la API:**
   1. Regenera el contrato con `python -m app.scripts.exportar_openapi` (en `backend/`).

@@ -16,7 +16,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ✅ Completado (2026-11-01): rediseño, revisión del profesor, validaciones, PDF, documentación, guion de la demo y `v1.0.0` | `develop` y `main` |
 
-**Pruebas:** backend 312 ✅ · frontend 178 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 310 ✅ · frontend 185 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
