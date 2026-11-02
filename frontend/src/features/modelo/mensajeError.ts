@@ -7,6 +7,9 @@ interface ErrorValidacion {
 
 /** Texto para el usuario a partir del error de /resolver. */
 export function mensajeError(error: unknown): string {
+  if (error instanceof DOMException && error.name === 'TimeoutError') {
+    return 'La API tardó demasiado en responder. Revisa tu conexión y vuelve a intentarlo.'
+  }
   if (!(error instanceof ErrorApi)) {
     return 'No se pudo conectar con la API. Revisa que el backend esté encendido.'
   }
