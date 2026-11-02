@@ -23,7 +23,7 @@ Lee en este orden:
 | 3 · Exportar e importar | ✅ Completo |
 | 4 · Entrega | ✅ Completo (2026-11-01): publicado y etiquetado `v1.0.0` |
 
-**Pruebas:** backend 312 · frontend 178 · punta a punta (Playwright) 5. Todas pasan y GitHub Actions
+**Pruebas:** backend 310 · frontend 185 · punta a punta (Playwright) 5. Todas pasan y GitHub Actions
 está en verde.
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> (Vercel desde `main` + Neon).
