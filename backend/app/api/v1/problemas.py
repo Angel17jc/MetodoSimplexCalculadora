@@ -46,16 +46,18 @@ def guardar_problema(datos: GuardarProblema, sesion: Sesion) -> ProblemaGuardado
 )
 def obtener_problema(slug: str, sesion: Sesion) -> ProblemaGuardado:
     registro = repositorio.obtener_por_slug(sesion, slug)
-    solucion = repositorio.ultima_solucion(registro) if registro else None
-    if registro is None or solucion is None:
+    if registro is None or not repositorio.tiene_solucion(registro):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="No encontramos ese problema: revisa el enlace",
         )
+    problema = repositorio.a_problema(registro)
+    # Los desarrollos grandes no se guardan enteros: se rehacen aquí, que cuesta milisegundos.
+    solucion = repositorio.ultima_solucion(registro) or resolver_problema(problema)
     return ProblemaGuardado(
         slug=registro.slug_publico,
         titulo=registro.titulo,
         creado_en=registro.creado_en,
-        problema=repositorio.a_problema(registro),
+        problema=problema,
         solucion=solucion,
     )

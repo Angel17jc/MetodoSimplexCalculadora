@@ -1,7 +1,9 @@
 """Guarda un problema con su desarrollo y lo vuelve a leer por su enlace."""
 
+import json
 import secrets
 
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,6 +14,13 @@ from app.schemas.solucion import RespuestaResolver
 # Cambia cuando el motor cambia: permite volver a resolver lo guardado si hace falta.
 VERSION_MOTOR = "0.1.0"
 BYTES_DEL_SLUG = 8
+
+# Un desarrollo de 6×6 puede pasar de 1 MB; guardarlo entero llena el gigabyte del plan gratuito
+# en unos mil enlaces y deja a toda la clase sin «Compartir enlace». Pasado este tamaño se guarda
+# solo la marca: el problema sí queda guardado y el desarrollo se vuelve a resolver al abrirlo,
+# que cuesta milisegundos.
+LIMITE_DESARROLLO_BYTES = 200_000
+SIN_DESARROLLO = {"desarrollo_guardado": False}
 
 
 def nuevo_slug() -> str:
@@ -44,7 +53,7 @@ def guardar(
                 clasificacion=solucion.clasificacion.tipo,
                 valor_optimo=str(solucion.resultado.z) if solucion.resultado else None,
                 num_pasos=len(solucion.pasos),
-                resultado=solucion.model_dump(mode="json"),
+                resultado=_desarrollo_para_guardar(solucion),
                 version_motor=VERSION_MOTOR,
             )
         ],
@@ -53,6 +62,14 @@ def guardar(
     sesion.commit()
     sesion.refresh(registro)
     return registro
+
+
+def _desarrollo_para_guardar(solucion: RespuestaResolver) -> dict[str, object]:
+    """El desarrollo completo, o solo la marca si ocupa demasiado."""
+    desarrollo: dict[str, object] = solucion.model_dump(mode="json")
+    if len(json.dumps(desarrollo)) > LIMITE_DESARROLLO_BYTES:
+        return dict(SIN_DESARROLLO)
+    return desarrollo
 
 
 def obtener_por_slug(sesion: Session, slug: str) -> ProblemaDB | None:
@@ -76,9 +93,21 @@ def a_problema(registro: ProblemaDB) -> Problema:
     )
 
 
+def tiene_solucion(registro: ProblemaDB) -> bool:
+    """Si se guardó alguna solución para este problema."""
+    return bool(registro.soluciones)
+
+
 def ultima_solucion(registro: ProblemaDB) -> RespuestaResolver | None:
-    """Desarrollo guardado más reciente, tal como lo devolvió /resolver."""
+    """Desarrollo guardado más reciente, tal como lo devolvió /resolver.
+
+    Devuelve `None` si no se guardó por tamaño, o si lo guardado ya no encaja con el esquema de
+    hoy: en los dos casos quien llama lo vuelve a resolver desde el problema, en vez de dar 500.
+    """
     if not registro.soluciones:
         return None
     reciente = max(registro.soluciones, key=lambda solucion: solucion.creado_en)
-    return RespuestaResolver.model_validate(reciente.resultado)
+    try:
+        return RespuestaResolver.model_validate(reciente.resultado)
+    except ValidationError:
+        return None
