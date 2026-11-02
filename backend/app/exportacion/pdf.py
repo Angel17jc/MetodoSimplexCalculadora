@@ -85,9 +85,6 @@ ESTILO_SUBTITULO = ParagraphStyle(
     textColor=AZUL,
 )
 ESTILO_TEXTO = ParagraphStyle("TextoSimplex", parent=_base["BodyText"], fontSize=9.5, leading=13)
-ESTILO_SUAVE = ParagraphStyle(
-    "SuaveSimplex", parent=ESTILO_TEXTO, textColor=colors.HexColor("#56655F")
-)
 ESTILO_MONO = ParagraphStyle(
     "MonoSimplex", parent=ESTILO_TEXTO, fontName="Courier", fontSize=9, leading=12
 )

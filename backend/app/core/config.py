@@ -8,7 +8,6 @@ class Configuracion(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    entorno: str = "desarrollo"
     # Opcional: sin DATABASE_URL la app funciona sin base de datos.
     database_url: str | None = None
     # Lista JSON, por ejemplo: CORS_ORIGENES='["http://localhost:5173"]'

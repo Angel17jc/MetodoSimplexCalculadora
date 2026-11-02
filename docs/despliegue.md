@@ -42,7 +42,6 @@ cp .env.example .env
 Editar `.env`:
 
 ```dotenv
-ENTORNO=produccion
 WEB_PORT=80
 
 # Solo si se usa base de datos:

@@ -86,7 +86,6 @@ En Vercel: **Settings → Environment Variables** y agregar, para *Production* y
 | Nombre | Valor |
 |---|---|
 | `DATABASE_URL` | la cadena **con pooler** del paso 2 |
-| `ENTORNO` | `produccion` |
 
 Después, **Deployments → … → Redeploy** para que tome las variables.
 

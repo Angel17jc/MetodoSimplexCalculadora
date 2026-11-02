@@ -83,7 +83,6 @@ Guarda esa cadena: la vas a pegar en Render (o en Vercel).
 
    | Nombre | Valor |
    |---|---|
-   | `ENTORNO` | `produccion` |
    | `DATABASE_URL` | la cadena de Neon (solo si hiciste el paso 1) |
    | `CORS_ORIGENES` | `["https://simplex-web.onrender.com"]` (la URL del frontend; se completa en el paso 4) |
 
