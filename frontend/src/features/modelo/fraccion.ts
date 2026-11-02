@@ -64,9 +64,30 @@ export function mostrarFraccion(valor: string): string {
   return valor.replace('-', '−')
 }
 
-/** Fracción como decimal con hasta 4 cifras: 25/2 → 12.5, 1/3 → 0.3333, −1/6 → −0.1667. */
+const DECIMALES = 4
+
+/**
+ * Fracción como decimal con hasta 4 cifras: 25/2 → 12.5, 1/3 → 0.3333, −1/6 → −0.1667.
+ *
+ * Va con BigInt y no con `Number` porque el motor produce fracciones exactas enormes: con 6×6 y
+ * coeficientes de 9 cifras se han visto numeradores de 633 cifras, y `Number` de un entero de
+ * más de 308 cifras es `Infinity`, así que la pantalla mostraba «NaN».
+ */
 export function aDecimal(valor: string): string {
-  const [numerador, denominador = '1'] = valor.split('/')
-  const decimal = Number((Number(numerador) / Number(denominador)).toFixed(4))
-  return mostrarFraccion(String(Object.is(decimal, -0) ? 0 : decimal))
+  const partes = valor.match(/^([+-]?\d+)(?:\/(\d+))?$/)
+  if (!partes) return mostrarFraccion(valor)
+  const denominador = BigInt(partes[2] ?? '1')
+  if (denominador === 0n) return mostrarFraccion(valor)
+
+  const numerador = BigInt(partes[1])
+  const negativo = numerador < 0n
+  const absoluto = negativo ? -numerador : numerador
+  const escala = 10n ** BigInt(DECIMALES)
+  // Al más cercano, con el medio hacia arriba, sobre el valor absoluto.
+  const escalado = (absoluto * escala * 2n + denominador) / (denominador * 2n)
+  if (escalado === 0n) return '0'
+
+  const decimales = (escalado % escala).toString().padStart(DECIMALES, '0').replace(/0+$/, '')
+  const texto = decimales ? `${escalado / escala}.${decimales}` : `${escalado / escala}`
+  return mostrarFraccion(negativo ? `-${texto}` : texto)
 }
