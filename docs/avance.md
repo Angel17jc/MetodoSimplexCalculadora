@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-11-02 (auditoría de QA: seis arreglos sobre `v1.0.0`)
+**Última actualización:** 2026-11-02 (publicados en producción los seis arreglos de la auditoría)
 
 ## Resumen
 
@@ -20,7 +20,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** publicar en `main` los arreglos de la auditoría. Después, nada pendiente para entregar. Los cuatro sprints están cerrados y `v1.0.0` está publicada. Queda, cuando el equipo quiera: ensayar la demo con el guion de [demo.md](demo.md), dar acceso en Vercel a AntonioMedranda10 y a YeikerLopez, y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
+**Siguiente paso:** nada pendiente para entregar. Los cuatro sprints están cerrados y `v1.0.0` está publicada. Queda, cuando el equipo quiera: ensayar la demo con el guion de [demo.md](demo.md), dar acceso en Vercel a AntonioMedranda10 y a YeikerLopez, y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
 
 ---
 
@@ -458,6 +458,18 @@ múltiples y, comprobando la cara óptima variable por variable, **ninguno** ten
 una solución. Las dos pruebas que ya existían (caso 8 y la de `reglas.py`) siguen pasando porque
 su razón mínima es 3.
 
+**Publicado en producción el 2026-11-02** (`2edeaa0`) y comprobado sobre el sitio real, no
+sobre el informe de Vercel:
+
+| Comprobación | Resultado |
+|---|---|
+| Región factible de un solo punto | `optimo` (antes anunciaba óptimos múltiples) |
+| Ejemplo del profesor | Z = 8375/2 en 0,33 s |
+| Óptimos múltiples de verdad (caso 8) | los sigue anunciando |
+| Enlace de un desarrollo de 831 pasos | guardar 1,8 s · abrir 0,7 s · devuelve los 831 pasos |
+| PDF del peor caso | 200 en 7,6 s · 1,91 MB |
+| Archivos con hash | `public, max-age=31536000, immutable`, más `nosniff`, `SAMEORIGIN` y `Referrer-Policy` |
+
 **Pendiente de la auditoría, no bloquea:** regla de *rate limit* en Vercel Firewall (es
 configuración del panel, no código), dividir el bundle con `React.lazy` para que KaTeX no viaje en
 la primera carga, y los detalles menores de accesibilidad y de carrera entre mutaciones.
@@ -721,6 +733,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-11-02 | Angel17jc | **Publicados en producción** (`2edeaa0`) los seis arreglos de la auditoría, verificados sobre el sitio real |
 | 2026-11-02 | Angel17jc | **Auditoría de QA** sobre `v1.0.0`: seis arreglos (óptimos múltiples falsos, red de seguridad del navegador, `NaN` en decimales, enlaces que llenaban la base, rendimiento y código muerto). Backend 310, frontend 185, punta a punta 5 |
 | 2026-11-01 | Angel17jc | **Sprint 4 cerrado y `v1.0.0` publicada:** guion de la demo, documentación al día y limpieza de las 22 ramas ya integradas |
 | 2026-11-01 | Angel17jc | **Publicado en producción** (`118102e`): los dos arreglos de Yeiker —la flecha de Cj del PDF y su cuenta de GitHub—, comprobados sobre el sitio real |
