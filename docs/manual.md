@@ -100,7 +100,7 @@ Los problemas que resuelves quedan en **Historial**, guardados solo en tu navega
 |---|---|
 | **Simplex normal** | Cuando todas las restricciones son `≤` con lado derecho ≥ 0 |
 | **Dos Fases** | Cuando hay alguna `≥` o `=`. Hace la Fase 1 con `Max W = −ΣA` y después la Fase 2 |
-| **Óptimos múltiples** | Lo avisa cuando una variable no básica queda con 0 en la fila Z |
+| **Óptimos múltiples** | Lo avisa cuando una variable no básica queda con 0 en la fila Z **y al entrar movería la solución**. Si la tabla es degenerada entraría valiendo 0 —otra base del mismo punto—, y entonces no lo anuncia |
 | **No acotado** | Lo detecta y explica por qué |
 | **Infactible** | Lo detecta al terminar la Fase 1 con artificiales en la base |
 | **Lado derecho negativo** | Multiplica la fila por −1 y voltea el signo, y lo explica |

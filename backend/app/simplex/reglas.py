@@ -154,14 +154,31 @@ def elegir_variable_sale(
     return Salida(fila=empatadas[0], razon=menor, empatadas=empatadas)
 
 
-def columnas_con_optimos_multiples(tabla: Tabla) -> tuple[int, ...]:
-    """En la tabla óptima, las variables no básicas con 0 en la fila Z.
+def entrar_mueve_la_solucion(tabla: Tabla, columna: int) -> bool:
+    """Si esa columna entrara a la base, ¿cambiaría la solución, o solo la base?
 
-    Si alguna entrara a la base, Z no cambiaría: hay otra solución con el mismo valor óptimo.
-    Las artificiales no cuentan.
+    Con la tabla degenerada (algún b en 0) la menor razón es 0: la variable entra valiendo 0, se
+    obtiene **otra base del mismo punto** y la solución no se mueve. Si la columna no tiene ningún
+    valor > 0, la variable crece sin límite sin cambiar Z: la cara óptima es infinita.
+    """
+    razones = prueba_razon(tabla, columna)
+    if es_no_acotado(razones):
+        return True
+    return min(razon.resultado for razon in razones if razon.resultado is not None) > 0
+
+
+def columnas_con_optimos_multiples(tabla: Tabla) -> tuple[int, ...]:
+    """En la tabla óptima, las no básicas con 0 en la fila Z que dan **otra** solución.
+
+    Tener 0 en la fila Z no basta: es la condición para que Z no cambie, no para que haya otra
+    solución. Con una tabla degenerada entra valiendo 0 y el punto es el mismo, así que afirmarlo
+    sería falso. Las artificiales no cuentan.
     """
     return tuple(
         columna
         for columna, (nombre, valor) in enumerate(zip(tabla.columnas, tabla.fila_z, strict=True))
-        if valor == 0 and nombre not in tabla.base and not nombre.startswith("A")
+        if valor == 0
+        and nombre not in tabla.base
+        and not nombre.startswith("A")
+        and entrar_mueve_la_solucion(tabla, columna)
     )
