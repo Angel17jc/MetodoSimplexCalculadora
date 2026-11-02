@@ -16,9 +16,9 @@ Calculadora web del **método simplex** (simplex normal y **Dos Fases**) para **
 | 1 · Simplex normal | ✅ Completado |
 | 2 · Dos Fases | ✅ Completado |
 | 3 · Exportar e importar | ✅ Completado |
-| 4 · Entrega | 🔄 En curso: faltan el guion de la demo y la etiqueta `v1.0.0` |
+| 4 · Entrega | ✅ Completado (2026-11-01) |
 
-**Pruebas:** backend 312 · frontend 178 · punta a punta (Playwright) 5. Todas en verde.
+**Versión publicada:** `v1.0.0` · **Pruebas:** backend 312 · frontend 178 · punta a punta (Playwright) 5. Todas en verde.
 
 ¿Vas a continuar el proyecto? Empieza por **[docs/guia-para-continuar.md](docs/guia-para-continuar.md)**. El detalle de cada paso, quién lo hizo y su commit está en **[docs/avance.md](docs/avance.md)**.
 
@@ -201,6 +201,7 @@ Todo cuelga de `/api/v1`. Documentación interactiva en `/api/v1/docs`.
 | [docs/guia-para-continuar.md](docs/guia-para-continuar.md) | **Empieza aquí si retomas el proyecto:** estado, arquitectura, decisiones y lo que falta |
 | [docs/avance.md](docs/avance.md) | Qué se hizo, quién y en qué commit; el registro vivo |
 | [docs/manual.md](docs/manual.md) | Manual de uso de la calculadora, para estudiantes y docentes |
+| [docs/demo.md](docs/demo.md) | Guion de la sustentación: qué mostrar, quién lo dice y el plan B |
 | [docs/algoritmo.md](docs/algoritmo.md) | De dónde sale el algoritmo y en qué archivo está cada regla |
 | [PLAN.md](PLAN.md) | Alcance, algoritmo, arquitectura, sprints y plan de commits |
 | [AGENTS.md](AGENTS.md) | Reglas del repositorio para asistentes de IA (Claude Code lo lee desde `CLAUDE.md`) |
