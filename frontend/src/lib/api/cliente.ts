@@ -10,7 +10,14 @@ export type TablaSimplex = components['schemas']['TablaSimplex']
 export type Resaltado = components['schemas']['Resaltado']
 
 // En desarrollo Vite reenvía /api al backend; en producción lo hace Nginx.
-const URL_BASE: string = import.meta.env.VITE_API_URL ?? '/api/v1'
+const URL_BASE: string = import.meta.env.VITE_API_URL || '/api/v1'
+
+/**
+ * Tiempo máximo de espera. Sin él, una red que acepta la conexión y no responde —lo normal en el
+ * wifi de un aula— deja el botón en «Resolviendo…» para siempre y obliga a recargar perdiendo el
+ * modelo escrito. Veinte segundos son de sobra: el peor caso medido en producción son 8.
+ */
+const ESPERA_MAXIMA_MS = 20_000
 
 export class ErrorApi extends Error {
   readonly estado: number
@@ -26,6 +33,7 @@ export class ErrorApi extends Error {
 
 async function solicitar<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   const respuesta = await fetch(`${URL_BASE}${ruta}`, {
+    signal: AbortSignal.timeout(ESPERA_MAXIMA_MS),
     ...opciones,
     headers: { 'Content-Type': 'application/json', ...opciones.headers },
   })
@@ -53,6 +61,7 @@ async function descargar(ruta: string, cuerpo: unknown, porDefecto: string): Pro
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(cuerpo),
+    signal: AbortSignal.timeout(ESPERA_MAXIMA_MS),
   })
 
   if (!respuesta.ok) {
