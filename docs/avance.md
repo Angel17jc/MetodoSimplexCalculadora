@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-11-01 (**Sprint 4 cerrado**: guion de la demo y versión `v1.0.0`)
+**Última actualización:** 2026-11-02 (auditoría de QA: seis arreglos sobre `v1.0.0`)
 
 ## Resumen
 
@@ -20,7 +20,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** nada pendiente para entregar. Los cuatro sprints están cerrados y `v1.0.0` está publicada. Queda, cuando el equipo quiera: ensayar la demo con el guion de [demo.md](demo.md), dar acceso en Vercel a AntonioMedranda10 y a YeikerLopez, y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
+**Siguiente paso:** publicar en `main` los arreglos de la auditoría. Después, nada pendiente para entregar. Los cuatro sprints están cerrados y `v1.0.0` está publicada. Queda, cuando el equipo quiera: ensayar la demo con el guion de [demo.md](demo.md), dar acceso en Vercel a AntonioMedranda10 y a YeikerLopez, y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
 
 ---
 
@@ -431,6 +431,37 @@ se acepta al resolver.**
   valen (`3/0`, `3/`) siguen marcando la celda con su mensaje.
 - Dos pruebas escribían `abc` y `1,5,2` para provocar el error; ahora usan `3/0`, que sí se teclea.
 
+### Auditoría de QA sobre la versión publicada (2026-11-02)
+
+Rama `feature/sprint-5-auditoria`. Se auditó todo el código con cinco revisiones en paralelo
+—seguridad, carga, robustez del frontend, código muerto y corrección del motor— pensando en un
+aula de ~50 estudiantes usándola a la vez. **El motor salió limpio:** ~10 800 modelos comparados
+contra SciPy y contra un simplex exacto escrito aparte, sin una sola discrepancia. Lo que se
+arregló fue lo que la aplicación *decía* y lo que la rodea.
+
+| Commit | Qué | Gravedad |
+|---|---|---|
+| `fix(simplex): anunciar óptimos múltiples solo cuando la solución cambia de verdad` | Decía «hay más de una solución óptima» en modelos con **un solo punto** factible, en el 10–22 % de las veces que lo afirmaba | Alta |
+| `fix(frontend): poner tiempo límite a las peticiones y pantalla de error en español` | Sin tiempo límite, una red colgada dejaba «Resolviendo…» para siempre y al recargar se perdía el modelo escrito; sin `errorElement`, un fallo mostraba la pantalla de React Router en inglés y sin menú | Alta |
+| `fix(frontend): calcular los decimales con BigInt para que no salga NaN` | Con fracciones de 9 cifras el motor genera numeradores de 633 cifras; `Number()` los convertía en `Infinity` y «Ver decimales» mostraba `NaN` | Alta |
+| `fix(db): no guardar el desarrollo entero cuando ocupa demasiado` | Una fila podía ocupar más de 1 MB: ~1100 enlaces llenaban el gigabyte gratuito de Neon y dejaban a toda la clase sin «Compartir enlace». Ahora se rehace al abrir | Alta |
+| `perf: declarar maxDuration, cachear los archivos con hash y espaciar el sondeo de /health` | El PDF más pesado tarda 7,5 s y no había `maxDuration`; los archivos con hash se revalidaban en cada carga; `/health` se sondeaba cada 30 s (~6000 invocaciones por hora de clase) | Media |
+| `refactor: quitar el código y las dependencias que ya no usa nadie` | `utils.ts`, `ESTILO_SUAVE`, `CIUDAD`, `a_decimal`, la variable `ENTORNO` (que no la leía nadie) y tres dependencias de andamiaje | Baja |
+
+**Carga medida contra producción**, no estimada: 50 «Resolver» a la vez → 50/50 OK, mediana
+1,86 s, p95 3,08 s; 150 peticiones en 32 s → 150/150 OK; una petición en caliente, 0,35 s. El peor
+caso posible (Klee-Minty 6×6, 831 pasos) responde en 0,9 s y su PDF de 1,96 MB en 7,5 s. **El aula
+aguanta**; la cola larga es el arranque en frío de Vercel, no el cálculo.
+
+**Comprobado antes de dar por bueno el cambio del motor:** 43 modelos dejaron de anunciar óptimos
+múltiples y, comprobando la cara óptima variable por variable, **ninguno** tenía de verdad más de
+una solución. Las dos pruebas que ya existían (caso 8 y la de `reglas.py`) siguen pasando porque
+su razón mínima es 3.
+
+**Pendiente de la auditoría, no bloquea:** regla de *rate limit* en Vercel Firewall (es
+configuración del panel, no código), dividir el bundle con `React.lazy` para que KaTeX no viaje en
+la primera carga, y los detalles menores de accesibilidad y de carrera entre mutaciones.
+
 ### Cierre del Sprint 4 y versión 1.0.0 (2026-11-01)
 
 Rama `feature/sprint-4-cierre`. Con esto se cierran los cuatro sprints del plan.
@@ -690,6 +721,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-11-02 | Angel17jc | **Auditoría de QA** sobre `v1.0.0`: seis arreglos (óptimos múltiples falsos, red de seguridad del navegador, `NaN` en decimales, enlaces que llenaban la base, rendimiento y código muerto). Backend 310, frontend 185, punta a punta 5 |
 | 2026-11-01 | Angel17jc | **Sprint 4 cerrado y `v1.0.0` publicada:** guion de la demo, documentación al día y limpieza de las 22 ramas ya integradas |
 | 2026-11-01 | Angel17jc | **Publicado en producción** (`118102e`): los dos arreglos de Yeiker —la flecha de Cj del PDF y su cuenta de GitHub—, comprobados sobre el sitio real |
 | 2026-11-01 | Angel17jc | Integrados en `develop` los dos arreglos de Yeiker: la flecha de Cj del PDF (#19) y su cuenta personal de GitHub (#20, rebasado en el #21). Comprobado en local: backend 312, frontend 178 y punta a punta 5. Sin publicar en `main` todavía |
