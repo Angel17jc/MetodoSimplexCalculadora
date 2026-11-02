@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-10-25 (corregido «Cj fi» en el PDF y enlazada la cuenta personal de GitHub de Yeiker)
+**Última actualización:** 2026-11-01 (integrados en `develop` los dos arreglos de Yeiker)
 
 ## Resumen
 
@@ -541,8 +541,8 @@ Los tres son de presentación: el algoritmo no cambia. Hechos en `feature/sprint
 
 | Commit | Qué | Responsable | Hash |
 |---|---|---|---|
-| `fix(exportacion): cambiar la flecha de Cj que la fuente del PDF no tiene` | Ahora dice «Cj ->» | Yeiker-Lopez | `995582c` |
-| `test(exportacion): probar que la fila Cj del PDF no usa la flecha` | | Yeiker-Lopez | `c00d66f` |
+| `fix(exportacion): cambiar la flecha de Cj que la fuente del PDF no tiene` | Ahora dice «Cj ->» | Yeiker-Lopez | `f26432a` |
+| `test(exportacion): probar que la fila Cj del PDF no usa la flecha` | | Yeiker-Lopez | `9416307` |
 
 ### Mejoras de interfaz (2026-10-13)
 
@@ -670,7 +670,8 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
-| 2026-10-25 | YeikerLopez | El pie de página y Nosotros enlazan la cuenta personal de GitHub de Yeiker (`YeikerLopez`, `8e13ad3`); `Yeiker-Lopez` es su cuenta institucional, con la que hizo los commits del Sprint 1 |
+| 2026-11-01 | Angel17jc | Integrados en `develop` los dos arreglos de Yeiker: la flecha de Cj del PDF (#19) y su cuenta personal de GitHub (#20, rebasado en el #21). Comprobado en local: backend 312, frontend 178 y punta a punta 5. Sin publicar en `main` todavía |
+| 2026-10-25 | YeikerLopez | El pie de página y Nosotros enlazan la cuenta personal de GitHub de Yeiker (`YeikerLopez`, `ffe0057`); `Yeiker-Lopez` es su cuenta institucional, con la que hizo los commits del Sprint 1 |
 | 2026-10-25 | Yeiker-Lopez | Descartada y borrada `feature/sprint-4-columnas-tabla`; de ella se rescató la corrección de «Cj fi» en el PDF, en `feature/sprint-4-flecha-cj-pdf` (backend 312 pruebas) |
 | 2026-10-22 | Angel17jc | **Publicado en producción** (`e3f0c7a`): Nosotros con el aporte detallado de cada integrante; comprobado sobre el sitio real |
 | 2026-10-21 | Angel17jc | Nosotros detalla lo que hizo cada integrante: la tarjeta se estira al voltearla y lista entre 11 y 12 puntos por persona |
