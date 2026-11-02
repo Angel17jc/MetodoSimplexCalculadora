@@ -219,3 +219,28 @@ def test_empate_en_la_fase_1_habla_de_w() -> None:
     entra = next(p for p in respuesta.pasos if p.tipo == TipoPaso.VARIABLE_ENTRA)
     assert entra.fase == 1
     assert "el valor óptimo de W es el mismo" in entra.texto
+
+
+def test_no_anuncia_optimos_multiples_cuando_la_region_es_un_solo_punto() -> None:
+    """De 2x1 + x2 = 4 sale x2 = 4 − 2x1; en R1 eso obliga a x1 ≥ 2, y x2 ≥ 0 a x1 ≤ 2.
+
+    La región factible es el punto (2, 0). La tabla óptima queda degenerada y una no básica tiene
+    0 en la fila Z, pero entraría valiendo 0: es otra base del mismo punto, no otra solución.
+    """
+    problema = Problema.model_validate(
+        {
+            "objetivo": "max",
+            "coef_objetivo": ["2", "1"],
+            "restricciones": [
+                restriccion(["2", "3"], "<=", "4"),
+                restriccion(["2", "1"], "=", "4"),
+            ],
+        }
+    )
+
+    desarrollo = resolver_dos_fases(problema)
+
+    assert desarrollo.estado == Estado.OPTIMO
+    assert not any(isinstance(paso, PasoCasoEspecial) for paso in desarrollo.pasos)
+    assert desarrollo.resultado is not None
+    assert desarrollo.resultado.z == 4

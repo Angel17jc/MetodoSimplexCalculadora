@@ -177,6 +177,38 @@ def test_optimos_multiples_con_no_basica_en_cero() -> None:
     assert columnas_con_optimos_multiples(tabla) == (0,)
 
 
+def test_sin_optimos_multiples_si_la_tabla_es_degenerada() -> None:
+    """Con b = 0 en la fila que saldría, x1 entraría valiendo 0: misma solución, otra base."""
+    tabla = Tabla(
+        columnas=("x1", "x2", "H1", "H2"),
+        cj=v(2, 4, 0, 0),
+        base=("x2", "H2"),
+        cb=v(4, 0),
+        b=v("5/2", 0),
+        matriz=(v("1/2", 1, "1/2", 0), v("1/2", 0, "-1/2", 1)),
+        fila_z=v(0, 0, 2, 0),
+        valor_z=Fraction(10),
+    )
+
+    assert columnas_con_optimos_multiples(tabla) == ()
+
+
+def test_optimos_multiples_si_la_columna_no_tiene_valores_positivos() -> None:
+    """Sin ningún valor > 0, x1 crece sin límite sin mover Z: la cara óptima es infinita."""
+    tabla = Tabla(
+        columnas=("x1", "x2", "H1", "H2"),
+        cj=v(2, 4, 0, 0),
+        base=("x2", "H2"),
+        cb=v(4, 0),
+        b=v("5/2", "3/2"),
+        matriz=(v(-1, 1, "1/2", 0), v(0, 0, "-1/2", 1)),
+        fila_z=v(0, 0, 2, 0),
+        valor_z=Fraction(10),
+    )
+
+    assert columnas_con_optimos_multiples(tabla) == (0,)
+
+
 def test_sin_optimos_multiples_si_las_no_basicas_son_distintas_de_cero() -> None:
     tabla = tabla_con_fila_z(0, 3)
 
