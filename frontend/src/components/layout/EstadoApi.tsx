@@ -2,11 +2,17 @@ import { useQuery } from '@tanstack/react-query'
 
 import { api } from '@/lib/api/cliente'
 
+/**
+ * Cada cuánto se vuelve a preguntar. Con 30 s, un aula de 50 personas durante una hora gasta
+ * ~6000 invocaciones del plan gratuito solo en este puntito; con 5 minutos, 600.
+ */
+const CADA_MS = 5 * 60 * 1000
+
 export function EstadoApi() {
   const { isPending, isError } = useQuery({
     queryKey: ['health'],
     queryFn: api.health,
-    refetchInterval: 30_000,
+    refetchInterval: CADA_MS,
     retry: false,
   })
 
