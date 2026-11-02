@@ -9,6 +9,25 @@ from sqlalchemy.pool import StaticPool
 from app.db.models import Base
 from app.db.session import obtener_sesion
 from app.main import app
+from app.repositories import problemas as repositorio
+from app.schemas.problema import Problema
+from app.services.resolucion import resolver_problema
+
+# Klee-Minty de 6 variables: entrada legal y diminuta cuyo desarrollo pasa de 1 MB.
+KLEE_MINTY = {
+    "objetivo": "max",
+    "coef_objetivo": [str(2 ** (6 - j)) for j in range(1, 7)],
+    "restricciones": [
+        {
+            "coeficientes": [
+                str(2 ** (i - j + 1)) if j < i else ("1" if j == i else "0") for j in range(1, 7)
+            ],
+            "signo": "<=",
+            "lado_derecho": str(5**i),
+        }
+        for i in range(1, 7)
+    ],
+}
 
 CASO_3 = {
     "objetivo": "max",
@@ -115,3 +134,45 @@ def test_sin_base_de_datos_responde_503() -> None:
 
     assert sin_bd.post("/api/v1/problemas", json={"problema": CASO_3}).status_code == 503
     assert sin_bd.get("/api/v1/problemas/abc123").status_code == 503
+
+
+def test_no_guarda_el_desarrollo_enorme_pero_el_enlace_sigue_funcionando(
+    cliente: TestClient,
+) -> None:
+    """Un 6×6 así ocupa más de 1 MB por fila y llenaría el plan gratuito en unos mil enlaces.
+
+    Se guarda solo el problema; al abrir el enlace el desarrollo se rehace y es el mismo.
+    """
+    esperado = cliente.post("/api/v1/resolver", json=KLEE_MINTY).json()
+    guardado = cliente.post(
+        "/api/v1/problemas", json={"titulo": "Klee-Minty", "problema": KLEE_MINTY}
+    )
+    assert guardado.status_code == 201
+
+    abierto = cliente.get(f"/api/v1/problemas/{guardado.json()['slug']}")
+
+    assert abierto.status_code == 200
+    assert abierto.json()["solucion"] == esperado
+    assert abierto.json()["problema"]["coef_objetivo"] == KLEE_MINTY["coef_objetivo"]
+
+
+def test_guarda_el_desarrollo_que_cabe_y_descarta_solo_el_enorme() -> None:
+    """El caso normal se guarda entero; el que no cabe deja la marca y se rehace al leerlo."""
+    motor = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    Base.metadata.create_all(motor)
+
+    with Session(motor) as sesion:
+        normal = Problema.model_validate(CASO_3)
+        registro = repositorio.guardar(sesion, "Caso 3", normal, resolver_problema(normal))
+        assert registro.soluciones[0].resultado != repositorio.SIN_DESARROLLO
+        assert repositorio.ultima_solucion(registro) is not None
+
+        enorme = Problema.model_validate(KLEE_MINTY)
+        guardado = repositorio.guardar(sesion, "Klee-Minty", enorme, resolver_problema(enorme))
+        assert guardado.soluciones[0].resultado == repositorio.SIN_DESARROLLO
+        assert repositorio.tiene_solucion(guardado)
+        assert repositorio.ultima_solucion(guardado) is None
+
+    motor.dispose()
