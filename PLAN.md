@@ -188,7 +188,7 @@ En clase los problemas de minimizar casi siempre tienen restricciones ≥, por e
 | **Entra** | El **menor negativo** (más alejado de 0) | El **mayor positivo** |
 | **Sale** | Menor `b ÷ valor de la columna`, solo con valores **> 0** | Igual |
 | **No acotado** | La columna que entra no tiene valores > 0 | Igual |
-| **Óptimos múltiples** | En la tabla final, una variable **no básica** tiene 0 en la fila Z | Igual |
+| **Óptimos múltiples** | En la tabla final, una variable **no básica** tiene 0 en la fila Z y su prueba de razón da un mínimo mayor que 0 (o la columna no tiene valores positivos). Con menor razón 0 la tabla es degenerada: entraría valiendo 0 y sería el mismo punto | Igual |
 | **Empates** | Primera columna (izquierda) / primera fila (arriba) | Igual |
 
 ---
