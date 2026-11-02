@@ -21,7 +21,7 @@ Lee en este orden:
 | 1 · Simplex normal | ✅ Completo |
 | 2 · Dos Fases | ✅ Completo |
 | 3 · Exportar e importar | ✅ Completo |
-| 4 · Entrega | 🔄 En curso: queda el guion de la demo y la etiqueta `v1.0.0` (ver §6) |
+| 4 · Entrega | ✅ Completo (2026-11-01): publicado y etiquetado `v1.0.0` |
 
 **Pruebas:** backend 312 · frontend 178 · punta a punta (Playwright) 5. Todas pasan y GitHub Actions
 está en verde.
@@ -258,15 +258,13 @@ Los pasos nuevos del Sprint 2 usan tipos que ya estaban en el contrato (`TipoPas
 
 ## 6. Lo que falta
 
-Los sprints 0 a 3 están cerrados. Esto es lo que queda del **Sprint 4 · Entrega**.
+**Los cuatro sprints están cerrados** y la versión `v1.0.0` está publicada. Lo que queda es
+opcional: nada de esto bloquea la entrega.
 
 ### 6.1 Para la entrega
 
-| # | Qué | Dónde |
-|---|---|---|
-| 1 | **Guion de la demo:** qué mostrar en la sustentación y en qué orden | `docs/demo.md` (nuevo) |
-| 2 | **Etiqueta `v1.0.0`** cuando todo esté publicado | `chore(release)` + `git tag -a` |
-| 3 | **Publicar en `main`** lo que ya está en `develop` | §5, punto 2 |
+Nada pendiente. El guion de la sustentación está en [docs/demo.md](demo.md) y la etiqueta `v1.0.0`
+apunta al commit publicado en `main` el 2026-11-01.
 
 ### 6.2 Opcionales, por valor
 
@@ -284,8 +282,9 @@ Los sprints 0 a 3 están cerrados. Esto es lo que queda del **Sprint 4 · Entreg
       commits no generan vista previa ni despliegan.
 - [x] ~~Decidir qué pasa con la rama `feature/sprint-4-columnas-tabla`~~: descartada y borrada el
       2026-10-25. Solo se rescató su corrección de «Cj fi» en el PDF.
-- [ ] Borrar las ramas ya integradas en GitHub (se fusionaron con rebase, así que Git no las marca
-      como fusionadas).
+- [x] ~~Borrar las ramas ya integradas en GitHub~~: hecho el 2026-11-01. En el repositorio solo
+      quedan `develop` y `main`.
+- [ ] Invitar también a **YeikerLopez** al proyecto de Vercel: sus PR fallan por lo mismo.
 - [ ] Acta del proyecto: hay un borrador en Word en la carpeta del proyecto (no está en el
       repositorio).
 

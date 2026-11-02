@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-11-01 (integrados en `develop` los dos arreglos de Yeiker)
+**Última actualización:** 2026-11-01 (**Sprint 4 cerrado**: guion de la demo y versión `v1.0.0`)
 
 ## Resumen
 
@@ -14,13 +14,13 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 1 · Simplex normal | ✅ Completado (2026-09-30): motor 33 de 33, frontend 15 de 15 | `develop` y `main` |
 | 2 · Dos Fases | ✅ Completado (2026-10-13): motor 19 de 19, frontend 13 de 13 | `develop` y `main` |
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
-| 4 · Entrega | 🔄 En curso: hecho el rediseño, la revisión del profesor, las validaciones, el PDF y la documentación; faltan el guion de la demo y `v1.0.0` | `develop` |
+| 4 · Entrega | ✅ Completado (2026-11-01): rediseño, revisión del profesor, validaciones, PDF, documentación, guion de la demo y `v1.0.0` | `develop` y `main` |
 
 **Pruebas:** backend 312 ✅ · frontend 178 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** escribir el guion de la demo (`docs/demo.md`) y poner la etiqueta `v1.0.0`. Con eso se cierra el Sprint 4. Pendiente aparte: dar acceso a AntonioMedranda10 en Vercel
+**Siguiente paso:** nada pendiente para entregar. Los cuatro sprints están cerrados y `v1.0.0` está publicada. Queda, cuando el equipo quiera: ensayar la demo con el guion de [demo.md](demo.md), dar acceso en Vercel a AntonioMedranda10 y a YeikerLopez, y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
 
 ---
 
@@ -431,6 +431,25 @@ se acepta al resolver.**
   valen (`3/0`, `3/`) siguen marcando la celda con su mensaje.
 - Dos pruebas escribían `abc` y `1,5,2` para provocar el error; ahora usan `3/0`, que sí se teclea.
 
+### Cierre del Sprint 4 y versión 1.0.0 (2026-11-01)
+
+Rama `feature/sprint-4-cierre`. Con esto se cierran los cuatro sprints del plan.
+
+| Commit | Qué | Responsable |
+|---|---|---|
+| `docs: agregar el guion de la demo` | [demo.md](demo.md): reparto por minutos, qué se dice en cada paso, preguntas probables y plan B | Angel17jc |
+| `docs: cerrar el Sprint 4 en el README, la guía y el plan` | | Angel17jc |
+
+- **El guion** parte de tres supuestos —12 minutos, presentan los tres y el profesor puede querer
+  escribir un problema suyo— y trae un recorte a 5 minutos por si la sustentación es más corta.
+  Los tres casos de respaldo que propone están comprobados contra el motor: el ejemplo en
+  *Minimizar* da `Z = 2125/6`, `Max x1; x1 ≥ 10; x1 ≤ 5` sale **infactible** y `Max x1; x1 ≥ 2`
+  sale **no acotado**.
+- **Ramas:** se borraron las 22 ramas ya integradas, en GitHub y en local. Antes se comprobó una
+  por una que su trabajo estuviera en `develop`. En el repositorio solo quedan `develop` y `main`.
+- **Lo que queda es opcional** y no bloquea la entrega: Playwright en CI, una prueba del flujo en
+  móvil, automatizar la comparación con la calculadora de referencia y aligerar el 6 × 6.
+
 ### El aporte de cada integrante en Nosotros (2026-10-21)
 
 Rama `feature/sprint-4-aportes-equipo`. Las tarjetas del equipo resumían el trabajo de cada quien
@@ -661,7 +680,8 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 | Etiqueta | Commit | Qué incluye |
 |---|---|---|
 | `v0.3.0` | `22b4239` | Sprints 0 a 3, desplegado en Vercel con base de datos en Neon |
-| *(sin etiqueta)* | `e3f0c7a` | Publicado el 2026-10-22: Nosotros detalla lo que hizo cada integrante, y el README al día. **Es lo que será `v1.0.0`** |
+| `v1.0.0` | *(se anota al etiquetar)* | Publicado el 2026-11-01: **la entrega**. Simplex normal y Dos Fases paso a paso, PDF, exportar e importar, compartir por enlace, rediseño Grafito, la tabla como la pidió el profesor y las validaciones |
+| *(sin etiqueta)* | `e3f0c7a` | Publicado el 2026-10-22: Nosotros detalla lo que hizo cada integrante, y el README al día |
 | *(sin etiqueta)* | `358b2ab` | Publicado el 2026-10-21: rediseño Grafito, revisión del profesor, validaciones, PDF con encabezado de la facultad y documentación |
 
 ---
@@ -670,6 +690,8 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-11-01 | Angel17jc | **Sprint 4 cerrado y `v1.0.0` publicada:** guion de la demo, documentación al día y limpieza de las 22 ramas ya integradas |
+| 2026-11-01 | Angel17jc | **Publicado en producción** (`118102e`): los dos arreglos de Yeiker —la flecha de Cj del PDF y su cuenta de GitHub—, comprobados sobre el sitio real |
 | 2026-11-01 | Angel17jc | Integrados en `develop` los dos arreglos de Yeiker: la flecha de Cj del PDF (#19) y su cuenta personal de GitHub (#20, rebasado en el #21). Comprobado en local: backend 312, frontend 178 y punta a punta 5. Sin publicar en `main` todavía |
 | 2026-10-25 | YeikerLopez | El pie de página y Nosotros enlazan la cuenta personal de GitHub de Yeiker (`YeikerLopez`, `ffe0057`); `Yeiker-Lopez` es su cuenta institucional, con la que hizo los commits del Sprint 1 |
 | 2026-10-25 | Yeiker-Lopez | Descartada y borrada `feature/sprint-4-columnas-tabla`; de ella se rescató la corrección de «Cj fi» en el PDF, en `feature/sprint-4-flecha-cj-pdf` (backend 312 pruebas) |

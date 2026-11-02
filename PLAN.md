@@ -1149,12 +1149,14 @@ Rama `feature/sprint-3-exportar-importar`.
 | Interfaz | Acordeón del paso a paso (issue #1), tarjeta de confirmación propia, título de pestaña por pantalla y barra de avance |
 | Documentación | README, guía para continuar y **manual de uso** al día |
 
-**Lo que falta**
+**Cierre del sprint** (2026-11-01)
 
-| Commit | Por qué |
+| Commit | Qué |
 |---|---|
-| `docs: agregar guion de demo` | Qué mostrar en la sustentación y en qué orden |
-| `chore(release): publicar versión 1.0.0` | Etiqueta `v1.0.0` con todo publicado en `main` |
+| `docs: agregar el guion de la demo` | [docs/demo.md](docs/demo.md): reparto por minutos, qué se dice en cada paso, preguntas probables y plan B |
+| `chore(release): publicar la versión 1.0.0` | Etiqueta `v1.0.0` sobre lo publicado en `main` |
+
+Con esto **el Sprint 4 queda completado** y, con él, los cuatro sprints del plan.
 
 **Opcionales, por valor** (ninguno bloquea la entrega)
 
