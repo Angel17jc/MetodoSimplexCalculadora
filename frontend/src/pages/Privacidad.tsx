@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { UNIVERSIDAD_CORTA } from '@/lib/proyecto'
+import { CONTACTO, perfilDeGitHub, UNIVERSIDAD_CORTA } from '@/lib/proyecto'
 import { useTitulo } from '@/lib/titulo'
-
-const REPOSITORIO = 'https://github.com/Angel17jc/MetodoSimplexCalculadora'
 
 const SE_MIDE = [
   'La fecha y la hora de la visita.',
@@ -108,16 +106,16 @@ export function Privacidad() {
           fines de lucro: se mide para mejorarla, y para nada más.
         </p>
         <p className="text-[15px] text-cuerpo">
-          Si tienes dudas o quieres pedir algo, escríbenos en{' '}
+          Si tienes dudas o quieres pedir algo, escríbele a{' '}
           <a
-            href={REPOSITORIO}
+            href={perfilDeGitHub(CONTACTO.usuario)}
             target="_blank"
             rel="noreferrer"
             className="font-semibold text-tinta underline"
           >
-            el repositorio del proyecto
-          </a>
-          .
+            {CONTACTO.nombre}
+          </a>{' '}
+          por GitHub.
         </p>
       </Bloque>
     </section>
