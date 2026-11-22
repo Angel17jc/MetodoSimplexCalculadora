@@ -102,6 +102,13 @@ export const AUTORES: Autor[] = [
   },
 ]
 
+/**
+ * A quién escribir por lo que se mide y se guarda. Es quien administra el despliegue.
+ *
+ * Se enlaza su **perfil** de GitHub, nunca el repositorio: el código no es público.
+ */
+export const CONTACTO = AUTORES[0]
+
 /** Aviso de que el proyecto no persigue dinero. Va en Nosotros y, en corto, en el pie. */
 export const SIN_LUCRO = {
   titulo: 'Sin fines de lucro',

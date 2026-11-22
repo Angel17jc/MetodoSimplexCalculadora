@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { CONTACTO } from '@/lib/proyecto'
 import { Privacidad } from '@/pages/Privacidad'
 
 describe('Privacidad', () => {
@@ -25,12 +26,16 @@ describe('Privacidad', () => {
     expect(screen.getByText(/No se vende/)).toBeInTheDocument()
   })
 
-  it('enlaza el repositorio para preguntar', () => {
-    render(<Privacidad />)
+  it('enlaza el perfil de GitHub de quien administra, nunca el repositorio', () => {
+    const { container } = render(<Privacidad />)
 
-    expect(screen.getByRole('link', { name: 'el repositorio del proyecto' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: CONTACTO.nombre })).toHaveAttribute(
       'href',
-      'https://github.com/Angel17jc/MetodoSimplexCalculadora',
+      `https://github.com/${CONTACTO.usuario}`,
     )
+    // El código no es público: ningún enlace puede apuntar al repositorio.
+    for (const enlace of container.querySelectorAll('a')) {
+      expect(enlace.getAttribute('href')).not.toMatch(/github\.com\/[^/]+\//)
+    }
   })
 })
