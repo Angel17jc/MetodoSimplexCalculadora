@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-11-02 (publicados en producción los seis arreglos de la auditoría)
+**Última actualización:** 2026-11-21 (medición de visitas y página de privacidad, en `develop`)
 
 ## Resumen
 
@@ -16,11 +16,11 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ✅ Completado (2026-11-01): rediseño, revisión del profesor, validaciones, PDF, documentación, guion de la demo y `v1.0.0` | `develop` y `main` |
 
-**Pruebas:** backend 310 ✅ · frontend 185 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 310 ✅ · frontend 195 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** nada pendiente para entregar. Los cuatro sprints están cerrados y `v1.0.0` está publicada. Queda, cuando el equipo quiera: ensayar la demo con el guion de [demo.md](demo.md), dar acceso en Vercel a AntonioMedranda10 y a YeikerLopez, y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
+**Siguiente paso:** `develop` va por delante de `main` con la medición de visitas y la página de privacidad; publicar es una decisión aparte. Para que mida algo hay que **activar Web Analytics en el panel de Vercel** (proyecto → Analytics → Enable): sin eso el script no recoge nada. Lo demás sigue igual: ensayar la demo con el guion de [demo.md](demo.md) y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
 
 ---
 
@@ -710,7 +710,8 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 ### Tareas del equipo (no son de programar)
 
-- [ ] **Invitar a AntonioMedranda10 al proyecto de Vercel** (Settings → Members): sin eso sus commits no generan vista previa ni despliegan.
+- [ ] **Activar Web Analytics en el panel de Vercel** (proyecto → Analytics → Enable). El código ya está puesto; sin activarlo no se recoge ni una visita. Plan Hobby: 50.000 eventos al mes, un mes de historial y **sin posibilidad de que cobren de más**.
+- [ ] **Invitar a AntonioMedranda10 al proyecto de Vercel** (Settings → Members): sin eso sus commits no generan vista previa ni despliegan. Ojo: en el plan Hobby la colaboración en equipo no está disponible («Team collaboration features: —»), así que hoy el panel solo lo ve Angel17jc; para más miembros haría falta Pro.
 - [ ] Borrar en GitHub las ramas ya integradas (se fusionaron con rebase, así que Git no las marca como fusionadas).
 - [ ] Acta del proyecto: hay un borrador en Word en la carpeta del proyecto (no está en el repositorio).
 - [x] ~~Decidir qué pasa con la rama `feature/sprint-4-columnas-tabla`~~: descartada y borrada el 2026-10-25; solo se rescató la corrección de «Cj fi» del PDF.
@@ -733,6 +734,8 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-11-21 | Angel17jc | **Medición de visitas** con Vercel Web Analytics, sin cookies y con el enlace compartido enmascarado, y **página Privacidad** enlazada en el pie (PR #27, `6bfc2df`). Frontend 195, punta a punta 5. En `develop`, sin publicar. Falta activarlo en el panel de Vercel |
+| 2026-11-21 | Angel17jc | Anotado en la guía (§7) que en Windows las pruebas del frontend deben correrse **desde PowerShell**: desde Git Bash fallan los 24 archivos a la vez por una doble copia de `vitest` |
 | 2026-11-02 | Angel17jc | **Publicados en producción** (`2edeaa0`) los seis arreglos de la auditoría, verificados sobre el sitio real |
 | 2026-11-02 | Angel17jc | **Auditoría de QA** sobre `v1.0.0`: seis arreglos (óptimos múltiples falsos, red de seguridad del navegador, `NaN` en decimales, enlaces que llenaban la base, rendimiento y código muerto). Backend 310, frontend 185, punta a punta 5 |
 | 2026-11-01 | Angel17jc | **Sprint 4 cerrado y `v1.0.0` publicada:** guion de la demo, documentación al día y limpieza de las 22 ramas ya integradas |
