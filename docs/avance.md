@@ -712,7 +712,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 - [x] ~~**Activar Web Analytics en el panel de Vercel**~~: activado el 2026-11-21 y comprobado en producción (`/_vercel/insights/script.js` responde 200). Plan Hobby: 50.000 eventos al mes, un mes de historial y **sin posibilidad de que cobren de más**; el aula gastará unos 3.000.
 - [ ] **Invitar a AntonioMedranda10 al proyecto de Vercel** (Settings → Members): sin eso sus commits no generan vista previa ni despliegan. Ojo: en el plan Hobby la colaboración en equipo no está disponible («Team collaboration features: —»), así que hoy el panel solo lo ve Angel17jc; para más miembros haría falta Pro.
-- [ ] Borrar en GitHub las ramas ya integradas (se fusionaron con rebase, así que Git no las marca como fusionadas).
+- [x] ~~Borrar en GitHub las ramas ya integradas~~ (se fusionan con rebase, así que Git no las marca como fusionadas: hay que comprobarlas con `git cherry main <rama>`): las 22 del Sprint 4 el 2026-11-01, y las dos del Sprint 5 el 2026-11-21. Solo quedan `main` y `develop`.
 - [ ] Acta del proyecto: hay un borrador en Word en la carpeta del proyecto (no está en el repositorio).
 - [x] ~~Decidir qué pasa con la rama `feature/sprint-4-columnas-tabla`~~: descartada y borrada el 2026-10-25; solo se rescató la corrección de «Cj fi» del PDF.
 - [x] ~~Meter el ejemplo del profesor en la calculadora de referencia~~: hecho el 2026-10-13, coincide tabla por tabla.
