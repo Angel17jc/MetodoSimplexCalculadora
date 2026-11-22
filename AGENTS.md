@@ -22,6 +22,10 @@ Calculadora web del método simplex (simplex normal y Dos Fases, Max y Min) que 
 - **Los números que salen del motor son enormes de verdad.** Con 6×6 y fracciones de 9 cifras se han visto numeradores de 633 cifras. En el frontend eso **no se puede convertir con `Number()`** (por encima de 308 cifras es `Infinity` y la pantalla decía «NaN»): la vista decimal va con `BigInt` en `features/modelo/fraccion.ts`.
 - **Afirmar algo de más también es un error.** «Óptimos múltiples» solo se anuncia cuando al entrar esa columna la solución **se mueve** (razón mínima > 0, o columna sin valores positivos). Con la tabla degenerada entra valiendo 0 y es el mismo punto con otra base: ahí no se dice nada.
 - **Un enlace compartido no guarda el desarrollo si pasa de `LIMITE_DESARROLLO_BYTES`:** se guarda el problema y se vuelve a resolver al abrirlo. Un 6×6 puede ocupar más de 1 MB por fila y llenaría el plan gratuito.
+- **Lo que mide la calculadora se dice en `/privacidad`.** Las visitas se cuentan con Vercel Web
+  Analytics, sin cookies y sin identificar a nadie, y el identificador de un enlace compartido se
+  enmascara en `lib/analitica.ts` antes de salir del navegador. Si agregas algo que mida o guarde
+  datos de quien usa la calculadora, escríbelo en esa página: es lo que se le prometió.
 - **Fuera de alcance:** Gran M, método gráfico, dual, sensibilidad y cuentas de usuario.
 - **Si cambias un esquema de la API:**
   1. Regenera el contrato con `python -m app.scripts.exportar_openapi` (en `backend/`).
@@ -59,6 +63,10 @@ Calculadora web del método simplex (simplex normal y Dos Fases, Max y Min) que 
 
 - **Pruebas de punta a punta:** `npm run test:e2e` (en `frontend/`) levanta la API y Vite. Si los puertos 8000 o 5173 están ocupados: `PUERTO_API=8010 PUERTO_WEB=5180 npm run test:e2e`.
 - **No levantes el backend con `uvicorn --reload` en Windows:** el proceso hijo del recargador puede arrancar con el Python global —que tiene otra copia del paquete instalada— y servir código viejo. Levántalo sin `--reload` y **reinícialo a mano** cada vez que cambies el backend, o creerás que tu cambio no hizo nada.
+- **En Windows, corre `npm run test` desde PowerShell, no desde Git Bash.** Con la unidad en
+  minúscula (`c:\`) Vite carga dos copias de `vitest` y **los 24 archivos fallan a la vez** con
+  «Vitest failed to find the current suite»; no está roto nada. Solo pasa con las pruebas del
+  frontend (`jsdom` + `setupFiles`): `tsc`, `lint` y `build` van bien en los dos shells.
 - **Si hay otros problemas en Windows** (Playwright sin navegador, CRLF, mypy), mira la §7 de la guía.
 - **Vercel rechaza el despliegue** si el último commit de `main` lo firma alguien sin acceso al proyecto: hoy solo Angel17jc lo tiene.
 - **Valores de control:**

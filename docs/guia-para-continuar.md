@@ -23,7 +23,7 @@ Lee en este orden:
 | 3 · Exportar e importar | ✅ Completo |
 | 4 · Entrega | ✅ Completo (2026-11-01): publicado y etiquetado `v1.0.0` |
 
-**Pruebas:** backend 310 · frontend 185 · punta a punta (Playwright) 5. Todas pasan y GitHub Actions
+**Pruebas:** backend 310 · frontend 195 · punta a punta (Playwright) 5. Todas pasan y GitHub Actions
 está en verde.
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> (Vercel desde `main` + Neon).
@@ -49,6 +49,10 @@ está en verde.
   cada hoja), *Compartir enlace* (necesita base de datos) e *Imprimir*.
 - **Ejemplos** (`/ejemplos`), **Historial** en el navegador (`/historial`) y **Nosotros**
   (`/nosotros`) con el equipo, el docente y el aviso de proyecto sin fines de lucro.
+- **Medición de visitas y privacidad:** Vercel Web Analytics cuenta las visitas **sin cookies**
+  y sin identificar a nadie; el identificador de un enlace compartido se enmascara antes de
+  salir del navegador (`lib/analitica.ts`). La página **Privacidad** (`/privacidad`, enlazada
+  en el pie) explica qué se mide, qué no y quién lo ve.
 - **La tabla va como la pidió el profesor:** `Base · Cb · b(X₀) · variables`, con las holguras y
   excesos llamados **H** (§4).
 
@@ -194,6 +198,8 @@ Los pasos nuevos del Sprint 2 usan tipos que ya estaban en el contrato (`TipoPas
 | `lib/proyecto.ts` | Universidad, asignatura, docente, autores y el aviso de sin fines de lucro |
 | `lib/historial.ts` | El historial del navegador (localStorage, máximo 20) |
 | `lib/titulo.ts` | El título de la pestaña de cada pantalla |
+| `lib/analitica.ts` | Enmascara el enlace compartido antes de contar la visita (`beforeSend`) |
+| `pages/Privacidad.tsx` | Qué se mide y qué no; se enlaza desde el pie |
 
 ---
 
@@ -294,6 +300,7 @@ apunta al commit publicado en `main` el 2026-11-01.
 
 | Problema | Solución |
 |---|---|
+| Las 24 pruebas del frontend fallan a la vez con «Vitest failed to find the current suite» o «Cannot read properties of undefined (reading `config`)» | No está roto nada: **corre `npm run test` desde PowerShell, no desde Git Bash**. Con la unidad en minúscula (`c:\`) Vite resuelve otra ruta y carga dos copias de `vitest`, así que el archivo de setup pierde el contexto. Pasa solo con `environment: jsdom` más `setupFiles` |
 | `npx playwright install chromium` falla si la red bloquea `cdn.playwright.dev` | Usa el Chrome instalado: crea un `playwright.local.config.ts` (sin subirlo) con `use: { channel: 'chrome' }` en el proyecto y ejecuta `npx playwright test -c playwright.local.config.ts` |
 | Los puertos 8000 o 5173 están ocupados por otro proyecto | Levanta la API con `--port 8010` y Vite con `API_PROXY_TARGET=http://127.0.0.1:8010 npm run dev -- --port 5180`. Para las pruebas de punta a punta: `PUERTO_API=8010 PUERTO_WEB=5180 npm run test:e2e` |
 | Las pruebas de punta a punta fallan por tiempo (30 s) sin que nada esté roto | El equipo está cargado y Playwright abre un navegador por trabajador. Repite con `npx playwright test --workers=2` |
