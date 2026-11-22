@@ -134,5 +134,11 @@ Porque así se escribe en clase. La **H** es la holgura de una `≤` y también 
 **Resolví un problema y al recargar la página se perdió.**
 La solución vive en la memoria del navegador. En la pantalla vacía aparece un botón para **volver a abrir el último problema**, y además lo tienes en *Historial*.
 
+**¿Guardan algo mío?**
+Se cuentan las visitas —qué página se abrió, desde qué país y con qué navegador— para saber si
+la calculadora se usa y qué conviene mejorar. **No hay cookies** y no se guarda nada que diga
+quién eres. Si abres un enlace compartido, tampoco se registra cuál era. Está explicado entero
+en **Privacidad**, enlazada en el pie de la página.
+
 **¿Se puede usar en clase o en un trabajo?**
 Sí, para eso está. Es de uso académico libre y gratuito.
