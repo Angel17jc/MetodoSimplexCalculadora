@@ -20,7 +20,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** `develop` va por delante de `main` con el repaso de seguridad de las dependencias; publicar es una decisión aparte. La medición de visitas ya está publicada y activada. Lo demás sigue igual: ensayar la demo con el guion de [demo.md](demo.md) y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
+**Siguiente paso:** `main` y `develop` están en el mismo commit y todo está publicado y verificado contra el sitio real. Lo que queda es opcional: ensayar la demo con el guion de [demo.md](demo.md) y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
 
 ---
 
@@ -734,6 +734,8 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-11-21 | Angel17jc | **Publicado** (`fa3152a`): la página de privacidad enlaza el perfil de GitHub de quien administra, no el repositorio. El repositorio es privado y nombrarlo en una página abierta lo exponía. Comprobado en producción: ningún enlace de las cinco páginas apunta a un repositorio |
+| 2026-11-21 | Angel17jc | **Publicado en producción** (`554d5e8`) el repaso de seguridad; verificado contra el sitio real: Max da Z = 8375/2, Min 2125/6, el PDF sale con 15 páginas y no hay errores de consola. Borradas las dos ramas del Sprint 5 |
 | 2026-11-21 | Angel17jc | **Repaso de seguridad de las dependencias** (PR #28): `npm audit` de 20 avisos a 4 y **0 en lo que llega al navegador** (`zod`, `shadcn` a `devDependencies`, `vite`, `vitest`); en el backend, `pillow` con 42 CVE y `certifi` actualizados en el entorno local. **Alertas de Dependabot activadas.** En `develop`, sin publicar |
 | 2026-11-21 | Angel17jc | **Publicada en producción** (`ea54db0`) la medición de visitas, activada en el panel de Vercel y comprobada sobre el sitio real: `/privacidad` y el script de analítica responden |
 | 2026-11-21 | Angel17jc | **Medición de visitas** con Vercel Web Analytics, sin cookies y con el enlace compartido enmascarado, y **página Privacidad** enlazada en el pie (PR #27, `6bfc2df`). Frontend 195, punta a punta 5. En `develop`, sin publicar. Falta activarlo en el panel de Vercel |
