@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Analytics } from '@vercel/analytics/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 
 import '@/index.css'
+import { antesDeEnviar } from '@/lib/analitica'
 import { ErrorApi } from '@/lib/api/cliente'
 import { router } from '@/router.tsx'
 
@@ -24,5 +26,8 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={clienteConsultas}>
       <RouterProvider router={router} />
     </QueryClientProvider>
+    {/* Cuenta las visitas sin cookies y sin saber quién es nadie; fuera de Vercel no hace nada.
+        Va aquí, en la raíz, para que no entre en las pruebas de las pantallas. */}
+    <Analytics beforeSend={antesDeEnviar} />
   </StrictMode>,
 )
