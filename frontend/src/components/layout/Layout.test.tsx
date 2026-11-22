@@ -112,6 +112,17 @@ describe('navegación', () => {
     expect(explorar.getByRole('link', { name: 'Ejemplos' })).toHaveAttribute('href', '/ejemplos')
   })
 
+  it('enlaza la página de privacidad desde el pie', async () => {
+    renderizarEn('/calculadora')
+    await screen.findByRole('heading', { name: '¿Qué quieres resolver hoy?' })
+
+    const pie = screen.getByRole('contentinfo')
+    expect(within(pie).getByRole('link', { name: 'Privacidad' })).toHaveAttribute(
+      'href',
+      '/privacidad',
+    )
+  })
+
   it('muestra la universidad y su logo en el pie', async () => {
     renderizarEn('/calculadora')
     await screen.findByRole('heading', { name: '¿Qué quieres resolver hoy?' })
