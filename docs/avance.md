@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-11-21 (medición de visitas y página de privacidad, en `develop`)
+**Última actualización:** 2026-11-21 (publicada la medición de visitas; repaso de seguridad de las dependencias en `develop`)
 
 ## Resumen
 
@@ -20,7 +20,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** `develop` va por delante de `main` con la medición de visitas y la página de privacidad; publicar es una decisión aparte. Para que mida algo hay que **activar Web Analytics en el panel de Vercel** (proyecto → Analytics → Enable): sin eso el script no recoge nada. Lo demás sigue igual: ensayar la demo con el guion de [demo.md](demo.md) y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
+**Siguiente paso:** `develop` va por delante de `main` con el repaso de seguridad de las dependencias; publicar es una decisión aparte. La medición de visitas ya está publicada y activada. Lo demás sigue igual: ensayar la demo con el guion de [demo.md](demo.md) y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
 
 ---
 
@@ -710,7 +710,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 ### Tareas del equipo (no son de programar)
 
-- [ ] **Activar Web Analytics en el panel de Vercel** (proyecto → Analytics → Enable). El código ya está puesto; sin activarlo no se recoge ni una visita. Plan Hobby: 50.000 eventos al mes, un mes de historial y **sin posibilidad de que cobren de más**.
+- [x] ~~**Activar Web Analytics en el panel de Vercel**~~: activado el 2026-11-21 y comprobado en producción (`/_vercel/insights/script.js` responde 200). Plan Hobby: 50.000 eventos al mes, un mes de historial y **sin posibilidad de que cobren de más**; el aula gastará unos 3.000.
 - [ ] **Invitar a AntonioMedranda10 al proyecto de Vercel** (Settings → Members): sin eso sus commits no generan vista previa ni despliegan. Ojo: en el plan Hobby la colaboración en equipo no está disponible («Team collaboration features: —»), así que hoy el panel solo lo ve Angel17jc; para más miembros haría falta Pro.
 - [ ] Borrar en GitHub las ramas ya integradas (se fusionaron con rebase, así que Git no las marca como fusionadas).
 - [ ] Acta del proyecto: hay un borrador en Word en la carpeta del proyecto (no está en el repositorio).
@@ -734,6 +734,8 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-11-21 | Angel17jc | **Repaso de seguridad de las dependencias** (PR #28): `npm audit` de 20 avisos a 4 y **0 en lo que llega al navegador** (`zod`, `shadcn` a `devDependencies`, `vite`, `vitest`); en el backend, `pillow` con 42 CVE y `certifi` actualizados en el entorno local. **Alertas de Dependabot activadas.** En `develop`, sin publicar |
+| 2026-11-21 | Angel17jc | **Publicada en producción** (`ea54db0`) la medición de visitas, activada en el panel de Vercel y comprobada sobre el sitio real: `/privacidad` y el script de analítica responden |
 | 2026-11-21 | Angel17jc | **Medición de visitas** con Vercel Web Analytics, sin cookies y con el enlace compartido enmascarado, y **página Privacidad** enlazada en el pie (PR #27, `6bfc2df`). Frontend 195, punta a punta 5. En `develop`, sin publicar. Falta activarlo en el panel de Vercel |
 | 2026-11-21 | Angel17jc | Anotado en la guía (§7) que en Windows las pruebas del frontend deben correrse **desde PowerShell**: desde Git Bash fallan los 24 archivos a la vez por una doble copia de `vitest` |
 | 2026-11-02 | Angel17jc | **Publicados en producción** (`2edeaa0`) los seis arreglos de la auditoría, verificados sobre el sitio real |
