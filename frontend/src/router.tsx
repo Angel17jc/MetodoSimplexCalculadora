@@ -7,6 +7,7 @@ import { Ejemplos } from '@/pages/Ejemplos.tsx'
 import { Historial } from '@/pages/Historial.tsx'
 import { NoEncontrada } from '@/pages/NoEncontrada.tsx'
 import { Nosotros } from '@/pages/Nosotros.tsx'
+import { Privacidad } from '@/pages/Privacidad.tsx'
 import { Solucion } from '@/pages/Solucion.tsx'
 
 const paginas = [
@@ -16,6 +17,7 @@ const paginas = [
   { path: 'historial', element: <Historial /> },
   { path: 'ejemplos', element: <Ejemplos /> },
   { path: 'nosotros', element: <Nosotros /> },
+  { path: 'privacidad', element: <Privacidad /> },
   { path: '*', element: <NoEncontrada /> },
 ]
 
