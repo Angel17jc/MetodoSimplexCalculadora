@@ -217,6 +217,7 @@ Los pasos nuevos del Sprint 2 usan tipos que ya estaban en el contrato (`TipoPas
 | **Artificial básica en 0** | Entra la primera columna no artificial ≠ 0 de su fila (pivote negativo permitido porque b = 0). Si no hay, la fila es redundante y se elimina | Teoría estándar de la Fase 1 |
 | **Ciclos** | Si una base se repite, se cambia a la regla de Bland y se explica | El ejemplo de Beale ciclaba hasta el límite de 500 iteraciones |
 | **Animaciones** | Solo CSS, y quietas con «reducir movimiento» | Sin dependencias nuevas |
+| **Dependencias y seguridad** | El frontend se instala con `npm ci` desde `package-lock.json`: la misma versión exacta en todas partes. El backend declara solo mínimos (`fastapi>=0.115`…) y **no tiene lock**: cada despliegue instala lo más nuevo que haya ese día | Repaso del 2026-11-21: de 20 avisos de `npm audit` a 4, y **0 en lo que llega al navegador**. `shadcn` pasó a `devDependencies` porque de él solo se usa la hoja de estilos (`@import "shadcn/tailwind.css"`), no se importa en ningún `.tsx`. La contrapartida del backend sin lock es que local y producción pueden no coincidir y una versión rota entraría sola; a cambio, los parches de seguridad llegan sin tocar nada |
 | **El diálogo de confirmación no usa `<dialog>`** | `components/Confirmacion.tsx` maneja foco, Esc y tabulador | jsdom no implementa `showModal()` y las pruebas no podrían abrirlo |
 
 ---
@@ -259,6 +260,20 @@ Los pasos nuevos del Sprint 2 usan tipos que ya estaban en el contrato (`TipoPas
    `npm run generar:tipos`. El flujo «Contrato de la API» falla si quedan desactualizados.
 6. **Registro de avance.** Al subir, actualiza [docs/avance.md](avance.md) en su propio commit,
    `docs: actualizar registro de avance`.
+7. **Revisar las dependencias de vez en cuando.** No hace falta instalar nada:
+
+   ```bash
+   # frontend/ — lo primero tiene que dar cero: es lo que llega al navegador
+   npm audit --omit=dev
+   npm audit
+   # backend/ — pip-audit se ejecuta con uvx, sin instalarlo
+   .venv/Scripts/python.exe -m pip freeze | grep -v "^backend @" > paquetes.txt
+   uvx pip-audit --no-deps -r paquetes.txt && rm paquetes.txt
+   ```
+
+   Último repaso: **2026-11-21**. Quedan 4 avisos moderados dentro del CLI de `shadcn`
+   (`ts-morph`, `minimatch`), que solo se ejecuta a mano con `npx shadcn`. **Las alertas de
+   Dependabot están desactivadas** en el repositorio; activarlas es gratis y avisa solo.
 
 ---
 
