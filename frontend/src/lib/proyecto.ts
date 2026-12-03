@@ -34,8 +34,8 @@ export const AUTORES: Autor[] = [
     rol: 'Arquitectura y despliegue',
     resumen: 'Levantó el proyecto, la API, la exportación y la publicación en línea.',
     aportes: [
-      'Armó el repositorio: flujo de ramas, convención de commits, Docker Compose y los tres ' +
-        'flujos de integración continua.',
+      'Escribió el plan del proyecto y armó el repositorio: flujo de ramas, convención de ' +
+        'commits, Docker Compose y los tres flujos de integración continua.',
       'El esqueleto del backend en FastAPI: configuración, esquemas de la API, el tipo Fracción ' +
         'y el contrato OpenAPI del que salen los tipos del frontend.',
       'El esqueleto del frontend: Vite, Tailwind, rutas, layout y el cliente de la API.',
@@ -59,7 +59,7 @@ export const AUTORES: Autor[] = [
     rol: 'Líder del proyecto',
     resumen: 'Coordinó al equipo, programó Dos Fases y dirigió el rediseño de la interfaz.',
     aportes: [
-      'Coordinó al equipo y escribió el plan de trabajo y la guía para continuar.',
+      'Coordinó al equipo y el plan de trabajo, y escribió la guía para continuar.',
       'El método de Dos Fases: Fase 1 con Max W = −ΣA, salida de las artificiales y paso a la ' +
         'Fase 2 con los Cj originales.',
       'La detección de infactibilidad y las restricciones redundantes.',
