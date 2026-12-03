@@ -271,9 +271,10 @@ Los pasos nuevos del Sprint 2 usan tipos que ya estaban en el contrato (`TipoPas
    uvx pip-audit --no-deps -r paquetes.txt && rm paquetes.txt
    ```
 
-   Último repaso: **2026-11-21**. Quedan 4 avisos moderados dentro del CLI de `shadcn`
-   (`ts-morph`, `minimatch`), que solo se ejecuta a mano con `npx shadcn`. **Las alertas de
-   Dependabot están desactivadas** en el repositorio; activarlas es gratis y avisa solo.
+   Último repaso: **2026-12-03**. `npm audit` da **0**: se cerraron los avisos del CLI de
+   `shadcn` (`minimatch` y uno crítico de `cross-spawn`) subiendo `shadcn` a 4.24.0 con
+   `npm audit fix`. Las alertas de Dependabot están activadas, pero un aviso recién publicado
+   puede tardar en aparecer ahí: `npm audit` lo ve antes.
 
 ---
 
@@ -316,6 +317,7 @@ apunta al commit publicado en `main` el 2026-11-01.
 | Problema | Solución |
 |---|---|
 | Las 24 pruebas del frontend fallan a la vez con «Vitest failed to find the current suite» o «Cannot read properties of undefined (reading `config`)» | No está roto nada: **corre `npm run test` desde PowerShell, no desde Git Bash**. Con la unidad en minúscula (`c:\`) Vite resuelve otra ruta y carga dos copias de `vitest`, así que el archivo de setup pierde el contexto. Pasa solo con `environment: jsdom` más `setupFiles` |
+| El `build` hecho desde Git Bash deja en el CSS fuentes con rutas de tu disco (`url(../../../../C:/…/node_modules/…woff2)`) en vez de `/assets/…` | Mismo origen que el anterior: la letra de la unidad en minúscula. **Construye desde PowerShell** cuando vayas a comparar o revisar el resultado; desde ahí el CSS sale igual en cada build. No afecta a producción: Vercel construye en Linux |
 | Actualizas dependencias desde Windows y CI falla con «Missing: … from lock file» | npm deja fuera del lock paquetes opcionales de otras plataformas cuando actualiza sobre un `node_modules` ya instalado. Regenera el lock entero: `rm -rf node_modules package-lock.json && npm install`, y compruébalo con `npm ci` antes de subir |
 | `npx playwright install chromium` falla si la red bloquea `cdn.playwright.dev` | Usa el Chrome instalado: crea un `playwright.local.config.ts` (sin subirlo) con `use: { channel: 'chrome' }` en el proyecto y ejecuta `npx playwright test -c playwright.local.config.ts` |
 | Los puertos 8000 o 5173 están ocupados por otro proyecto | Levanta la API con `--port 8010` y Vite con `API_PROXY_TARGET=http://127.0.0.1:8010 npm run dev -- --port 5180`. Para las pruebas de punta a punta: `PUERTO_API=8010 PUERTO_WEB=5180 npm run test:e2e` |
