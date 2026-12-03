@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-12-03 (Nosotros atribuye el plan del proyecto a quien lo escribió; acta del proyecto completada)
+**Última actualización:** 2026-12-03 (cerrados los avisos de seguridad del CLI de `shadcn`; Nosotros atribuye el plan del proyecto a quien lo escribió; acta del proyecto completada)
 
 ## Resumen
 
@@ -734,6 +734,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-12-03 | Angel17jc | **Publicado** (`57f8954`, PR #32): cerrados los avisos de seguridad del CLI de `shadcn`, que solo corre a mano: `cross-spawn` **crítico** (inyección de comandos en Windows, publicado el 2026-12-01 y aún no visible en Dependabot) y `minimatch` moderado (alerta #44). `shadcn` sube a 4.24.0 y `npm audit` da 0; nada de lo que llega al navegador cambia y el CSS sale idéntico. El lock se generó con npm 11.19.1, la del CI: con el npm 11.6.2 de Windows se perdían `@emnapi/core` y `@emnapi/runtime` y `npm ci` fallaba. Comprobado en producción: las 26 fuentes en `/assets`, Max da Z = 8375/2 y Min 2125/6 |
 | 2026-12-03 | Angel17jc | **Publicado** (`9cb4e91`, PR #30): Nosotros atribuye el plan del proyecto a Angel, que lo escribió; Antonio lo coordinó y escribió la guía para continuar. Queda igual que en el acta del proyecto, completada ese día. Comprobado en producción: el paquete servido trae los textos nuevos y ya no el viejo. Frontend 196 |
 | 2026-11-21 | Angel17jc | **Publicado** (`fa3152a`): la página de privacidad enlaza el perfil de GitHub de quien administra, no el repositorio. El repositorio es privado y nombrarlo en una página abierta lo exponía. Comprobado en producción: ningún enlace de las cinco páginas apunta a un repositorio |
 | 2026-11-21 | Angel17jc | **Publicado en producción** (`554d5e8`) el repaso de seguridad; verificado contra el sitio real: Max da Z = 8375/2, Min 2125/6, el PDF sale con 15 páginas y no hay errores de consola. Borradas las dos ramas del Sprint 5 |
