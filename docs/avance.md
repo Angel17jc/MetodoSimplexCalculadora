@@ -4,7 +4,7 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 
 ¿Vas a retomar el trabajo? Lee primero la [guía para continuar](guia-para-continuar.md).
 
-**Última actualización:** 2026-11-21 (publicada la medición de visitas; repaso de seguridad de las dependencias en `develop`)
+**Última actualización:** 2026-12-03 (Nosotros atribuye el plan del proyecto a quien lo escribió; acta del proyecto completada)
 
 ## Resumen
 
@@ -16,11 +16,11 @@ Estado real del proyecto, para que todo el equipo sepa qué está hecho, qué fa
 | 3 · Exportar e importar | ✅ Completado (2026-10-07): 20 de 20 | `develop` |
 | 4 · Entrega | ✅ Completado (2026-11-01): rediseño, revisión del profesor, validaciones, PDF, documentación, guion de la demo y `v1.0.0` | `develop` y `main` |
 
-**Pruebas:** backend 310 ✅ · frontend 195 ✅ · punta a punta (Playwright) 5 ✅
+**Pruebas:** backend 310 ✅ · frontend 196 ✅ · punta a punta (Playwright) 5 ✅
 
 **En línea:** <https://metodo-simplex-calculadora.vercel.app> · Vercel (rama `main`) + Neon · todo funcionando, incluido *Compartir enlace*
 
-**Siguiente paso:** `main` y `develop` están en el mismo commit y todo está publicado y verificado contra el sitio real. Lo que queda es opcional: ensayar la demo con el guion de [demo.md](demo.md) y el acta del proyecto. Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
+**Siguiente paso:** `main` y `develop` están en el mismo commit y todo está publicado y verificado contra el sitio real. Lo que queda: revisar y firmar el acta del proyecto (ya completada, fuera del repositorio) y ensayar la demo con el guion de [demo.md](demo.md). Lo opcional de código está en la §6.2 de la [guía](guia-para-continuar.md)
 
 ---
 
@@ -713,7 +713,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 - [x] ~~**Activar Web Analytics en el panel de Vercel**~~: activado el 2026-11-21 y comprobado en producción (`/_vercel/insights/script.js` responde 200). Plan Hobby: 50.000 eventos al mes, un mes de historial y **sin posibilidad de que cobren de más**; el aula gastará unos 3.000.
 - [ ] **Invitar a AntonioMedranda10 al proyecto de Vercel** (Settings → Members): sin eso sus commits no generan vista previa ni despliegan. Ojo: en el plan Hobby la colaboración en equipo no está disponible («Team collaboration features: —»), así que hoy el panel solo lo ve Angel17jc; para más miembros haría falta Pro.
 - [x] ~~Borrar en GitHub las ramas ya integradas~~ (se fusionan con rebase, así que Git no las marca como fusionadas: hay que comprobarlas con `git cherry main <rama>`): las 22 del Sprint 4 el 2026-11-01, y las dos del Sprint 5 el 2026-11-21. Solo quedan `main` y `develop`.
-- [ ] Acta del proyecto: hay un borrador en Word en la carpeta del proyecto (no está en el repositorio).
+- [ ] Acta del proyecto: **completada el 2026-12-03** en `Acta proyecto 2026(2) - FINAL (completada).docx`, en la carpeta del proyecto (no está en el repositorio). Falta revisarla y firmarla.
 - [x] ~~Decidir qué pasa con la rama `feature/sprint-4-columnas-tabla`~~: descartada y borrada el 2026-10-25; solo se rescató la corrección de «Cj fi» del PDF.
 - [x] ~~Meter el ejemplo del profesor en la calculadora de referencia~~: hecho el 2026-10-13, coincide tabla por tabla.
 - [x] ~~Abrir un PDF exportado y revisarlo~~: revisado el 2026-10-21, con el encabezado de la facultad.
@@ -734,6 +734,7 @@ Pedidos de AntonioMedranda10 sobre el rediseño, a partir de maquetas en lienzos
 
 | Fecha | Quién | Qué |
 |---|---|---|
+| 2026-12-03 | Angel17jc | **Publicado** (`9cb4e91`, PR #30): Nosotros atribuye el plan del proyecto a Angel, que lo escribió; Antonio lo coordinó y escribió la guía para continuar. Queda igual que en el acta del proyecto, completada ese día. Comprobado en producción: el paquete servido trae los textos nuevos y ya no el viejo. Frontend 196 |
 | 2026-11-21 | Angel17jc | **Publicado** (`fa3152a`): la página de privacidad enlaza el perfil de GitHub de quien administra, no el repositorio. El repositorio es privado y nombrarlo en una página abierta lo exponía. Comprobado en producción: ningún enlace de las cinco páginas apunta a un repositorio |
 | 2026-11-21 | Angel17jc | **Publicado en producción** (`554d5e8`) el repaso de seguridad; verificado contra el sitio real: Max da Z = 8375/2, Min 2125/6, el PDF sale con 15 páginas y no hay errores de consola. Borradas las dos ramas del Sprint 5 |
 | 2026-11-21 | Angel17jc | **Repaso de seguridad de las dependencias** (PR #28): `npm audit` de 20 avisos a 4 y **0 en lo que llega al navegador** (`zod`, `shadcn` a `devDependencies`, `vite`, `vitest`); en el backend, `pillow` con 42 CVE y `certifi` actualizados en el entorno local. **Alertas de Dependabot activadas.** En `develop`, sin publicar |
