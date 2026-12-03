@@ -39,6 +39,16 @@ describe('Nosotros', () => {
     expect(lista).toHaveTextContent('la fila Z')
   })
 
+  it('atribuye el plan del proyecto a quien lo escribió', () => {
+    render(<Nosotros />)
+    const [angel, antonio] = AUTORES
+    const listaDe = (nombre: string) =>
+      screen.getByRole('list', { name: `Lo que hizo ${nombre}` })
+
+    expect(listaDe(angel.nombreCompleto)).toHaveTextContent('Escribió el plan del proyecto')
+    expect(listaDe(antonio.nombreCompleto)).not.toHaveTextContent('escribió el plan')
+  })
+
   it('voltea la tarjeta para mostrar el aporte y la vuelve a girar', async () => {
     render(<Nosotros />)
     const frente = screen.getByRole('article', { name: 'Yeiker Alexander López Pachay' })
