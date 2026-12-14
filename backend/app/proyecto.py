@@ -8,7 +8,7 @@ FACULTAD = "Facultad Ciencias de la Vida y Tecnologías"
 ASIGNATURA = "Gestión de Proyectos de Software"
 
 AUTORES = (
-    "Angel Conforme Anchundia",
-    "Antonio Medranda Flores",
-    "Yeiker López Pachay",
+    "Angel Josué Conforme Anchundia",
+    "Luis Antonio Medranda Flores",
+    "Yeiker Alexander López Pachay",
 )
