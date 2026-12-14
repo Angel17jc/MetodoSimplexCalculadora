@@ -113,7 +113,7 @@ export function Privacidad() {
             rel="noreferrer"
             className="font-semibold text-tinta underline"
           >
-            {CONTACTO.nombre}
+            {CONTACTO.nombreCompleto}
           </a>{' '}
           por GitHub.
         </p>

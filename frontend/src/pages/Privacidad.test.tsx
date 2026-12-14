@@ -29,7 +29,7 @@ describe('Privacidad', () => {
   it('enlaza el perfil de GitHub de quien administra, nunca el repositorio', () => {
     const { container } = render(<Privacidad />)
 
-    expect(screen.getByRole('link', { name: CONTACTO.nombre })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: CONTACTO.nombreCompleto })).toHaveAttribute(
       'href',
       `https://github.com/${CONTACTO.usuario}`,
     )
