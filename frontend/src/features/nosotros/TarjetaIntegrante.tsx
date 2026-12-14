@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 
 import { IconoGitHub } from '@/components/IconoGitHub'
-import { type Autor, perfilDeGitHub } from '@/lib/proyecto'
+import { type Autor, iniciales, perfilDeGitHub } from '@/lib/proyecto'
 
 /** Colores del avatar de cada integrante, en el orden de AUTORES. */
 const AVATARES = ['bg-grafito text-white', 'bg-mostaza text-tinta', 'bg-fondo text-tinta']
@@ -16,15 +16,6 @@ const REVERSO_ABIERTO = `${CARA} relative`
 
 const BOTON =
   'min-h-11 rounded-full bg-tinta px-4 text-sm font-semibold text-white hover:bg-grafito-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito'
-
-/** «Angel Josué Conforme Anchundia» → «AC»: el primer nombre y el primer apellido. */
-function iniciales(autor: Autor): string {
-  return autor.nombre
-    .split(' ')
-    .slice(0, 2)
-    .map((parte) => parte[0])
-    .join('')
-}
 
 function sinMovimiento(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
@@ -81,7 +72,7 @@ export function TarjetaIntegrante({ autor, posicion }: Props) {
               aria-hidden="true"
               className={`flex size-[60px] shrink-0 items-center justify-center rounded-[18px] text-xl font-extrabold shadow-tabla ${AVATARES[posicion % AVATARES.length]}`}
             >
-              {iniciales(autor)}
+              {iniciales(autor.nombreCompleto)}
             </span>
             <div className="flex flex-col gap-0.5">
               <h3 id={`integrante-${autor.usuario}`} className="text-lg leading-tight font-bold">
@@ -123,7 +114,7 @@ export function TarjetaIntegrante({ autor, posicion }: Props) {
             <p className="text-[13px] font-bold tracking-wider text-grafito-texto uppercase">
               Su aporte
             </p>
-            <p className="text-lg leading-tight font-bold">{autor.nombre}</p>
+            <p className="text-lg leading-tight font-bold">{autor.nombreCompleto}</p>
           </div>
           <ul
             aria-label={`Lo que hizo ${autor.nombreCompleto}`}

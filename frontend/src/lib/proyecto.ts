@@ -12,9 +12,7 @@ export const PERIODO = '2026 (2)'
 export const DOCENTE = 'Ing. Carlos Eduardo Anchundia Betancourt'
 
 export interface Autor {
-  /** Nombre corto, el del pie de página. */
-  nombre: string
-  /** Nombre completo, el de la página Nosotros. */
+  /** Dos nombres y dos apellidos. Es el que va en el pie, en Nosotros y en el PDF. */
   nombreCompleto: string
   /** Usuario de GitHub; es el mismo que firma los commits. */
   usuario: string
@@ -28,7 +26,6 @@ export interface Autor {
 
 export const AUTORES: Autor[] = [
   {
-    nombre: 'Angel Conforme Anchundia',
     nombreCompleto: 'Angel Josué Conforme Anchundia',
     usuario: 'Angel17jc',
     rol: 'Arquitectura y despliegue',
@@ -53,7 +50,6 @@ export const AUTORES: Autor[] = [
     temas: ['Arquitectura', 'CI', 'PDF', 'Vercel'],
   },
   {
-    nombre: 'Antonio Medranda Flores',
     nombreCompleto: 'Luis Antonio Medranda Flores',
     usuario: 'AntonioMedranda10',
     rol: 'Líder del proyecto',
@@ -78,7 +74,6 @@ export const AUTORES: Autor[] = [
     temas: ['Dos Fases', 'Explicador', 'Rediseño'],
   },
   {
-    nombre: 'Yeiker López Pachay',
     nombreCompleto: 'Yeiker Alexander López Pachay',
     usuario: 'YeikerLopez',
     rol: 'Motor simplex y frontend',
@@ -124,6 +119,15 @@ export const SIN_LUCRO = {
   ],
   /** La línea del pie, en una sola frase. */
   corto: 'Proyecto estudiantil sin fines de lucro, con fines educativos',
+}
+
+/**
+ * «Angel Josué Conforme Anchundia» → «AC»: la inicial del primer nombre y la del primer apellido.
+ * Cuenta con que el nombre termina en dos apellidos, como todos los de AUTORES.
+ */
+export function iniciales(nombreCompleto: string): string {
+  const partes = nombreCompleto.split(' ')
+  return [partes[0], partes[partes.length - 2]].map((parte) => parte?.[0] ?? '').join('')
 }
 
 export function perfilDeGitHub(usuario: string): string {

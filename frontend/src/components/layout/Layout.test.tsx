@@ -83,15 +83,14 @@ describe('navegación', () => {
   it('muestra los autores en el pie de página', async () => {
     renderizarEn('/calculadora')
 
-    expect(await screen.findByRole('link', { name: /Angel Conforme Anchundia/ })).toHaveAttribute(
-      'href',
-      'https://github.com/Angel17jc',
-    )
-    expect(screen.getByRole('link', { name: /Antonio Medranda Flores/ })).toHaveAttribute(
+    expect(
+      await screen.findByRole('link', { name: /Angel Josué Conforme Anchundia/ }),
+    ).toHaveAttribute('href', 'https://github.com/Angel17jc')
+    expect(screen.getByRole('link', { name: /Luis Antonio Medranda Flores/ })).toHaveAttribute(
       'href',
       'https://github.com/AntonioMedranda10',
     )
-    expect(screen.getByRole('link', { name: /Yeiker López Pachay/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Yeiker Alexander López Pachay/ })).toHaveAttribute(
       'href',
       'https://github.com/YeikerLopez',
     )
